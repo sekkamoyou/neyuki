@@ -1,0 +1,231 @@
+@use '../../src/index.scss';
+@use '../../src/type' as type;
+
+:global(:root) {
+	color-scheme: light dark;
+}
+
+:global(html) {
+	scroll-behavior: smooth;
+}
+
+:global(body) {
+	background: var(--canvas);
+	color: var(--ink);
+}
+
+:global(a:focus-visible),
+:global(button:focus-visible) {
+	outline: 2px solid var(--accent);
+	outline-offset: 4px;
+}
+
+:global(.docs-shell) {
+	width: min(100%, var(--page-max));
+	min-height: 100vh;
+	background: var(--card);
+	border-inline: 1px solid var(--hair);
+}
+
+:global(.skip-link) {
+	position: absolute;
+	left: 10px;
+	top: 10px;
+	z-index: 10;
+	padding: 7px 10px;
+	border-radius: var(--r-sm);
+	background: var(--accent);
+	color: var(--card);
+	transform: translateY(-150%);
+}
+
+:global(.skip-link:focus) {
+	transform: translateY(0);
+}
+
+:global(.site-header) {
+	position: sticky;
+	top: 0;
+	z-index: 5;
+	display: grid;
+	gap: 16px;
+	padding: 18px var(--gutter);
+	border-bottom: 1px solid var(--hair);
+	background: color-mix(in srgb, var(--card) 92%, transparent);
+	backdrop-filter: blur(18px);
+}
+
+:global(.brand) {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+}
+
+:global(.brand small) {
+	color: var(--ink-3);
+	font-size: 12px;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+:global(.nav-row) {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+:global(.site-nav) {
+	display: flex;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+
+:global(.site-nav a),
+:global(.theme-toggle),
+:global(.pill) {
+	display: inline-flex;
+	align-items: center;
+	min-height: 36px;
+	padding: 7px 10px;
+	border: 1px solid var(--hair);
+	border-radius: 999px;
+	background: var(--plate);
+	color: var(--ink-2);
+	font-size: 13px;
+	font-weight: 700;
+	transition:
+		border-color 140ms ease,
+		color 140ms ease,
+		background-color 140ms ease,
+		transform 140ms ease,
+		opacity 140ms ease;
+}
+
+:global(.site-nav a:hover),
+:global(.theme-toggle:hover) {
+	transform: translateY(-1px);
+}
+
+:global(.site-nav a[aria-current='page']),
+:global(.theme-toggle) {
+	background: var(--accent-soft);
+	color: var(--accent);
+	border-color: var(--hair-2);
+}
+
+:global(main) {
+	display: grid;
+	gap: clamp(40px, 8vw, 80px);
+	padding: clamp(30px, 7vw, 80px) var(--gutter) 80px;
+}
+
+:global(.hero),
+:global(.section) {
+	display: grid;
+	gap: 18px;
+}
+
+:global(.eyebrow) {
+	@include type.meta-label;
+}
+
+:global(h1) {
+	@include type.page-title;
+}
+
+:global(h2) {
+	@include type.section-title;
+}
+
+:global(h3) {
+	@include type.card-title;
+}
+
+:global(p),
+:global(li) {
+	max-width: var(--measure);
+}
+
+:global(.lede) {
+	@include type.article-body;
+	color: var(--ink-2);
+}
+
+:global(.grid) {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+	gap: 12px;
+}
+
+:global(.card) {
+	display: grid;
+	gap: 10px;
+	padding: clamp(18px, 3vw, 24px);
+	border: 1px solid var(--hair);
+	border-radius: var(--r);
+	background: var(--card-2);
+}
+
+:global(.list) {
+	display: grid;
+	gap: 10px;
+	padding-left: 18px;
+}
+
+:global(.token-grid) {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+	gap: 10px;
+}
+
+:global(.swatch) {
+	display: grid;
+	gap: 8px;
+	padding: 10px;
+	border: 1px solid var(--hair);
+	border-radius: var(--r-sm);
+	background: var(--card);
+}
+
+:global(.swatch-chip) {
+	min-height: 72px;
+	border-radius: var(--r-sm);
+	border: 1px solid var(--hair-2);
+	background: var(--swatch);
+}
+
+:global(code) {
+	font-family: var(--font-mono);
+	font-size: 0.92em;
+}
+
+:global(table) {
+	width: 100%;
+	border-collapse: collapse;
+	border: 1px solid var(--hair);
+}
+
+:global(th),
+:global(td) {
+	padding: 10px;
+	border-bottom: 1px solid var(--hair);
+	text-align: left;
+	vertical-align: top;
+}
+
+:global(th) {
+	color: var(--ink-3);
+	font-size: 12px;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+@media (max-width: 720px) {
+	:global(.site-header) {
+		position: static;
+	}
+}
