@@ -1,0 +1,230 @@
+@use 'sass:color';
+@use 'sass:list';
+
+// ── 스케일 램프 ─────────────────────────────────────────────
+// 내부용이다. 소비자는 시맨틱 토큰만 참조한다.
+// 램프 정지점은 라이트·다크 대비 실측을 기준으로 배치하며,
+// 사이 값만 보간해 채웠다. 램프는 상대 휘도 기준 단조 감소한다.
+
+$ramps: (
+	'slate': (
+		0: #ffffff,
+		25: #f4f7fa,
+		50: #f1f5f9,
+		75: #e8eef4,
+		100: #e7eef6,
+		150: #e3e9f0,
+		200: #cdd8e3,
+		300: #94a6b9,
+		400: #8496a7,
+		500: #6c8098,
+		// 550 은 라이트 --text-3 전용 정지점이다. 이전 회색 정지점은
+		// 흰 배경에서 2.83:1 로 AA 는 물론 3:1 도 넘지 못한다.
+		550: #5f7286,
+		600: #556575,
+		700: #35475e,
+		800: #253141,
+		850: #222d39,
+		875: #1b242e,
+		900: #141b23,
+		925: #101b26,
+		950: #0b1015,
+		1000: #000000,
+	),
+	'blue': (
+		50: #ebf5fb,
+		100: #d1e9f6,
+		200: #9ed1ec,
+		300: #4cb5ea,
+		400: #0d97e0,
+		500: #0086cc,
+		600: #0076b4,
+		700: #006ba6,
+		800: #00659b,
+		900: #004b73,
+	),
+	'green': (
+		50: #e9f7f1,
+		100: #cbeddf,
+		200: #96dcbf,
+		300: #3ddc97,
+		400: #22b87a,
+		500: #159663,
+		600: #0f7a58,
+		700: #0c6247,
+		800: #094b37,
+		900: #073626,
+	),
+	'amber': (
+		50: #fdf5e7,
+		100: #fbe8c2,
+		200: #f8d585,
+		300: #fbbf24,
+		400: #e0a413,
+		500: #c07d0a,
+		600: #a25807,
+		700: #854806,
+		800: #683905,
+		900: #4b2903,
+	),
+	'red': (
+		50: #fdecec,
+		100: #fbd5d8,
+		200: #f7aab4,
+		300: #fb7185,
+		400: #ec4a58,
+		500: #d63333,
+		600: #c02626,
+		700: #9d1f1f,
+		800: #7a1818,
+		900: #571111,
+	),
+);
+
+// 그림자 잉크. 램프 정지점이 아니라 합성용 색이므로 따로 둔다.
+$shadow-ink: #101828;
+
+// ── 시맨틱 매핑 ─────────────────────────────────────────────
+// 라이트/다크를 한 쌍으로 묶어 한 곳에서 정의한다. 값이 두 곳에 적히면
+// 반드시 어긋나므로, 모드 블록은 이 맵에서 생성한다.
+
+$semantic: (
+	// 표면
+	'bg': ('var(--ny-slate-25)', 'var(--ny-slate-950)'),
+	'surface': ('var(--ny-slate-0)', 'var(--ny-slate-900)'),
+	'surface-2': ('var(--ny-slate-50)', 'var(--ny-slate-875)'),
+	'surface-3': ('var(--ny-slate-75)', 'var(--ny-slate-850)'),
+
+	// 경계
+	'border': ('var(--ny-slate-150)', 'var(--ny-slate-800)'),
+	'border-strong': ('var(--ny-slate-200)', 'var(--ny-slate-700)'),
+
+	// 텍스트
+	'text': ('var(--ny-slate-925)', 'var(--ny-slate-100)'),
+	'text-2': ('var(--ny-slate-600)', 'var(--ny-slate-300)'),
+	// 다크의 --text-3 도 한 단계 밝은 slate-400 으로 둔다.
+	// --surface 위에서 4.28:1 밖에 나오지 않았기 때문이다.
+	'text-3': ('var(--ny-slate-550)', 'var(--ny-slate-400)'),
+	// 채워진 강조·상태 면 위의 글자. 모드마다 다르다 — 라이트의 면은
+	// 어둡고 다크의 면은 밝기 때문이다. --accent 를 덮는 제품은 이것도
+	// 함께 덮어야 한다(오버라이드 계약).
+	'text-on-fill': ('var(--ny-slate-0)', 'var(--ny-slate-950)'),
+
+	// 강조. --accent 는 면, --accent-text 는 글자용으로 대비를 맞춘 짝이다.
+	//
+	// #0086cc(blue-500)는 중간 톤이라 흰 글자든 검은 글자든
+	// 4.5:1 을 넘지 못한다. 그래서 면으로 쓰이는 --accent 는 모드마다
+	// 한 정지점씩 비켜 있다 — 라이트는 더 어둡게, 다크는 더 밝게.
+	// blue-500 은 여전히 두 모드가 공유하는 앵커(라이트 hover 아래,
+	// 다크 press)로 남는다.
+	'accent': ('var(--ny-blue-600)', 'var(--ny-blue-400)'),
+	'accent-hover': ('var(--ny-blue-700)', 'var(--ny-blue-300)'),
+	'accent-press': ('var(--ny-blue-800)', 'var(--ny-blue-500)'),
+	'accent-text': ('var(--ny-blue-700)', 'var(--ny-blue-300)'),
+	'accent-soft': ('rgb(var(--ny-blue-600-rgb) / 0.1)', 'rgb(var(--ny-blue-400-rgb) / 0.18)'),
+	'accent-ring': ('rgb(var(--ny-blue-600-rgb) / 0.35)', 'rgb(var(--ny-blue-400-rgb) / 0.35)'),
+
+	// 상태. 라이트의 ok·warn 은 700 정지점으로 어둡게 둔다 —
+	// 배지(11px meta-label)가 자기 soft 면 위에서 4.50:1 로 경계에
+	// 걸렸기 때문이다. soft 면의 색조는 600 정지점을 그대로 쓴다.
+	'ok': ('var(--ny-green-700)', 'var(--ny-green-300)'),
+	'ok-soft': ('rgb(var(--ny-green-600-rgb) / 0.12)', 'rgb(var(--ny-green-300-rgb) / 0.14)'),
+	'warn': ('var(--ny-amber-700)', 'var(--ny-amber-300)'),
+	'warn-soft': ('rgb(var(--ny-amber-600-rgb) / 0.12)', 'rgb(var(--ny-amber-300-rgb) / 0.14)'),
+	'danger': ('var(--ny-red-600)', 'var(--ny-red-300)'),
+	'danger-soft': ('rgb(var(--ny-red-600-rgb) / 0.1)', 'rgb(var(--ny-red-300-rgb) / 0.14)'),
+
+	// 그림자
+	'shadow-sm': (
+		'0 1px 2px rgb(var(--ny-shadow-rgb) / 0.05), 0 1px 3px rgb(var(--ny-shadow-rgb) / 0.06)',
+		'0 1px 2px rgb(var(--ny-slate-1000-rgb) / 0.4)'
+	),
+	'shadow-md': (
+		'0 4px 8px -2px rgb(var(--ny-shadow-rgb) / 0.08), 0 16px 32px -12px rgb(var(--ny-shadow-rgb) / 0.16)',
+		'0 8px 24px -8px rgb(var(--ny-slate-1000-rgb) / 0.6)'
+	)
+);
+
+// ── 모드 무관 토큰 ──────────────────────────────────────────
+// 형태·서체·레이아웃. 다크에서 바뀔 이유가 없으므로 :root 에 한 번만 낸다.
+
+$invariant: (
+	'radius': '14px',
+	'radius-sm': '9px',
+	'radius-img': '4px',
+	'radius-pill': '999px',
+
+	'tap': '44px',
+	'icon-size': '16px',
+	'icon-size-sm': '14px',
+	'icon-size-lg': '20px',
+
+	'font':
+		'-apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", "Hiragino Kaku Gothic ProN", "Apple SD Gothic Neo", system-ui, sans-serif',
+	'font-mono': 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace',
+
+	'page-max': '1120px',
+	'measure': '540px',
+	'gutter': 'clamp(var(--space-5), 3vw, var(--space-8))',
+);
+
+// ── 방출 ────────────────────────────────────────────────────
+
+// rgb(… / α) 문법에 넣을 수 있는 "R G B" 3원값. 알파를 씌운 토큰
+// (--accent-soft 등)이 램프 정지점을 그대로 재사용할 수 있게 한다.
+@function -triplet($value) {
+	@return "#{color.channel($value, 'red', $space: rgb)} #{color.channel($value, 'green', $space: rgb)} #{color.channel($value, 'blue', $space: rgb)}";
+}
+
+@mixin -ramps {
+	--ny-shadow-rgb: #{-triplet($shadow-ink)};
+
+	@each $ramp, $stops in $ramps {
+		@each $stop, $value in $stops {
+			--ny-#{$ramp}-#{$stop}: #{$value};
+			--ny-#{$ramp}-#{$stop}-rgb: #{-triplet($value)};
+		}
+	}
+}
+
+// $mode: 1 = 라이트, 2 = 다크
+@mixin -mode($mode) {
+	@each $name, $pair in $semantic {
+		--#{$name}: #{list.nth($pair, $mode)};
+	}
+
+	@if $mode == 1 {
+		color-scheme: light;
+	} @else {
+		color-scheme: dark;
+	}
+}
+
+@mixin -invariant {
+	@each $name, $value in $invariant {
+		--#{$name}: #{$value};
+	}
+}
+
+// 라이트가 기본. 시스템이 다크면 자동 전환되고, data-theme 이 명시되면
+// 양방향 모두 그것이 우선한다. :not([data-theme='light']) 가 있어야
+// 미디어쿼리가 명시적 라이트 지정과 싸우지 않는다.
+:root {
+	@include -ramps;
+	@include -invariant;
+	@include -mode(1);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) {
+		@include -mode(2);
+	}
+}
+
+:root[data-theme='dark'] {
+	@include -mode(2);
+}
+
+:root[data-theme='light'] {
+	@include -mode(1);
+}

@@ -1,0 +1,22 @@
+// ── 아이콘 ──────────────────────────────────────────────────
+// 세트는 lucide 다(ISC). 시스템은 아이콘을 그리지 않고, 전체 UI에서
+// 크기와 선 굵기가 같도록 하는 규칙만 갖는다. 프레임워크별 소비 방법은
+// DESIGN.md 아이콘 절에 있다.
+
+.ny-icon {
+	width: var(--icon-size);
+	height: var(--icon-size);
+	stroke-width: 1.75;
+}
+
+.ny-icon--sm {
+	width: var(--icon-size-sm);
+	height: var(--icon-size-sm);
+	stroke-width: 2;
+}
+
+.ny-icon--lg {
+	width: var(--icon-size-lg);
+	height: var(--icon-size-lg);
+	stroke-width: 1.5;
+}

@@ -1,0 +1,112 @@
+@use '../type-scale' as type;
+@use 'focus';
+
+// ── 버튼 ────────────────────────────────────────────────────
+// 기본 높이는 접근 가능한 터치 타깃으로 두고, 38px 대신
+// --tap(44px)이 기본이다 — 접근 가능한 타깃 크기를 시스템이 보장해야
+// 하고, 좁은 타깃이 필요한 밀집 구간은 --sm 이 명시적으로 받는다.
+
+.ny-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-1-5);
+	min-height: var(--tap);
+	padding: 0 var(--space-4);
+	border: 1px solid transparent;
+	border-radius: var(--radius-sm);
+	background: var(--accent);
+	color: var(--text-on-fill);
+	cursor: pointer;
+	text-decoration: none;
+	white-space: nowrap;
+	transition:
+		background var(--dur-fast) var(--ease-out),
+		border-color var(--dur-fast) var(--ease-out),
+		color var(--dur-fast) var(--ease-out),
+		transform var(--dur-fast) var(--ease-out);
+
+	@include type.ny-text(caption);
+
+	font-weight: 600;
+
+	&:hover:not(:disabled, [aria-disabled='true']) {
+		background: var(--accent-hover);
+	}
+
+	&:active:not(:disabled, [aria-disabled='true']) {
+		background: var(--accent-press);
+		transform: translateY(1px);
+	}
+
+	&:focus-visible {
+		@include focus.ring;
+	}
+
+	&:disabled,
+	&[aria-disabled='true'] {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
+}
+
+// 보조 행위. 한 화면의 주 행위는 하나뿐이다.
+.ny-button--secondary {
+	background: var(--surface-2);
+	border-color: var(--border-strong);
+	color: var(--text-2);
+
+	&:hover:not(:disabled, [aria-disabled='true']) {
+		background: var(--surface-3);
+		color: var(--text);
+	}
+
+	&:active:not(:disabled, [aria-disabled='true']) {
+		background: var(--surface-3);
+	}
+}
+
+// 파괴적 행위. 평소에는 약한 면, 확정 직전에만 색이 찬다.
+.ny-button--danger {
+	background: var(--danger-soft);
+	border-color: transparent;
+	color: var(--danger);
+
+	&:hover:not(:disabled, [aria-disabled='true']),
+	&:active:not(:disabled, [aria-disabled='true']) {
+		background: var(--danger);
+		color: var(--text-on-fill);
+	}
+}
+
+// 아이콘 단독. 접근 가능한 이름을 aria-label 로 반드시 줄 것.
+.ny-button--icon {
+	width: var(--tap);
+	min-height: var(--tap);
+	padding: 0;
+	background: var(--surface-2);
+	border-color: var(--border);
+	border-radius: var(--radius-sm);
+	color: var(--text-2);
+
+	&:hover:not(:disabled, [aria-disabled='true']) {
+		background: var(--accent-soft);
+		border-color: var(--accent-ring);
+		color: var(--accent-text);
+	}
+
+	&:active:not(:disabled, [aria-disabled='true']) {
+		background: var(--accent-soft);
+	}
+}
+
+// 밀집 구간용. 44px 타깃이 필요한 주 행위에는 쓰지 않는다.
+.ny-button--sm {
+	min-height: var(--space-8);
+	padding: 0 var(--space-3);
+
+	&.ny-button--icon {
+		width: var(--space-8);
+		padding: 0;
+	}
+}

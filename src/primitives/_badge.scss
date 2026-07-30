@@ -1,0 +1,50 @@
+@use '../type-scale' as type;
+
+// ── 배지 ────────────────────────────────────────────────────
+// 상태를 읽는 라벨. 대화형이 아니므로 button 이 아니라 span 이다.
+// 타입은 meta-label 을 쓴다 — 스케일에 11px sans 가 없고, 상태어를
+// 대문자 모노로 두는 것이 규약(대문자는 meta-label 에만)에 맞는다.
+// 색만으로 상태를 알리지 않기 위해 반드시 글자가 함께 있어야 한다.
+
+.ny-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1-5);
+	padding: var(--space-0-5) var(--space-2);
+	background: var(--surface-3);
+	border-radius: var(--radius-pill);
+	// --text-3 은 --surface-3 위에서 4.24:1 로 AA 에 못 미친다.
+	// 배지는 읽어야 하는 라벨이므로 한 단계 진한 쪽을 쓴다.
+	color: var(--text-2);
+	white-space: nowrap;
+
+	@include type.ny-text(meta-label);
+}
+
+// 색 점. 글자를 대신하는 것이 아니라 거드는 것이다.
+.ny-badge__dot {
+	width: var(--space-1-5);
+	height: var(--space-1-5);
+	border-radius: var(--radius-pill);
+	background: currentColor;
+}
+
+.ny-badge--accent {
+	background: var(--accent-soft);
+	color: var(--accent-text);
+}
+
+.ny-badge--ok {
+	background: var(--ok-soft);
+	color: var(--ok);
+}
+
+.ny-badge--warn {
+	background: var(--warn-soft);
+	color: var(--warn);
+}
+
+.ny-badge--danger {
+	background: var(--danger-soft);
+	color: var(--danger);
+}

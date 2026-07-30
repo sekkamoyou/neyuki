@@ -1,0 +1,62 @@
+@use 'destyle';
+@use 'type-scale' as type;
+
+// ── 베이스 ──────────────────────────────────────────────────
+// destyle 위에 얹는 neyuki 고유 층. 레이아웃 의견은 넣지 않는다
+// (예전 버전의 body flex 센터링은 제품이 소유해야 할 판단이었다).
+
+html {
+	// 62.5% 를 쓰지 않는다. 1rem = 16px 브라우저 기본값.
+	min-height: 100%;
+	overflow-wrap: break-word;
+	-webkit-tap-highlight-color: transparent;
+}
+
+body {
+	@include type.ny-text(ui-body);
+
+	min-height: 100dvh;
+	background: var(--bg);
+	color: var(--text);
+	-webkit-font-smoothing: antialiased;
+}
+
+img,
+svg,
+video,
+canvas {
+	max-width: 100%;
+	height: auto;
+}
+
+// 아이콘은 텍스트 옆에서 줄어들지 않고 광학적으로 중앙에 앉는다.
+// 크기·선 굵기는 .ny-icon 이 정한다(삽화 SVG 를 덮지 않도록 분리).
+svg {
+	flex: none;
+	vertical-align: -0.125em;
+}
+
+// 어떤 대화형 요소든 초점 상태가 보여야 한다. 프리미티브는 각자 더
+// 정교한 링을 쓰지만, 그 밖의 것에도 최소한의 링은 남는다.
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+::selection {
+	background: var(--accent-soft);
+}
+
+// --dur-* 토큰은 _motion.scss 에서 이미 0ms 가 된다. 이것은 토큰을
+// 쓰지 않는 코드까지 덮는 안전망이다. 0 이 아니라 0.01ms 인 이유는
+// animationend 이벤트가 계속 발생해야 하기 때문이다.
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}

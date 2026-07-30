@@ -1,0 +1,74 @@
+@use '../type-scale' as type;
+@use 'focus';
+
+// ── 칩 ──────────────────────────────────────────────────────
+// 켜고 끄는 필터. 선택 상태는 aria-pressed 로 표현하므로 색만으로
+// 상태를 알리지 않는다. 버튼과 같은 이유로 기본 높이는 --tap 이다.
+
+.ny-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1-5);
+	min-height: var(--tap);
+	padding: 0 var(--space-3);
+	background: var(--surface);
+	border: 1px solid var(--border-strong);
+	border-radius: var(--radius-pill);
+	color: var(--text-2);
+	cursor: pointer;
+	white-space: nowrap;
+	transition:
+		background var(--dur-fast) var(--ease-out),
+		border-color var(--dur-fast) var(--ease-out),
+		color var(--dur-fast) var(--ease-out),
+		opacity var(--dur-fast) var(--ease-out);
+
+	@include type.ny-text(caption);
+
+	font-weight: 600;
+
+	&:hover:not(:disabled, [aria-disabled='true']) {
+		border-color: var(--accent);
+		color: var(--text);
+		opacity: 1;
+	}
+
+	&:active:not(:disabled, [aria-disabled='true']) {
+		background: var(--surface-2);
+	}
+
+	&:focus-visible {
+		@include focus.ring;
+	}
+
+	&[aria-pressed='true'] {
+		background: var(--accent-soft);
+		border-color: var(--accent-ring);
+		color: var(--accent-text);
+	}
+
+	// 필터로 쓰일 때 꺼진 항목은 흐리게. 켜짐/꺼짐 둘 다 명시된 경우에만.
+	&[aria-pressed='false'] {
+		opacity: 0.5;
+	}
+
+	&:disabled,
+	&[aria-disabled='true'] {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
+}
+
+.ny-chip__count {
+	padding: 0 var(--space-1);
+	background: var(--surface-3);
+	border-radius: var(--radius-pill);
+	// 배지와 같은 이유로 --text-3 이 아니라 --text-2.
+	color: var(--text-2);
+	font-variant-numeric: tabular-nums;
+}
+
+.ny-chip--sm {
+	min-height: var(--space-8);
+	padding: 0 var(--space-2-5);
+}

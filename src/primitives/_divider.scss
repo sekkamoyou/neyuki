@@ -1,0 +1,25 @@
+// ── 구분선 ──────────────────────────────────────────────────
+// hr 에도 div 에도 쓸 수 있다. 의미 있는 구분이면 hr, 순수 장식이면
+// div 에 aria-hidden 을 준다.
+
+.ny-divider {
+	flex: none;
+	margin: 0;
+	border: 0;
+	border-top: 1px solid var(--border);
+}
+
+.ny-divider--strong {
+	border-top-color: var(--border-strong);
+}
+
+.ny-divider--vertical {
+	align-self: stretch;
+	width: 0;
+	border-top: 0;
+	border-left: 1px solid var(--border);
+
+	&.ny-divider--strong {
+		border-left-color: var(--border-strong);
+	}
+}

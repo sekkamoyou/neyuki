@@ -1,8 +1,15 @@
-@forward 'scale';
-@forward 'semantic';
-@forward 'type';
-@forward 'global';
+// SCSS 소비자의 진입점. 믹스인까지 함께 온다.
+// CSS 로만 소비하는 쪽은 css/index.css 또는 css/ 안의 개별 파일을 쓴다.
 
-@use 'foundation';
-@use 'layout';
-@use 'object';
+@forward 'mixins';
+@forward 'type-scale';
+@forward 'primitives/focus' as focus-*;
+
+// 방출 순서 = 캐스케이드 순서. 토큰 → 리셋 → 타입 → 프리미티브 → 유틸.
+@use 'tokens';
+@use 'spacing';
+@use 'motion';
+@use 'reset';
+@use 'type';
+@use 'primitives';
+@use 'utilities';

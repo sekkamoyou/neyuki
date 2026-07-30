@@ -1,0 +1,58 @@
+@use 'sass:map';
+
+// ── 저작 전용 믹스인 ────────────────────────────────────────
+// 이 파일은 CSS 를 방출하지 않는다. SCSS 소비자만 쓴다.
+// CSS 로만 소비하는 환경은 미디어쿼리를 직접 쓴다.
+
+// width
+$bp-width-ss: 340px;
+$bp-width-sg: 360px;
+$bp-width-sm: 576px;
+$bp-width-md: 768px;
+$bp-width-lg: 992px;
+$bp-width-xl: 1200px;
+$bp-width-xxl: 1400px;
+
+// min-width
+$breakpoint-up: (
+	'ss': 'screen and (min-width: #{$bp-width-ss})',
+	'sg': 'screen and (min-width: #{$bp-width-sg})',
+	'sm': 'screen and (min-width: #{$bp-width-sm})',
+	'md': 'screen and (min-width: #{$bp-width-md})',
+	'lg': 'screen and (min-width: #{$bp-width-lg})',
+	'xl': 'screen and (min-width: #{$bp-width-xl})',
+	'xxl': 'screen and (min-width: #{$bp-width-xxl})',
+) !default;
+
+// max-width
+$breakpoint-down: (
+	'ss': 'screen and (max-width: #{(($bp-width-ss)-1)})',
+	'sg': 'screen and (max-width: #{(($bp-width-sg)-1)})',
+	'sm': 'screen and (max-width: #{(($bp-width-sm)-1)})',
+	'md': 'screen and (max-width: #{(($bp-width-md)-1)})',
+	'lg': 'screen and (max-width: #{(($bp-width-lg)-1)})',
+	'xl': 'screen and (max-width: #{(($bp-width-xl)-1)})',
+	'xxl': 'screen and (max-width: #{(($bp-width-xxl)-1)})',
+) !default;
+
+// breakpoint-up
+@mixin mq-up($breakpoint: md) {
+	@media #{map.get($breakpoint-up, $breakpoint)} {
+		@content;
+	}
+}
+
+// breakpoint-down
+@mixin mq-down($breakpoint: md) {
+	@media #{map.get($breakpoint-down, $breakpoint)} {
+		@content;
+	}
+}
+
+// 최종 상태를 지정한 뒤 이 믹스인 안에서 transition 을 건다.
+// duration 은 --dur-* 토큰을 쓸 것. 감소 모션은 토큰이 0ms 가 되어 처리된다.
+@mixin animate {
+	@media (prefers-reduced-motion: no-preference) {
+		@content;
+	}
+}

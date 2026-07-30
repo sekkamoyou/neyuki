@@ -1,0 +1,36 @@
+// ── 모션 토큰 ───────────────────────────────────────────────
+// fast 가 기본값이다. 색·경계·1px 이동은 fast, 형태가 움직이는 것(트랙,
+// 펼침)은 base, 이미지 전환처럼 면적이 큰 것만 slow.
+// 오버라이드 금지 토큰이다(DESIGN.md 오버라이드 계약).
+
+$durations: (
+	'fast': 140ms,
+	'base': 180ms,
+	'slow': 200ms,
+);
+
+$easings: (
+	'out': cubic-bezier(0.22, 0.61, 0.36, 1),
+	'in-out': cubic-bezier(0.45, 0, 0.55, 1),
+);
+
+:root {
+	@each $name, $value in $durations {
+		--dur-#{$name}: #{$value};
+	}
+
+	@each $name, $value in $easings {
+		--ease-#{$name}: #{$value};
+	}
+}
+
+// 감소 모션 처리를 시스템이 갖는다. 소비자가 매번 쓰지 않게 duration
+// 토큰 자체를 0 으로 만든다. 토큰을 쓰지 않는 코드까지 덮는 안전망은
+// reset 쪽에 있다.
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		@each $name, $value in $durations {
+			--dur-#{$name}: 0ms;
+		}
+	}
+}

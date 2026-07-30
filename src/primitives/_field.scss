@@ -1,0 +1,122 @@
+@use '../type-scale' as type;
+@use 'focus';
+
+// ── 필드 ────────────────────────────────────────────────────
+// .ny-field 는 라벨·컨트롤·힌트를 묶는 그룹이고, 컨트롤 클래스는 단독으로도
+// 쓸 수 있다. 기본 높이는 --tap 이다.
+//
+// select 의 표시자는 시스템이 그리지 않는다. .ny-select 래퍼가 자리를
+// 만들고 제품이 lucide chevron-down 을 넣는다(DESIGN.md 아이콘 절).
+
+@mixin -control {
+	width: 100%;
+	min-height: var(--tap);
+	padding: 0 var(--space-3);
+	background: var(--surface);
+	border: 1px solid var(--border-strong);
+	border-radius: var(--radius-sm);
+	color: var(--text);
+	transition:
+		border-color var(--dur-fast) var(--ease-out),
+		box-shadow var(--dur-fast) var(--ease-out);
+
+	@include type.ny-text(ui-body);
+
+	&::placeholder {
+		color: var(--text-3);
+	}
+
+	&:hover:not(:disabled, [readonly]) {
+		border-color: var(--accent);
+	}
+
+	// 텍스트 입력은 포인터로 눌러도 :focus-visible 에 걸리므로 이것으로 충분하다.
+	&:focus-visible {
+		@include focus.ring-soft;
+	}
+
+	&[aria-invalid='true'] {
+		border-color: var(--danger);
+
+		&:focus-visible {
+			border-color: var(--danger);
+			box-shadow: 0 0 0 3px var(--danger-soft);
+		}
+	}
+
+	&:disabled {
+		background: var(--surface-2);
+		color: var(--text-3);
+		cursor: not-allowed;
+	}
+}
+
+.ny-field {
+	display: grid;
+	gap: var(--space-1-5);
+	min-width: 0;
+}
+
+.ny-field__label {
+	color: var(--text-2);
+
+	@include type.ny-text(caption);
+
+	font-weight: 600;
+}
+
+.ny-field__hint {
+	color: var(--text-3);
+
+	@include type.ny-text(caption);
+}
+
+.ny-field__error {
+	color: var(--danger);
+
+	@include type.ny-text(caption);
+}
+
+.ny-input {
+	@include -control;
+}
+
+.ny-textarea {
+	@include -control;
+
+	min-height: var(--space-14);
+	padding: var(--space-2) var(--space-3);
+	resize: vertical;
+}
+
+.ny-select {
+	position: relative;
+	display: block;
+	min-width: 0;
+
+	> select {
+		@include -control;
+
+		padding-right: var(--space-8);
+		cursor: pointer;
+	}
+
+	// 제품이 넣는 표시자 아이콘.
+	> svg {
+		position: absolute;
+		top: 50%;
+		right: var(--space-3);
+		transform: translateY(-50%);
+		color: var(--text-3);
+		pointer-events: none;
+	}
+
+	> select:disabled + svg {
+		opacity: 0.5;
+	}
+}
+
+.ny-input--mono,
+.ny-textarea--mono {
+	font-family: var(--font-mono);
+}

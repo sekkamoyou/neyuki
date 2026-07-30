@@ -1,0 +1,21 @@
+// ── 초점 ────────────────────────────────────────────────────
+// 프리미티브가 공유하는 레시피이자, 시스템이 다루지 않는 대화형 요소에
+// 직접 붙일 수 있는 클래스. 초점 상태를 지우고 대체하지 않는 것은 없다.
+
+// 요소 밖에 링을 두르는 형태. 배경이 있는 컨트롤용.
+@mixin ring {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+// 경계선을 강조색으로 바꾸고 그 밖에 번지는 형태. 필드처럼 테두리가
+// 의미를 갖는 요소용.
+@mixin ring-soft {
+	outline: none;
+	border-color: var(--accent);
+	box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.ny-focus-ring:focus-visible {
+	@include ring;
+}

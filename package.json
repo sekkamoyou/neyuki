@@ -1,21 +1,33 @@
 {
   "name": "neyuki",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
+  "description": "根雪 — 프로젝트와 프레임워크에 독립적인 웹 디자인 시스템. SCSS로 저작하고 CSS로 배포한다.",
+  "license": "MIT",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
-    "build": "svelte-kit sync && vite build",
-    "preview": "vite preview --host 0.0.0.0"
+    "build": "npm run build:css && npm run build:tokens",
+    "build:css": "sass src/entry:css --style=expanded --no-source-map",
+    "build:tokens": "node scripts/tokens-json.mjs",
+    "docs:dev": "vite --host 0.0.0.0",
+    "docs:build": "svelte-kit sync && vite build",
+    "docs:preview": "vite preview --host 0.0.0.0"
   },
   "exports": {
     ".": {
-      "sass": "./src/index.scss"
+      "sass": "./src/index.scss",
+      "style": "./css/index.css",
+      "default": "./css/index.css"
     },
-    "./index.scss": "./src/index.scss"
+    "./css/*": "./css/*",
+    "./src/*": "./src/*",
+    "./tokens.json": "./tokens.json"
   },
   "files": [
-    "src"
+    "src",
+    "css",
+    "tokens.json",
+    "DESIGN.md"
   ],
   "devDependencies": {
     "@sveltejs/adapter-static": "^3.0.8",
