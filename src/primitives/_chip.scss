@@ -41,7 +41,10 @@
 		@include focus.ring;
 	}
 
-	&[aria-pressed='true'] {
+	// 토글로 쓰일 때는 aria-pressed, 내비게이션 링크로 쓰일 때는
+	// aria-current 가 선택 상태를 진다.
+	&[aria-pressed='true'],
+	&[aria-current='page'] {
 		background: var(--accent-soft);
 		border-color: var(--accent-ring);
 		color: var(--accent-text);

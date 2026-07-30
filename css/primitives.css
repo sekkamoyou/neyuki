@@ -376,7 +376,7 @@
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-.ny-chip[aria-pressed=true] {
+.ny-chip[aria-pressed=true], .ny-chip[aria-current=page] {
   background: var(--accent-soft);
   border-color: var(--accent-ring);
   color: var(--accent-text);

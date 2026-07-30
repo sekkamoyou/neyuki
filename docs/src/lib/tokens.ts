@@ -1,51 +1,81 @@
-import neutralSource from '../../../src/scale/_neutral.scss?raw';
-import indigoSource from '../../../src/scale/_indigo.scss?raw';
-import greenSource from '../../../src/scale/_green.scss?raw';
-import redSource from '../../../src/scale/_red.scss?raw';
-import semanticSource from '../../../src/semantic/_index.scss?raw';
+// 토큰 데이터는 빌드 산출물 tokens.json 에서만 읽는다.
+// 문서용 별도 원천을 만들지 않는다.
 
-export type Token = { name: string; value: string };
-export type Scale = { name: string; tokens: Token[] };
+import tokens from '../../../tokens.json'
 
-const tokenPattern = /--([\w-]+):\s*([^;]+);/g;
-
-function parseTokens(source: string, prefix?: string): Token[] {
-	return Array.from(source.matchAll(tokenPattern), ([, name, value]) => ({ name: `--${name}`, value: value.trim() }))
-		.filter((token) => (prefix ? token.name.startsWith(prefix) : true))
-		.filter((token) => !token.name.endsWith('-rgb'));
+type ColorToken = {
+	$type: 'color'
+	$value: string
+	$extensions?: { neyuki?: { alias?: string } }
 }
 
-function sourceForTheme(source: string, selector: string): string {
-	const start = source.indexOf(selector);
-	if (start === -1) return '';
-	const blockStart = source.indexOf('{', start);
-	let depth = 0;
-	for (let i = blockStart; i < source.length; i += 1) {
-		if (source[i] === '{') depth += 1;
-		if (source[i] === '}') depth -= 1;
-		if (depth === 0) return source.slice(blockStart + 1, i);
-	}
-	return '';
+type DimensionToken = { $type: 'dimension'; $value: string }
+
+export type Mode = 'light' | 'dark'
+
+const semantic = tokens.semantic as unknown as Record<Mode, Record<string, ColorToken>>
+const scaleRamps = tokens.scale as unknown as Record<string, Record<string, ColorToken>>
+
+/** 시맨틱 토큰 이름 목록. tokens.json 의 순서를 그대로 쓴다. */
+export const semanticNames = Object.keys(semantic.light)
+
+/** 스케일 램프. `$description` 같은 메타 키는 걸러낸다. */
+export const ramps = Object.entries(scaleRamps)
+	.filter(([, stops]) => typeof stops === 'object' && stops !== null && !Array.isArray(stops))
+	.map(([name, stops]) => ({
+		name,
+		stops: Object.entries(stops)
+			.filter(([, token]) => token?.$type === 'color')
+			.map(([stop, token]) => ({ stop, value: token.$value }))
+	}))
+	.filter((ramp) => ramp.stops.length > 0)
+
+export function semanticValue(name: string, mode: Mode): string {
+	return semantic[mode][name].$value
 }
 
-export const scales: Scale[] = [
-	{ name: 'Neutral', tokens: parseTokens(neutralSource, '--ny-n-') },
-	{ name: 'Indigo', tokens: parseTokens(indigoSource, '--ny-indigo-') },
-	{ name: 'Green', tokens: parseTokens(greenSource, '--ny-green-') },
-	{ name: 'Red', tokens: parseTokens(redSource, '--ny-red-') }
-];
+export function semanticAlias(name: string, mode: Mode): string {
+	const alias = semantic[mode][name].$extensions?.neyuki?.alias
+	if (!alias) return semantic[mode][name].$value
+	// {scale.slate.25} → --ny-slate-25
+	return alias.replace(/^\{scale\.(\w+)\.(\w+)\}$/, '--ny-$1-$2')
+}
 
-export const semanticNames = [
-	'--canvas', '--card', '--card-2', '--plate', '--ink', '--ink-2', '--ink-3', '--hair', '--hair-2', '--accent', '--accent-soft', '--pro', '--con'
-];
+function dimensionGroup(group: Record<string, unknown>): { name: string; value: string }[] {
+	return Object.entries(group)
+		.filter(([, token]) => (token as DimensionToken)?.$type === 'dimension')
+		.map(([name, token]) => ({ name, value: (token as DimensionToken).$value }))
+}
 
-export const semanticLight = parseTokens(sourceForTheme(semanticSource, ":root[data-theme='light']"))
-	.filter((token) => semanticNames.includes(token.name));
-export const semanticDark = parseTokens(sourceForTheme(semanticSource, ":root[data-theme='dark']"))
-	.filter((token) => semanticNames.includes(token.name));
+/** px 오름차순. 이름이 '0-5' 처럼 정수가 아닌 키를 섞어도 순서가 맞는다. */
+export const spacing = dimensionGroup(tokens.space).sort(
+	(a, b) => Number.parseFloat(a.value) - Number.parseFloat(b.value)
+)
 
-export const semanticMap = semanticNames.map((name) => ({
+export const radii = dimensionGroup(tokens.radius)
+export const sizes = dimensionGroup(tokens.size)
+export const layout = dimensionGroup(tokens.layout)
+
+export const durations = Object.entries(tokens.duration).map(([name, token]) => ({
 	name,
-	light: semanticLight.find((token) => token.name === name)?.value ?? 'source pending',
-	dark: semanticDark.find((token) => token.name === name)?.value ?? 'source pending'
-}));
+	value: (token as { $value: string }).$value
+}))
+
+export const easings = Object.entries(tokens.easing).map(([name, token]) => ({
+	name,
+	value: `cubic-bezier(${(token as { $value: number[] }).$value.join(', ')})`
+}))
+
+export const typography = Object.entries(tokens.typography).map(([name, token]) => {
+	const t = token as {
+		$value: { fontSize: string; lineHeight: number; fontWeight: number; letterSpacing?: string }
+		$extensions?: { neyuki?: { responsive?: string } }
+	}
+	return {
+		name,
+		size: t.$extensions?.neyuki?.responsive ?? t.$value.fontSize,
+		lineHeight: t.$value.lineHeight,
+		weight: t.$value.fontWeight,
+		tracking: t.$value.letterSpacing ?? '—'
+	}
+})
