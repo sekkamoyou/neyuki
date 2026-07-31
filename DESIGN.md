@@ -479,6 +479,141 @@ tokens.json
 
 ---
 
+## OpenPencil 왕복
+
+토큰 값을 디자인 파일(`.fig`)에서 시각적으로 편집하고 그 편집이 소스로 돌아오는 경로다. 대상은 [OpenPencil](https://openpencil.dev) 0.13.x.
+
+```bash
+npm run fig:push      # tokens.json → neyuki.fig 변수로 심기 (멱등, 앱 불필요)
+npm run fig:diff      # 편집분 확인 (쓰지 않음, 앱 불필요)
+npm run fig:pull      # tier A 를 SCSS 에 반영 (앱 불필요)
+npm run fig:specimen  # 캔버스에 표본 다시 그리기 (앱 필요)
+```
+
+값 왕복은 파일 기반이라 앱이 꺼져 있어도 된다. 표본만 앱이 필요하다.
+
+### 준비
+
+공식 문서가 정한 설치 방법은 **bun**이다.
+
+```bash
+bun add -g @open-pencil/cli
+bun add -g @open-pencil/mcp
+```
+
+`.fig`은 ZIP + Kiwi 바이너리라 **스크립트로 새로 만들 수 없다.** 앱에서 새 문서를 ⌘S로 `neyuki.fig`로 한 번 저장해야 한다. 이후는 전부 파일 기반이라 앱이 떠 있지 않아도 된다.
+
+**CLI 호출은 `bunx --bun openpencil`이다.** 패키지의 bin shim이 `#!/usr/bin/env node`인데 내부에서 `Bun.file()`을 쓴다(0.13.2 기준 상류 문제). `--bun`이 shebang을 무시하고 bun 런타임으로 강제한다. `scripts/fig-cli.mjs`가 이 처리를 감춘다.
+
+### 앱 모드
+
+`@open-pencil/mcp`가 전역에 설치돼 있으면 **앱이 `openpencil-mcp-http`를 스스로 띄운다.** 파일 인자를 생략하면 CLI가 앱에 열린 문서를 직접 다룬다.
+
+```bash
+curl -s http://127.0.0.1:7600/health     # {"status":"ok", …} 면 붙은 것
+bunx --bun openpencil variables --json   # 파일 인자 없음 = 앱 모드
+```
+
+`status`가 `no_app`이면 패키지 설치 후 앱을 재시작하면 된다 — 앱은 시작 시점에만 브리지를 찾는다.
+
+파일 기반 왕복에는 앱 모드가 필요 없다. 캔버스에 표본을 그리는 작업(`render`)에 쓴다.
+
+
+### 컬렉션 구조
+
+| 컬렉션 | 모드 | 내용 |
+| --- | --- | --- |
+| `Primitives` | Value | 램프 정지점 60개. 내부용 |
+| `Semantic` | **Light · Dark** | 제품이 쓰는 22개 |
+| `Metrics` | Value | 간격·형태·치수·모션·타입 수치 61개 |
+
+### 등급 — 무엇이 되돌아오는가
+
+| 등급 | 대상 | 처리 |
+| --- | --- | --- |
+| **A** | 램프 정지점, `--space-*`, `--dur-*`, radius·size·layout, 타입 line/weight, clamp 아닌 size | `fig:pull`이 SCSS 맵의 잎을 제자리 치환 |
+| **B** | 시맨틱 색, `clamp()`인 타입 크기 | **보고만 한다** |
+| **C** | easing, 서체 스택, 그림자 | 변수로 싣지 않는다 |
+
+**시맨틱이 B인 이유.** `.fig`의 시맨틱 값은 램프를 가리킨 *결과*(리터럴)다. `surface` 라이트가 바뀌었을 때 의도가 둘로 갈린다 — 램프 정지점 `slate-0`을 옮기려는 것인지(그 정지점을 쓰는 **모든** 토큰이 바뀐다), `surface`의 매핑을 다른 정지점으로 바꾸려는 것인지. 어느 쪽이든 대비를 다시 재야 한다.
+
+램프 정지점을 직접 편집하면 의도가 하나이므로 A다. 파급은 `fig:diff`가 알려 준다 — `ny-blue-600`을 바꾸면 `accent`·`accent-soft`·`accent-ring`이 B로 함께 뜬다.
+
+### 실측으로 확인한 제약
+
+### 어떤 API 를 쓰는가
+
+공식 문서([CLI scripting](https://openpencil.dev/programmable/cli/scripting.md))가 지원 표면으로 명시한 `figma.*` 변수 API만 쓴다.
+
+```
+figma.createVariableCollection(name)          figma.getLocalVariableCollections()
+figma.createVariable(name, type, colId, val)  figma.getLocalVariables(type?)
+figma.setVariableValue(varId, modeId, value)  figma.getVariableCollectionById(id)
+figma.deleteVariable(id)                      figma.bindVariable(nodeId, field, varId)
+```
+
+**예외 두 개.** 모드 추가·이름변경은 문서화된 대응 API가 없다 — 문서는 UI 조작으로만 안내한다. 그래서 `figma.graph.addMode` / `figma.graph.renameMode`를 쓰고 코드에 주석으로 표시했다. 라이트/다크 모드가 필요하므로 불가피하다. 미문서화 내부이므로 버전이 올라가면 여기가 먼저 깨진다.
+
+### 실측으로 확인한 제약
+
+| 제약 | 대응 |
+| --- | --- |
+| **`VARIABLE_ALIAS`가 `.fig` 쓰기에서 `null`로 소실된다** | Semantic은 별칭이 아니라 리터럴을 싣는다. 램프와의 관계는 SCSS가 계속 소유한다 |
+| MCP `set_variable`의 `value`는 문자열만 받는다 | 별칭을 넣을 수 없다. 색은 hex 문자열로 |
+| **FLOAT가 32비트다** (`1.78` → `1.7799999713897705`) | 행간은 **퍼센트 정수**로 싣는다(`178`). 그 밖의 값은 읽을 때 반올림 |
+| 변수 ID와 modeId가 저장/로드마다 바뀐다 | 컬렉션·변수·모드 전부 **이름으로** 주소지정 |
+
+**별칭은 공식 API로도 안 남는다.** `figma.setVariableValue`에 `{type:'VARIABLE_ALIAS', id}`를 넣으면 메모리에는 들어가지만 파일에 쓰고 다시 읽으면 `null`이다 — 따라서 Semantic은 리터럴을 싣고 램프와의 관계는 SCSS가 소유한다.
+
+**노드 바인딩은 다르다 — 그건 저장을 견딘다.** 별칭은 *변수 값*이고 바인딩은 *노드 속성*이라 인코더가 다르게 다룬다. CLI eval 샌드박스는 `node.setBoundVariable`을 노출하지 않으므로, 바인딩 확인은 core 파일 API 기준으로 검증한다.
+
+**행간이 `type-*-line-pct`인 이유.** `.fig`의 FLOAT는 32비트라 무단위 배수를 넣으면 `1.78`이 변수 패널에 `1.7799999713897705`로 보인다. 퍼센트 정수는 정확히 저장되고 디자인 도구의 관용(행간 = %)에도 맞는다. `fig:pull`이 100으로 나눠 SCSS의 배수로 되돌린다.
+
+**세 컬렉션은 시스템이 소유한다.** 스펙에 없는 변수는 `fig:push`가 `figma.deleteVariable`로 걷어낸다(문서화된 삭제는 안전하다 — 대상만 지운다). `Primitives`·`Semantic`·`Metrics`에 직접 변수를 만들지 말 것. 다른 컬렉션은 건드리지 않는다.
+
+값이 `null`로 읽히는 변수가 있으면 `fig:diff`가 따로 알린다. 앱에서 변수를 fill에 묶었다가 저장한 경우일 수 있고, 변수 패널에서 리터럴 값으로 다시 넣어야 읽힌다.
+
+### 캔버스 표본
+
+`neyuki` 페이지에 라이트·다크 패널을 나란히 그린다 — 시맨틱 스와치, 램프, 간격 눈금, 타입 표본(국문·영문 혼용), 프리미티브. `render`(JSX)로 만들고 `fig:specimen`으로 다시 그린다.
+
+**값은 변수에 묶여 있다.** 노드마다 고유 이름을 주고 render 뒤에 `bind_variable`로 건다 — 패널당 **314건, 합계 628건**. 바인딩되는 필드:
+
+| 필드 | 묶이는 토큰 |
+| --- | --- |
+| `fill` · `stroke` | 시맨틱 색, 램프 정지점 |
+| `cornerRadius` | `radius` 계열 |
+| `width` | `space-*` (간격 눈금) |
+| `height` | `tap` |
+| `itemSpacing` | `space-*` |
+| `fontSize` | `type-*-size` |
+
+문서는 fill만 언급하지만 위 필드가 전부 걸린다(실측). **바인딩은 `.fig` 저장을 견딘다** — 재로드해도 `node_bindings`가 그대로다.
+
+**다만 변수 값을 바꿨을 때 캔버스가 즉시 따라오지는 않는다.** `accent`를 빨강으로 바꾸고 렌더를 다시 내보내도 버튼은 파란색이었다 — 노드에 남은 리터럴이 그려진다. 바인딩은 기록되지만 페인트를 구동하지 않는 것으로 보인다(0.13.2). 그래서 토큰이 바뀌면 `fig:specimen`을 다시 돌려 표본을 갱신한다.
+
+바인딩의 값은 별개다 — 변수 패널에서 각 노드가 어느 토큰을 참조하는지 드러나므로, 표본과 토큰의 관계가 문서가 아니라 데이터로 남는다.
+
+**`save_file`은 파일에 뭐가 있었는지 모른다.** 앱에 열린 문서를 그대로 덮어쓴다. 그래서 `fig:specimen`은 먼저 `open_file`로 대상 파일을 열고, 변수가 0개면 중단한다. 이 가드가 없어서 한 번 변수 143개를 날렸다.
+
+`open_file`은 현재 페이지를 첫 페이지로 되돌린다. 그래서 `switch_page`를 반드시 다시 불러야 `find_nodes`가 표본을 찾는다.
+
+### 하지 않는 것
+
+- **프리미티브 CSS 레시피는 왕복하지 않는다.** 캔버스에서 버튼 모양을 고쳐도 `.ny-button`으로 돌아오지 않는다. 돌아오는 것은 그것이 참조하는 **토큰 값**이다. hover·press·focus는 CSS가 소유한다.
+- `letterSpacing`은 em 단위라 FLOAT로 실으면 픽셀로 오해된다. 편집 대상이 아니다.
+- 캔버스 표본의 서체는 **Pretendard JP**(정적)다. 가변판(`Pretendard JP Variable`)은 weight 축이 일관되게 적용되지 않아 일부 한글 글자가 속 빈 윤곽으로 렌더됐다. 앱은 **시작 시점에 폰트 목록을 캐시**하므로 폰트를 새로 설치하면 앱을 재시작해야 잡힌다.
+- `openpencil export -f png`는 글꼴 치환 오류로 실패한다(`substFormat: 2 is not yet supported`). 이미지가 필요하면 앱 렌더러를 쓰는 MCP `export_image`로 뽑는다.
+- JSX에서 `flex` 없는 프레임의 `h="hug"`는 **100px로 굳는다.** 내용에 맞추려면 `flex`를 함께 줄 것.
+
+### 반영 후
+
+```bash
+npm run fig:pull && npm run build
+```
+
+그다음 문서 사이트 `/tokens`의 대비 표로 AA를 확인한다. 램프를 옮겼으면 반드시 볼 것.
+
 ## 문서 사이트
 
 ```bash
