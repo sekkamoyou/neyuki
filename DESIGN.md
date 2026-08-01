@@ -214,13 +214,38 @@ import 'neyuki/css/tokens.css'       // 토큰만
 | `--tap` | 44px | 최소 터치 대상 |
 | `--icon-size` | 16px | 기본 아이콘 |
 | `--icon-size-sm` / `-lg` | 14px / 20px | |
-| `--font` | 시스템 sans 스택 | |
-| `--font-mono` | 시스템 mono 스택 | |
+| `--font` | **Pretendard JP** + 시스템 폴백 | 아래 "서체" 참고 |
+| `--font-mono` | 시스템 mono 스택 | Pretendard 에 고정폭이 없다 |
 | `--page-max` | 1120px | 페이지 최대 폭 |
 | `--measure` | 540px | 읽기 measure |
 | `--gutter` | `clamp(--space-5, 3vw, --space-8)` | 좌우 여백 |
 
 ---
+
+## 서체
+
+**기본 서체는 Pretendard JP다.** 영문·한국어·일본어를 한 서체로 일관되게 다루기 위한 기본값이다.
+
+```
+--font: "Pretendard JP Variable", "Pretendard JP", <기존 시스템 스택>
+```
+
+**neyuki 는 폰트 파일을 배포하지 않는다.** 시스템 스택이 폴백으로 남아 있으므로 폰트를 로드하지 않은 소비자는 이전과 똑같이 렌더된다 — 이 변경은 아무것도 깨지 않는다. 로드는 각 소비자의 몫이다.
+
+```bash
+npm i pretendard-jp
+```
+
+```js
+// 가변 + 동적 서브셋. 필요한 글리프만 받는다
+import 'pretendard-jp/dist/web/variable/pretendardvariable-jp-dynamic-subset.css'
+```
+
+문서 사이트도 소비자로서 직접 로드한다(`docs/src/routes/+layout.svelte`).
+
+`--font` 는 여전히 오버라이드 허용 토큰이다. 다만 이제 **기본값이 이미 공통 서체**이므로 제품이 덮을 이유는 줄어든다 — 기본값만으로도 공통 서체를 바로 사용할 수 있다.
+
+**고정폭은 Pretendard 에 없다.** `--font-mono` 는 시스템 mono 스택을 그대로 쓴다. `meta-label` · `data-value` 가 이것을 쓴다.
 
 ## 타입 스케일
 
@@ -272,6 +297,14 @@ import 'neyuki/css/tokens.css'       // 토큰만
 | `.ny-icon` | `--sm` `--lg` | 크기·선 굵기 통일 |
 
 `.ny-visually-hidden`은 유틸이다. 아이콘 단독 버튼에 이름을 줄 때 쓴다.
+
+### flex 컨테이너 안에서 눌리지 않게
+
+`.ny-button` · `.ny-chip` · `.ny-badge` 에 `flex: none` 이 박혀 있다.
+
+destyle 이 `* { min-width: 0 }` 을 걸어 **flex 항목의 자동 최소 크기를 무력화**한다. 그래서 `display: flex` 부모 안에서 프리미티브가 내용보다 작게 눌린다 — 실측으로 버튼이 34px(padding 32 + 텍스트 2)로 줄어 라벨이 잘렸다. 캔버스 표본과 CSS 렌더가 달라 보였던 원인이 이것이다.
+
+입력 컨트롤(`.ny-input` 등)은 폭이 늘어나야 하므로 걸지 않는다.
 
 ### 상태
 
@@ -349,6 +382,8 @@ import 'neyuki/css/tokens.css'       // 토큰만
 | **허용** | `--accent` 계열 전체 + `--text-on-fill`, `--font` / `--font-mono`, `--radius` 계열, `--page-max` / `--measure` / `--gutter` | 제품 정체성 |
 | **주의** | `--bg` / `--surface*` / `--text*` | **짝으로만** 바꿀 것. 하나만 바꾸면 대비가 깨진다 |
 | **금지** | `--ny-*`(스케일 램프), `--space-*`, `--dur-*` / `--ease-*` | 시스템 일관성의 근거. 바꾸면 제품 간 리듬이 어긋난다 |
+
+`--font` 의 기본값은 이미 Pretendard JP 다(위 "서체"). 제품이 덮을 이유는 줄었지만 허용은 유지한다.
 
 `--accent`를 밝은 색으로 덮으면 `--text-on-fill`도 함께 덮어야 한다. 흰 글자가 밝은 면 위에 남으면 대비가 깨진다. 덮은 뒤에는 위 대비 표의 짝들을 다시 재어 볼 것.
 

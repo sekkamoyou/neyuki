@@ -73,12 +73,25 @@ function theme(mode) {
 	return t
 }
 
+// 섹션이 자기 내용에 hug 하면 섹션마다 폭이 달라 오른쪽 끝이 들쭉날쭉해진다.
+// 가장 넓은 내용(램프)에서 공통 폭을 계산해 모든 섹션을 같은 폭으로 맞춘다.
+const RAMP_CELL = 44
+const rampStops = Math.max(
+	...Object.entries(tokens.scale)
+		.filter(([r]) => !r.startsWith('$'))
+		.map(([, stops]) => Object.keys(stops).filter((k) => !k.startsWith('$')).length)
+)
+
 const space = (n) => num(tokens.space[n].$value)
 const radius = (k) => num(tokens.radius[k].$value)
 const type = (name) => {
 	const v = tokens.typography[name].$value
 	return { size: num(v.fontSize), weight: v.fontWeight }
 }
+
+// 램프 한 줄 + 섹션 padding + 패널 padding
+const SECTION_W = rampStops * RAMP_CELL + (rampStops - 1) + 2 * space('8')
+const PANEL_W = SECTION_W + 2 * space('12')
 
 // ── JSX 조립 ────────────────────────────────────────────────
 // 문서화된 prop 만 쓴다: w h flex gap p bg rounded stroke size weight color
@@ -120,9 +133,9 @@ function section(title, t, children) {
 		fill: 'surface',
 		stroke: 'border',
 		cornerRadius: 'radius',
-		itemSpacing: 'space-5'
+		itemSpacing: 'space-6'
 	})
-	return `<Frame name="${id}" w="hug" h="hug" flex="col" gap={${space('5')}} p={${space('8')}} bg="${t.surface}" rounded={${radius('default')}} stroke="${t.border}">
+	return `<Frame name="${id}" w="fill" h="hug" flex="col" gap={${space('6')}} p={${space('8')}} bg="${t.surface}" rounded={${radius('default')}} stroke="${t.border}">
   ${label(title, t.text, 'section-title', 'text', `sect/${title}`)}
   ${children}
 </Frame>`
@@ -162,21 +175,37 @@ function button(key, text, t, vars) {
 		itemSpacing: 'space-1-5'
 	})
 	const lbl = bound(`btnt/${key}`, { fill: vars.fg, fontSize: 'type-caption-size' })
-	return `<Frame name="${box}" w="hug" h={${num(tokens.size.tap.$value)}} flex="row" items="center" justify="center" gap={${space('1-5')}} p={${space('4')}} bg="${t[vars.bg]}" rounded={${radius('sm')}} stroke="${t[vars.stroke]}">
+	// CSS 는 padding: 0 var(--space-4) — 세로 padding 이 없고 높이는 --tap 이
+	// 만든다. 균일 p 를 쓰면 세로가 과제약되어 여백이 어긋난다.
+	return `<Frame name="${box}" w="hug" h={${num(tokens.size.tap.$value)}} flex="row" items="center" justify="center" gap={${space('1-5')}} px={${space('4')}} bg="${t[vars.bg]}" rounded={${radius('sm')}} stroke="${t[vars.stroke]}">
   <Text name="${lbl}" size={${type('caption').size}} weight={600} color="${t[vars.fg]}"${fontAttr()}>${esc(text)}</Text>
 </Frame>`
 }
 
-function pill(key, text, t, vars, h, hVar) {
+/**
+ * 칩과 배지는 padding·높이 모델이 다르다(CSS 기준).
+ *   .ny-chip  — padding: 0 var(--space-3),          min-height: --tap
+ *   .ny-badge — padding: var(--space-0-5) var(--space-2), 높이는 내용이 만든다
+ */
+function pill(key, text, t, vars, shape) {
+	const isChip = shape === 'chip'
 	const box = bound(`pill/${key}`, {
 		fill: vars.bg,
 		stroke: vars.stroke,
 		cornerRadius: 'radius-pill',
-		...(hVar ? { height: hVar } : {})
+		...(isChip ? { height: 'tap' } : {})
 	})
-	const lbl = bound(`pillt/${key}`, { fill: vars.fg, fontSize: 'type-caption-size' })
-	return `<Frame name="${box}" w="hug" h={${h}} flex="row" items="center" justify="center" p={${space('3')}} bg="${t[vars.bg]}" rounded={${radius('pill')}} stroke="${t[vars.stroke]}">
-  <Text name="${lbl}" size={${type('caption').size}} weight={600} color="${t[vars.fg]}"${fontAttr()}>${esc(text)}</Text>
+	const lbl = bound(`pillt/${key}`, {
+		fill: vars.fg,
+		fontSize: isChip ? 'type-caption-size' : 'type-meta-label-size'
+	})
+	const size = isChip ? type('caption').size : type('meta-label').size
+	const box2 = isChip
+		? `h={${num(tokens.size.tap.$value)}} px={${space('3')}}`
+		: `h="hug" px={${space('2')}} py={${space('0-5')}}`
+
+	return `<Frame name="${box}" w="hug" ${box2} flex="row" items="center" justify="center" bg="${t[vars.bg]}" rounded={${radius('pill')}} stroke="${t[vars.stroke]}">
+  <Text name="${lbl}" size={${size}} weight={600} color="${t[vars.fg]}"${fontAttr()}>${esc(text)}</Text>
 </Frame>`
 }
 
@@ -202,7 +231,7 @@ function panel(mode) {
 					.filter(([s]) => !s.startsWith('$'))
 					.map(([stop, tok]) => {
 						const id = bound(`ramp/${ramp}-${stop}`, { fill: `ny-${ramp}-${stop}`, stroke: 'border' })
-						return `<Frame name="${id}" w={44} h={40} bg="${tok.$value}" stroke="${t.border}" />`
+						return `<Frame name="${id}" w={${RAMP_CELL}} h={40} bg="${tok.$value}" stroke="${t.border}" />`
 					})
 					.join('')
 				return col(`${label(`ny-${ramp}`, t['text-3'], 'meta-label')}${row(cells, 1)}`, space('1'))
@@ -258,43 +287,43 @@ function panel(mode) {
 							button('secondary', '보조', t, { bg: 'surface-2', fg: 'text-2', stroke: 'border-strong' }) +
 							button('danger', '삭제', t, { bg: 'danger-soft', fg: 'danger', stroke: 'danger-soft' })
 					),
-				space('1')
+				space('2')
 			),
 			col(
 				label('chip · badge', t['text-3'], 'meta-label') +
 					row(
-						pill('on', '켜짐', t, { bg: 'accent-soft', fg: 'accent-text', stroke: 'accent-ring' }, tap, 'tap') +
-							pill('off', '꺼짐', t, { bg: 'surface', fg: 'text-2', stroke: 'border-strong' }, tap, 'tap') +
-							pill('ok', 'OK', t, { bg: 'ok-soft', fg: 'ok', stroke: 'ok-soft' }, 24) +
-							pill('warn', 'WARN', t, { bg: 'warn-soft', fg: 'warn', stroke: 'warn-soft' }, 24) +
-							pill('error', 'ERROR', t, { bg: 'danger-soft', fg: 'danger', stroke: 'danger-soft' }, 24),
+						pill('on', '켜짐', t, { bg: 'accent-soft', fg: 'accent-text', stroke: 'accent-ring' }, 'chip') +
+							pill('off', '꺼짐', t, { bg: 'surface', fg: 'text-2', stroke: 'border-strong' }, 'chip') +
+							pill('ok', 'OK', t, { bg: 'ok-soft', fg: 'ok', stroke: 'ok-soft' }, 'badge') +
+							pill('warn', 'WARN', t, { bg: 'warn-soft', fg: 'warn', stroke: 'warn-soft' }, 'badge') +
+							pill('error', 'ERROR', t, { bg: 'danger-soft', fg: 'danger', stroke: 'danger-soft' }, 'badge'),
 						space('2'),
 						'center'
 					),
-				space('1')
+				space('2')
 			),
 			col(
 				label('field', t['text-3'], 'meta-label') +
 					`<Frame w={280} h="hug" flex="col" gap={${space('1-5')}}>
   ${label('표시 이름', t['text-2'], 'caption', 'text-2', 'fld/label')}
-  <Frame name="${bound('fld/input', { fill: 'surface', stroke: 'border-strong', cornerRadius: 'radius-sm', height: 'tap' })}" w={280} h={${tap}} flex="row" items="center" p={${space('3')}} bg="${t.surface}" rounded={${radius('sm')}} stroke="${t['border-strong']}">
+  <Frame name="${bound('fld/input', { fill: 'surface', stroke: 'border-strong', cornerRadius: 'radius-sm', height: 'tap' })}" w={280} h={${tap}} flex="row" items="center" px={${space('3')}} bg="${t.surface}" rounded={${radius('sm')}} stroke="${t['border-strong']}">
     ${label('입력하세요', t['text-3'], 'ui-body', 'text-3', 'fld/ph')}
   </Frame>
   ${label('피드에 보이는 이름이다.', t['text-2'], 'caption', 'text-2', 'fld/hint')}
 </Frame>`,
-				space('1')
+				space('2')
 			),
 			col(
 				label('divider', t['text-3'], 'meta-label') +
 					`<Frame name="${bound('div/1', { fill: 'border' })}" w={280} h={1} bg="${t.border}" />`,
-				space('1')
+				space('2')
 			)
 		].join('')
 	)
 
-	const rootId = bound(`neyuki/${mode}`, { fill: 'bg', itemSpacing: 'space-6' })
-	return `<Frame name="${rootId}" w="hug" h="hug" flex="col" gap={${space('6')}} p={${space('12')}} bg="${t.bg}">
-  <Text name="${bound(`title/${mode}`, { fill: 'text', fontSize: 'type-page-title-size' })}" size={${type('page-title').size}} weight={600} color="${t.text}">neyuki — ${mode}</Text>
+	const rootId = bound(`neyuki/${mode}`, { fill: 'bg', itemSpacing: 'space-8' })
+	return `<Frame name="${rootId}" w={${PANEL_W}} h="hug" flex="col" gap={${space('8')}} p={${space('12')}} bg="${t.bg}">
+  <Text name="${bound(`title/${mode}`, { fill: 'text', fontSize: 'type-page-title-size' })}" size={${type('page-title').size}} weight={600} color="${t.text}"${fontAttr()}>neyuki — ${mode}</Text>
   ${label('값은 변수에 묶여 있다. 변수 패널에서 바꾸면 여기가 따라 움직인다. 구조를 바꾸려면 npm run fig:specimen.', t['text-2'], 'ui-body', 'text-2', `note/${mode}`)}
   ${semantic}${ramps}${spacing}${typeSection}${primitives}
 </Frame>`
@@ -316,6 +345,21 @@ await withSession(async () => {
 		})()
 	)
 	FONT = FONT_PREFERENCE.find((f) => avail.has(f)) ?? null
+
+	// 서체 예열. 버릴 텍스트를 한 번 그려 폰트를 캐시에 올린다.
+	//
+	// 주의: 이것이 CJK 아래 치우침을 고치지는 못한다. 그 증상은 파일을 새로
+	// 열 때마다 재현되는 상류 버그이고(#422, 미릴리스) 문서 쪽에서 못 고친다
+	// — DESIGN.md 참고. 예열은 첫 렌더에서 폴백 폰트가 잡히는 것만 줄인다.
+	if (FONT) {
+		const warm = await callJson('render', {
+			jsx: `<Frame name="__warmup" w="hug" h="hug" flex="row"><Text size={14} font="${FONT}">가A漢</Text></Frame>`,
+			x: -9999,
+			y: -9999
+		})
+		await new Promise((r) => setTimeout(r, 300))
+		await call('delete_node', { id: warm.id })
+	}
 
 	// open_file 은 앱에 탭을 새로 연다. 이미 올바른 문서가 열려 있으면
 	// 건너뛴다 — 안 그러면 실행마다 탭이 쌓인다.
@@ -382,8 +426,17 @@ await withSession(async () => {
 	const failures = []
 
 	for (const panelInfo of perPanel) {
-		const tree = await callJson('node_tree', { id: panelInfo.id })
-		const nodeId = flatten(tree)
+		let nodeId = flatten(await callJson('node_tree', { id: panelInfo.id }))
+
+		// render 직후 트리가 아직 이름을 다 싣지 않은 채로 오는 일이 있다
+		// (한 번 425건이 "노드를 찾지 못했다"로 실패했다). 기대한 이름이
+		// 없으면 한 번 다시 읽는다.
+		const expected = new Set(panelInfo.list.map((b) => b.name))
+		const missingNow = [...expected].filter((n) => !nodeId.has(n))
+		if (missingNow.length > 0) {
+			await new Promise((r) => setTimeout(r, 500))
+			nodeId = flatten(await callJson('node_tree', { id: panelInfo.id }))
+		}
 
 		for (const b of panelInfo.list) {
 			const id = nodeId.get(b.name)

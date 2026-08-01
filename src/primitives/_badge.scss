@@ -8,6 +8,10 @@
 
 .ny-badge {
 	display: inline-flex;
+	// destyle 이 * 에 min-width: 0 을 걸어 flex 항목의 자동 최소 크기를
+	// 무력화한다. 그래서 flex 컨테이너 안에서 내용보다 작게 눌린다
+	// (실측: 버튼이 34px 로 줄어 라벨이 잘렸다). 줄어들지 않게 못 박는다.
+	flex: none;
 	align-items: center;
 	gap: var(--space-1-5);
 	padding: var(--space-0-5) var(--space-2);
