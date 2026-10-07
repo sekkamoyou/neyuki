@@ -14,7 +14,7 @@
 	<p class="eyebrow">Primitives</p>
 	<h1>프리미티브</h1>
 	<p class="lede">
-		프레임워크 무관한 CSS 클래스 레시피다. 색상·서체는 neyuki 토큰을 쓰고 형태·깊이·행위 위계는 Fluent 2를 참고한다. 모든 대화형
+		프레임워크 무관한 CSS 클래스 레시피다. 색상·서체·형태·깊이·상태는 neyuki 토큰을 쓰고, 버튼의 강조 정도로 행위의 중요도를 구분한다. 모든 대화형
 		프리미티브가 hover · press · focus-visible · disabled 를 정의한다.
 	</p>
 	<p class="note">
@@ -57,7 +57,7 @@
 		<button class="ny-button ny-button--subtle" type="button" disabled>약한 강조 비활성</button>
 		<button class="ny-button ny-button--transparent" type="button" disabled>투명 비활성</button>
 	</div>
-	<p class="note">Fluent 2의 행위 위계를 적용한다. primary는 주 행위, secondary는 보조 확정, outline은 중립 보조 행위, subtle은 반복되는 작은 행위, transparent는 텍스트 중심 보조 행위다. icon은 기본적으로 배경 없이 표시한다. 스타일은 링크와 버튼의 의미를 바꾸지 않는다.</p>
+	<p class="note">primary는 주 행위, secondary는 보조 확정, outline은 중립 보조 행위, subtle은 반복되는 작은 행위, transparent는 텍스트 중심 보조 행위다. icon은 기본적으로 배경 없이 표시한다. 스타일은 링크와 버튼의 의미를 바꾸지 않는다.</p>
 	<dl class="dl">
 		<div>
 			<dt>anatomy</dt>
@@ -73,8 +73,8 @@
 		<div>
 			<dt>높이</dt>
 			<dd>
-				기본 <code>--tap</code>(44px). 시스템은 접근 가능한 타깃 크기를 기본값으로
-				둔다. 기본 라벨은 <code>ui-body</code>(15px, 600), <code>--sm</code>은 32px 높이와 <code>caption</code>(13.5px, 600)을 쓴다.
+				기본 <code>--tap</code>(44px). 시스템은 접근 가능한 타깃을 기본값으로 둔다.
+				기본 라벨은 <code>ui-body</code>(15px, 600), <code>--sm</code>은 32px 높이와 <code>caption</code>(13.5px, 600)을 쓴다.
 			</dd>
 		</div>
 		<div>

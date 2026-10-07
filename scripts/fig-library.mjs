@@ -171,7 +171,7 @@ export async function buildLibrary(c) {
 			: tone === 'primary' ? { bg: state === 'hover' ? 'accent-hover' : state === 'pressed' ? 'accent-press' : 'accent', fg: 'text-on-fill' }
 			: tone === 'danger' ? { bg: active ? 'danger' : 'danger-soft', fg: active ? 'danger-on-fill' : 'danger' }
 			: tone === 'transparent' ? { bg: null, fg: state === 'hover' ? 'accent-hover' : state === 'pressed' ? 'accent-text-press' : 'accent-text' }
-			: { bg: state === 'pressed' ? 'control-press' : state === 'hover' ? 'control-hover' : tone === 'secondary' ? 'surface-2' : null, fg: tone === 'icon' && state === 'hover' ? 'accent-text' : tone === 'outline' || active ? 'text' : 'text-2', stroke: ['secondary', 'outline'].includes(tone) ? 'border' : null }
+			: { bg: state === 'pressed' ? 'control-press' : state === 'hover' ? 'control-hover' : tone === 'secondary' ? 'surface' : null, fg: tone === 'icon' && state === 'hover' ? 'accent-text' : tone === 'outline' || active ? 'text' : 'text-2', stroke: ['secondary', 'outline'].includes(tone) ? 'border' : null }
 
 		buttons.push({ values: [tone, size, state], properties: tone === 'icon' ? {} : { Label: 'btnt/library' }, booleans: tone === 'icon' ? {} : { LeadingIcon: { target:'leading-icon' }, TrailingIcon: { target:'trailing-icon' } }, jsx: () => {
 			let control = tone === 'icon' ? '' : button('library', tone === 'danger' ? '삭제' : '저장', t, vars, state, size === 'sm')

@@ -990,7 +990,7 @@ svg {
 }
 
 .ny-button--secondary {
-  background: var(--surface-2);
+  background: var(--surface);
   border-color: var(--border);
   color: var(--text-2);
 }

@@ -24,7 +24,7 @@ await page.evaluate(() => {
 await page.cdp('DOM.enable')
 await page.cdp('CSS.enable')
 const { root } = await page.cdp('DOM.getDocument')
-const controls = await page.evaluate(() => [...document.querySelectorAll('[id^="check-"]')].map(n => ({ id: n.id, chip: n.classList.contains('ny-chip'), disabled: n.disabled || n.getAttribute('aria-disabled') === 'true', selected: n.getAttribute('aria-pressed') === 'true' || n.getAttribute('aria-current') === 'page' })))
+const controls = await page.evaluate(() => [...document.querySelectorAll('[id^="check-"]')].map(n => ({ id: n.id, chip: n.classList.contains('ny-chip'), secondary: n.classList.contains('ny-button--secondary'), disabled: n.disabled || n.getAttribute('aria-disabled') === 'true', selected: n.getAttribute('aria-pressed') === 'true' || n.getAttribute('aria-current') === 'page' })))
 const style = async (id) => page.evaluate(id => {
 	const s = getComputedStyle(document.getElementById(id))
 	return { background: s.backgroundColor, color: s.color, border: s.borderColor, opacity: s.opacity, transform: s.transform, outline: s.outlineWidth }
@@ -38,6 +38,7 @@ for (const mode of ['light', 'dark']) {
 		for (const state of ['hover', 'active', 'focus-visible']) {
 			await page.cdp('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [state] })
 			const current = await style(control.id)
+			if (control.secondary && !control.disabled && ['hover', 'active'].includes(state)) assert.notEqual(current.background, base.background, `${mode}/${control.id}/${state} 보조 버튼 면이 기본 상태와 같다`)
 			if (control.disabled || control.chip && control.selected) {
 				for (const key of ['background', 'color', 'opacity', 'transform']) assert.equal(current[key], base[key], `${mode}/${control.id}/${state}/${key}`)
 			}

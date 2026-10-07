@@ -22,7 +22,7 @@
 <section class="section">
 	<p class="eyebrow">Materials</p>
 	<h1>차분한 표면의 깊이</h1>
-	<p class="lede">Mica와 Acrylic의 층 구분에서 출발해, neyuki의 차가운 중성색과 옅은 색 번짐으로 정리했다. 바탕과 콘텐츠는 안정적으로, 잠깐 떠 있는 면은 부드럽게 구분한다.</p>
+	<p class="lede">neyuki의 차가운 중성색과 옅은 색 번짐으로 바탕·콘텐츠·일시적 표면을 구분한다. 바탕과 콘텐츠는 읽기 대비를 유지하고, 잠깐 떠 있는 면에는 높은 불투명도와 배경 흐림을 함께 쓴다.</p>
 </section>
 
 <section class="section ny-stack" data-material={solid ? 'solid' : undefined}>

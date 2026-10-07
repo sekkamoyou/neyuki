@@ -16,7 +16,7 @@
 	} from '@lucide/svelte'
 	import { sizes } from '$lib/tokens'
 
-	// 시스템이 기본으로 제공하는 최소 아이콘 목록.
+	// 공통 UI에 사용하는 아이콘 예시. 프로젝트는 필요한 목록을 선택한다.
 	const core = [
 		{ name: 'search', icon: Search },
 		{ name: 'filter', icon: Filter },
@@ -38,8 +38,8 @@
 	<p class="eyebrow">Icons</p>
 	<h1>아이콘</h1>
 	<p class="lede">
-		세트는 <a class="ny-link" href="https://lucide.dev">lucide</a> 다 — ISC 라이선스. 여러 프레임워크가
-		이미 쓰고 있고 세 프레임워크 모두에 패키지가 있다. 브랜드 마크는
+		세트는 <a class="ny-link" href="https://lucide.dev">lucide</a>다 — ISC 라이선스.
+		사용하는 프레임워크의 패키지 또는 SVG를 선택한다. 브랜드 마크는
 		<a class="ny-link" href="https://simpleicons.org">simple-icons</a>(CC0)를 쓴다.
 	</p>
 	<p class="note"><strong>아이콘을 직접 그리지 않는다.</strong></p>
@@ -50,11 +50,12 @@
 	<div class="table-scroll">
 		<table>
 			<thead>
-				<tr><th>제품</th><th>패키지</th></tr>
+				<tr><th>환경</th><th>소비 방식</th></tr>
 			</thead>
 			<tbody>
 				<tr><td>React</td><td><code>lucide-react</code></td></tr>
 				<tr><td>Svelte</td><td><code>@lucide/svelte</code></td></tr>
+				<tr><td>일반 HTML</td><td>Lucide SVG + <code>.ny-icon</code></td></tr>
 			</tbody>
 		</table>
 	</div>
@@ -68,7 +69,7 @@
 <section class="section">
 	<h2>크기와 선 굵기</h2>
 	<p class="note">
-		인터페이스 전반에서 아이콘 목록·크기·선 굵기를 일관되게 유지한다. 그것을 <code>.ny-icon</code> 이 강제한다.
+		<code>.ny-icon</code>은 크기와 선 굵기의 공통 규칙을 제공한다.
 		작은 크기에서 굵기를 올리는 것은 광학 보정이다 — 16px 에서 2 는 뭉치고, 20px 에서 2 는 무겁다.
 	</p>
 	<div class="table-scroll">
@@ -137,7 +138,7 @@
 <section class="section">
 	<h2>공통 목록</h2>
 	<p class="note">
-		공통 최소 아이콘 목록이다. 아이콘을 추가할 때 이 목록을 함께 갱신한다.
+		공통 UI에서 사용하는 아이콘 예시다. 각 프로젝트는 같은 아이콘 세트에서 필요한 목록을 선택한다.
 	</p>
 	<div class="swatch-grid">
 		{#each core as item (item.name)}

@@ -55,7 +55,7 @@ export function checkSpecimen(figma, tokens) {
 			assert.equal(figma.graph.getNode(node.id).fontWeight, weight)
 		}
 		assert.ok(find('ts/article-body').characters.includes('冬'), '일본어 본문 표본이 없다')
-		assert.match(find('ts/article-body').characters, /세\n제품의 바탕이 된다\./u, '제품의 앞에서 어절 줄바꿈')
+		assert.match(find('ts/article-body').characters, /다양한\s+프로젝트의\s+바탕이\s+된다\./u, '한국어 본문은 어절 단위로 줄바꿈')
 		for (const variant of ['primary', 'secondary', 'danger']) {
 			for (const state of ['default', 'hover', 'pressed', 'focus', 'disabled']) find(`btn/${variant}/${state}`)
 			assert.equal(find(`btn/${variant}/disabled`).opacity, 1)

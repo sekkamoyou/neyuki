@@ -2,15 +2,36 @@
 
 根雪 — 겨울 동안 녹지 않고 남아 그 위에 쌓이는 눈을 받치는 바닥층.
 
-프로젝트와 프레임워크에 독립적인 웹 디자인 시스템이다. 토큰만 나누는 것이 아니라 시각 언어의 공통 층 전부를 시스템이 소유한다.
+프로젝트와 프레임워크에 독립적인 웹 디자인 시스템이다. 웹사이트·웹 앱에서 토큰, 타입 스케일, 기본 UI와 사용 규칙을 전체 또는 필요한 부분만 재사용한다. 특정 프로젝트나 소비처 수를 사용 조건으로 두지 않는다.
 
 ## 3계층
 
 | 층 | 소유 | 내용 |
 | --- | --- | --- |
 | 시스템 | neyuki | 토큰, 리셋, 타입 스케일, 프리미티브, 규약 |
-| 제품 테마 | 각 제품의 `theme.css` 한 파일 | 오버라이드 허용 토큰만 |
-| 제품 컴포넌트 | 각 제품 | 도메인을 인코딩하는 것 전부 |
+| 프로젝트 테마 | 각 프로젝트의 테마 파일 | 오버라이드 허용 토큰만 |
+| 프로젝트 UI | 각 프로젝트 | 도메인을 인코딩하는 것 전부 |
+
+## 사용 방법
+
+| 환경 | 소비 경로 | 용도 |
+| --- | --- | --- |
+| 일반 HTML | 배포 CSS를 복사해 `<link>`로 로드 | 빌드 도구 없이 사용 |
+| CSS import를 지원하는 웹 프로젝트 | `neyuki/css/index.css` 또는 개별 CSS | 프레임워크와 무관한 클래스·토큰 |
+| Sass를 사용하는 웹 프로젝트 | `neyuki/src/index` | CSS와 타입·초점·미디어쿼리 믹스인 |
+
+패키지로 설치하려면 neyuki에서 배포 파일을 생성하고 tarball을 만든다. 사용하는 프로젝트에서는 생성된 파일 경로로 설치한다.
+
+```bash
+# neyuki 저장소
+npm run build
+npm pack
+
+# 사용하는 프로젝트
+npm install /path/to/neyuki/neyuki-0.2.0.tgz
+```
+
+개발 중에는 `npm install /path/to/neyuki`로 로컬 경로 의존을 사용할 수도 있다. HTML에서 직접 사용하거나 vendoring할 때는 필요한 배포 CSS와 MIT 라이선스를 함께 보관하고 원본 버전을 기록한다. 폰트 로드와 CSS 외의 이벤트·상태·초점 동작은 사용하는 프로젝트가 구현한다.
 
 
 ---
@@ -60,13 +81,21 @@ import 'neyuki/css/tokens.css'       // 토큰만
 @use 'neyuki/src/index' as ny;       // 믹스인까지
 ```
 
+프레임워크 없이 전체 CSS를 사용할 수도 있다. 자신의 리셋을 유지하려면 `tokens.css`·`type.css`·`primitives.css`만 순서대로 로드한다.
+
+```html
+<link rel="stylesheet" href="/vendor/neyuki/index.css">
+<button class="ny-button" type="button">저장</button>
+```
+
 ---
 
-## Fluent 2 기반 시각 규칙
+## 시각 규칙
 
-Microsoft Fluent 2의 행위 위계·형태·깊이·모션을 neyuki 색과 서체에 맞춰 적용한다. Pretendard JP·브랜드 블루·44px 기본 터치 영역은 유지한다. [Button](https://fluent2.microsoft.design/components/web/react/core/button/usage/) · [Shapes](https://fluent2.microsoft.design/shapes) · [Elevation](https://fluent2.microsoft.design/elevation) · [Motion](https://fluent2.microsoft.design/motion).
+행위의 중요도는 버튼의 강조 정도로, 표면의 역할은 형태와 깊이로 구분한다. 색상·서체·상태·모션은 neyuki 토큰으로 정의하고, 기본 터치 영역은 44px로 둔다.
 
 - `.ny-button--outline`은 테두리형 보조 행위, `--subtle`은 hover에서 면이 나타나는 반복 행위, `--transparent`는 면 없이 글자 색으로 응답하는 보조 행위다. `--secondary`의 기존 공개 이름은 유지한다. icon·sm과 조합할 수 있다.
+- secondary의 기본·hover·pressed 면은 `--surface` → `--control-hover` → `--control-press`다. 라이트·다크 모두 기본과 hover 면이 구분된다.
 - 입력 필드는 `--border-strong`으로 식별성을 유지한다. 팝업·보조 버튼·페이지 버튼의 장식 경계는 `--border`를 쓴다. 경계보다 라벨·표면·초점이 행위를 구분한다.
 - `--radius-sm` 4px: 컨트롤. `--radius-md` 8px: 컨테이너·피드백. `--radius` 12px: 떠 있는 패널. `--radius-img` 4px와 pill은 유지한다.
 - 중립 상태는 `--control-hover` / `--control-press`, 링크·투명 버튼 누름은 `--accent-text-press`, 선택 페이지는 `--accent-soft-hover` / `--accent-soft-press`로 응답한다. 기존 선택 칩의 색 유지 계약은 보존한다.
@@ -188,7 +217,7 @@ Microsoft Fluent 2의 행위 위계·형태·깊이·모션을 neyuki 색과 서
 
 ### 스케일에 없는 소비자 값
 
-소비자에 실재하지만 스케일에 앉지 않는 값들이다. 스케일에 넣지 않고, 가장 가까운 단계로 대응된다는 사실만 기록한다. 기존 rem 기반 측정치는 px 기준으로 정규화했다.
+기존 소비처에서 조사한 이행 예시다. 스케일에 앉지 않는 값을 새 토큰으로 추가하지 않고 가장 가까운 단계에 대응했다. 아래 rem 값은 당시 `62.5%` 하에서 렌더된 px로 환산한 것이며, 새 프로젝트의 필수 치수는 아니다.
 
 | 실측 | 가장 가까운 단계 | 실측 | 가장 가까운 단계 |
 | --- | --- | --- | --- |
@@ -199,7 +228,7 @@ Microsoft Fluent 2의 행위 위계·형태·깊이·모션을 neyuki 색과 서
 | 11px · 13px | `--space-3` (12) | 60px (`6rem`) | `--space-14` (56) |
 | 14px · 15px | `--space-4` (16) | 112px | `--space-24` (96) |
 
-소비자 파일 수정은 각 제품의 이행 세션이 담당한다.
+소비 프로젝트는 자신의 레이아웃과 실제 렌더링을 기준으로 적용한다.
 
 ---
 
@@ -242,7 +271,7 @@ Microsoft Fluent 2의 행위 위계·형태·깊이·모션을 neyuki 색과 서
 
 ## 서체
 
-**기본 서체는 Pretendard JP다.** 영문·한국어·일본어를 한 서체로 일관되게 다루기 위한 기본값이다.
+**기본 서체는 Pretendard JP다.** 영문·한국어·일본어가 함께 쓰이는 UI의 기본값이다. 프로젝트의 언어와 정체성에 맞춰 `--font`·`--font-mono`를 바꿀 수 있다.
 
 ```
 --font: "Pretendard JP Variable", "Pretendard JP", <기존 시스템 스택>
@@ -261,7 +290,7 @@ import 'pretendard-jp/dist/web/variable/pretendardvariable-jp-dynamic-subset.css
 
 문서 사이트도 소비자로서 직접 로드한다(`docs/src/routes/+layout.svelte`).
 
-`--font` 는 여전히 오버라이드 허용 토큰이다. 다만 이제 **기본값이 이미 공통 서체**이므로 제품이 덮을 이유는 줄어든다 — 기본값만으로도 공통 서체를 바로 사용할 수 있다.
+Pretendard JP를 사용하려면 소비 프로젝트가 폰트를 로드한다. 다른 서체를 사용할 때도 타입 스케일의 크기·행간·굵기 계약은 그대로 적용한다.
 
 **고정폭은 Pretendard 에 없다.** `--font-mono` 는 시스템 mono 스택을 그대로 쓴다. `meta-label` · `data-value` 가 이것을 쓴다.
 
@@ -300,7 +329,7 @@ import 'pretendard-jp/dist/web/variable/pretendardvariable-jp-dynamic-subset.css
 
 ## 프리미티브
 
-프레임워크 무관한 CSS 클래스 레시피다. 간격·모션·타입 토큰만을 참조하는 프레임워크 비종속 레시피다.
+프레임워크 무관한 CSS 클래스 레시피다. 도메인 지식 없는 반복 사용 기본 UI를 제공한다.
 
 | 클래스 | 변형 | 비고 |
 | --- | --- | --- |
@@ -334,7 +363,7 @@ destyle 이 `* { min-width: 0 }` 을 걸어 **flex 항목의 자동 최소 크�
 
 ### 높이 — 의도된 이탈
 
-기본 높이가 `--tap`(44px)이다. 시스템은 접근 가능한 44px 타깃 크기를 **기본값**으로 둔다. 밀집 구간은 `--sm`(32px)이 명시적으로 받는다. `--sm`은 44px 타깃이 필요한 주 행위에 쓰지 않는다.
+기본 높이가 `--tap`(44px)이다. 시스템은 접근 가능한 타깃 크기를 **기본값**으로 둔다. 밀집 구간은 `--sm`(32px)이 명시적으로 받는다. `--sm`은 44px 타깃이 필요한 주 행위에 쓰지 않는다.
 
 히트 영역을 pseudo-element로 넓히는 방법도 있지만, 간격 6px짜리 밀집 행에서 히트 영역이 겹쳐 엉뚱한 것이 눌리므로 쓰지 않았다.
 
@@ -396,12 +425,15 @@ CSS는 표시를 제공한다. 클릭 차단·값 검증·비동기 처리·상�
 
 **세트: [lucide](https://lucide.dev) — ISC 라이선스.** 사용하는 프레임워크의 패키지 또는 SVG를 선택한다. 브랜드 마크는 [simple-icons](https://simpleicons.org)(CC0)를 쓴다. **직접 그리지 않는다.**
 
-| 제품 | 패키지 |
+| 환경 | 소비 방식 |
 | --- | --- |
+| React | `lucide-react` |
+| Svelte | `@lucide/svelte` |
+| 일반 HTML | Lucide SVG + `.ny-icon` |
 
 `lucide-svelte`(스코프 없는 옛 이름)는 1.0.1에 멈춰 있다. `@lucide/svelte`를 쓴다 — `lucide-react`와 같은 버전열이다.
 
-전체 인터페이스에서 **아이콘 목록·크기·선 굵기를 일관되게 유지한다.** 그것을 `.ny-icon`이 강제한다.
+`.ny-icon`은 **크기와 선 굵기의 공통 규칙**을 제공한다. 각 프로젝트는 같은 아이콘 세트에서 필요한 목록을 선택한다.
 
 | 클래스 | 크기 | 선 굵기 | 용도 |
 | --- | --- | --- | --- |
@@ -425,7 +457,7 @@ CSS는 표시를 제공한다. 클릭 차단·값 검증·비동기 처리·상�
 
 ## 오버라이드 계약
 
-제품별 오버라이드는 **각 제품의 `theme.css` 한 파일에서만** 한다. 여러 파일에 흩어지면 어떤 제품이 무엇을 바꿨는지 알 수 없게 된다.
+오버라이드는 **프로젝트의 테마 파일 한 곳에서** 관리한다(예: `theme.css` 또는 SCSS 테마 모듈). 여러 파일에 흩어지면 어떤 값을 바꿨는지 알 수 없게 된다.
 
 | 구분 | 토큰 | 비고 |
 | --- | --- | --- |
@@ -719,7 +751,7 @@ npm run docs:dev      # 로컬 확인
 npm run docs:build    # 정적 빌드
 ```
 
-시스템 자신의 토큰·타입·프리미티브로 만들어져 있다. `/smoke`는 **CSS 전용 경로**만으로(SCSS 도구 없이) 전부 동작하는지 확인하는 페이지다.
+시스템 자신의 토큰·타입·프리미티브로 만들어져 있다. `/smoke`는 **CSS 전용 경로**만으로(SCSS 도구 없이) 일반 HTML에서도 토큰·타입·프리미티브를 사용할 수 있는지 확인한다.
 
 배포하지 않는다. 로컬 확인까지다.
 
@@ -746,9 +778,10 @@ npm run check:browser   # 로컬 브라우저 회귀 검사 (docs:dev 필요)
 CI는 `npm run check`와 커밋된 생성물 일치를 검사한다. `.fig` 검사와 브라우저 회귀 검사는 로컬 도구·설치 서체가 필요하므로 로컬에서 수행한다. `/smoke`의 CSS-only iframe은 문서 stylesheet 없이 시스템 CSS만 사용한다.
 
 
+
 ## neyuki 재질
 
-Mica와 Acrylic에서 표면의 역할과 계층을 참고한다. Windows 바탕화면 연동이나 공식 재질 공식을 복제하지 않는다. neyuki의 차가운 중성색, 읽기 대비, 고정된 색 번짐으로 재구성한다.
+차가운 중성색과 고정된 색 번짐으로 바탕·콘텐츠·일시적 표면을 구분한다. 읽기 대비를 유지하며, 배경 흐림은 작은 일시적 표면에만 적용한다.
 
 | 역할 | CSS 클래스 | 적용 |
 | --- | --- | --- |
@@ -767,3 +800,7 @@ Mica와 Acrylic에서 표면의 역할과 계층을 참고한다. Windows 바탕
 `/materials/`에서 라이트·다크와 불투명 표면을 비교한다. `.fig`의 Material은 Kind=ground/layer/veil/solid와 Theme=light/dark를 제공한다. Menu는 기존 solid와 선택적 veil을 제공한다. Patterns 하단에는 실제 원본을 사용한 재질 조합이 있다. 배경 흐림·알파·그라데이션은 파일 왕복으로 검사한다. Theme 변형은 저장되는 외관을 구분하며 부모 Semantic 모드를 바꾼 뒤 `fig:refresh`로 맞춘다. 브라우저의 설정 폴백은 CSS 동작이며 정적인 `.fig`에는 자동 적용되지 않는다.
 
 디자인 파일의 별도 `Materials` 페이지에 라이트·다크 적용 전/후와 베일의 원본 배경·투명도만·흐림만·최종 조합 관찰 표본을 둔다. 흐림만 표본은 설명용이다. 재질 토큰의 강도를 바꾸지 않고 대비되는 관찰용 배경으로 효과를 확인한다.
+
+## 설계 배경 · 참고
+
+버튼의 행위 위계와 형태·깊이·모션을 정리할 때 Microsoft Fluent 2의 일부 원칙을 참고했다. [Button](https://fluent2.microsoft.design/components/web/react/core/button/usage/) · [Shapes](https://fluent2.microsoft.design/shapes) · [Elevation](https://fluent2.microsoft.design/elevation) · [Motion](https://fluent2.microsoft.design/motion). 재질의 역할 구분에는 Mica와 Acrylic도 참고했다. 색상·서체·토큰·구현은 neyuki의 규칙을 따르며, Fluent UI 패키지에 의존하지 않는다. 재질은 웹 CSS로 구현하며 Windows 바탕화면 연동이나 공식 재질 공식을 복제하지 않는다.

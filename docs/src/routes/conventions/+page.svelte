@@ -38,7 +38,7 @@
 	<h2>오버라이드 계약</h2>
 	<p class="note">
 		제품마다 톤이 다르다. 무엇을 바꿔도 되는지 시스템이 정해야 제품이 시스템을 깨지 않는다.
-		오버라이드는 <strong>각 제품의 <code>theme.css</code> 한 파일에서만</strong> 한다. 여러 파일에
+		오버라이드는 <strong>프로젝트의 테마 파일 한 곳에서</strong> 관리한다(<code>theme.css</code> 또는 SCSS 테마 모듈). 여러 파일에
 		흩어지면 어떤 제품이 무엇을 바꿨는지 알 수 없게 된다.
 	</p>
 	<div class="table-scroll">

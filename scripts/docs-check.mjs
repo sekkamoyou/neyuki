@@ -21,7 +21,7 @@ for (const label of routes) {
   }, theme)
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${label}/${theme}/320px 글자 간격 넘침`)
  }
- await page.cdp('Emulation.clearDeviceMetricsOverride')
+ await page.cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false })
 }
 await page.goto('http://localhost:5173/materials/')
 await page.click('.site-nav a[href="/tokens/"]')
@@ -57,7 +57,7 @@ for (const width of [320, 375]) {
  assert.ok(await page.evaluate(() => document.activeElement.classList.contains('docs-nav-toggle') && document.querySelector('#materials-toggle').getAttribute('aria-expanded') === 'true'), '문서 메뉴 Escape가 재질 예제의 상태·초점을 바꾼다')
  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
 }
-await page.cdp('Emulation.clearDeviceMetricsOverride')
+await page.cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false })
 for (const feature of [{ name: 'prefers-reduced-transparency', value: 'reduce' }, { name: 'forced-colors', value: 'active' }]) {
  await page.cdp('Emulation.setEmulatedMedia', { features: [feature] })
  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.site-header')).backdropFilter), 'none')
@@ -101,6 +101,6 @@ assert.ok(await page.evaluate(() => {
  const f = document.querySelector('#smoke-frame')
  return f.contentDocument.documentElement.scrollWidth <= f.contentWindow.innerWidth
 }), '320px Smoke 표본 가로 넘침')
-await page.cdp('Emulation.clearDeviceMetricsOverride')
+await page.cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false })
 if (typeof neyukiKeepSpace === 'undefined' || !neyukiKeepSpace) await task.finish({ keep: [] })
 console.log(`docs-check: 13개 제목·SPA 제목·${ratios.length}개 램프 대비·토큰 분류·320/375px 메뉴·헤더 가림·재질 폴백·표시한 독립 CSS/테마 동기화 통과`)

@@ -148,7 +148,7 @@ $semantic: (
 	'danger-on-fill': ('var(--ny-slate-0)', 'var(--ny-slate-950)'),
 	'danger-soft': ('rgb(var(--ny-red-600-rgb) / 0.1)', 'rgb(var(--ny-red-300-rgb) / 0.14)'),
 
-	// Fluent 2의 key + ambient 그림자를 역할별로 적용한다.
+	// 방향성 있는 key와 부드러운 ambient 그림자를 표면 역할별로 조합한다.
 	'shadow-sm': (
 		'0 2px 4px rgb(var(--ny-shadow-rgb) / 0.08), 0 0 2px rgb(var(--ny-shadow-rgb) / 0.06)',
 		'0 2px 4px rgb(var(--ny-slate-1000-rgb) / 0.28), 0 0 2px rgb(var(--ny-slate-1000-rgb) / 0.2)'
@@ -187,8 +187,8 @@ $invariant: (
 	'icon-size-lg': '20px',
 	'material-blur': '12px',
 
-	// Pretendard JP 가 시스템 기본 서체다. 영문·한국어·일본어를
-	// 함께 쓰므로 세 문자를 한 서체로 덮는 것이 서체가 갈리지 않는 길이다.
+	// Pretendard JP 는 영문·한국어·일본어 UI의 기본 서체다.
+	// 프로젝트의 언어와 정체성에 맞춰 --font / --font-mono 를 바꿀 수 있다.
 	//
 	// 뒤의 시스템 스택은 폴백으로 남긴다 — 폰트를 로드하지 않은 소비자는
 	// 이전과 똑같이 렌더된다. 그래서 이 변경은 아무것도 깨지 않는다.

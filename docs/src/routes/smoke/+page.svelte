@@ -29,8 +29,8 @@
 	<p class="eyebrow">Smoke</p>
 	<h1>CSS 전용 경로 검증</h1>
 	<p class="lede">
-		이 페이지는 <strong>시스템이 낸 CSS 클래스와 토큰만</strong> 으로
-		그려져 있다. 아래 표본은 별도 iframe 문서에 <code>css/index.css</code>만 로드하므로
+		빌드 도구나 프레임워크 없이 <strong>시스템이 낸 CSS 클래스와 토큰만</strong> 사용하는 예제다.
+		아래 표본은 별도 iframe 문서에 <code>css/index.css</code>만 로드하므로
 		문서 사이트의 자체 스타일(<code>app.scss</code>)이 들어가지 않는다.
 	</p>
 	<p class="note">

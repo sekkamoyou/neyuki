@@ -37,8 +37,8 @@ const PAGE = 'neyuki'
 const num = (v) => Number.parseFloat(v)
 
 // 캔버스 표본의 서체. 앱이 아는 폰트 중 앞선 것을 고른다.
-// Pretendard JP 는 웹폰트로 로드되므로 시스템에 설치돼 있지
-// 않으면 앱이 모른다. 그 경우 Apple SD Gothic Neo 로 떨어진다 — neyuki
+// 웹폰트로 쓰는 Pretendard JP 가 시스템에 설치돼 있지 않으면 앱이 모른다.
+// 그 경우 Apple SD Gothic Neo 로 떨어진다 — neyuki
 // --font 스택에 실제로 들어 있는 한글 폰트라 시스템 렌더에 가깝다.
 // 정적 Pretendard JP 를 가변보다 앞에 둔다. 가변 폰트는 weight 축이
 // 일관되게 적용되지 않아 일부 한글 글자가 속 빈 윤곽으로 렌더됐다.
@@ -253,7 +253,7 @@ function buttonStates(t) {
 				: variant === 'primary'
 				? { bg: state === 'hover' ? 'accent-hover' : state === 'pressed' ? 'accent-press' : 'accent', fg: 'text-on-fill', stroke: null }
 				: variant === 'secondary'
-					? { bg: state === 'pressed' ? 'control-press' : state === 'hover' ? 'control-hover' : 'surface-2', fg: active ? 'text' : 'text-2', stroke: 'border' }
+					? { bg: state === 'pressed' ? 'control-press' : state === 'hover' ? 'control-hover' : 'surface', fg: active ? 'text' : 'text-2', stroke: 'border' }
 					: { bg: active ? 'danger' : 'danger-soft', fg: active ? 'danger-on-fill' : 'danger', stroke: null }
 			const control = button(`${variant}/${state}`, '변경 저장', t, vars, state)
 			return col(label(state, t['text-2']) + (state === 'focus' ? focusRing(control) : control))
@@ -366,7 +366,7 @@ function panel(mode) {
 				label('button', t['text-3'], 'meta-label') +
 					row(
 						button('primary', '주 행위', t, { bg: 'accent', fg: 'text-on-fill', stroke: null }) +
-							button('secondary', '보조', t, { bg: 'surface-2', fg: 'text-2', stroke: 'border' }) +
+							button('secondary', '보조', t, { bg: 'surface', fg: 'text-2', stroke: 'border' }) +
 							button('danger', '삭제', t, { bg: 'danger-soft', fg: 'danger', stroke: null }) +
 							button('small', '밀집 · sm', t, { bg: 'accent', fg: 'text-on-fill', stroke: null }, 'default', true),
 						space('2'),
