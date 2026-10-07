@@ -8,12 +8,13 @@
 // SCSS 가 단일 원천이다. 이 스크립트는 SCSS → 캔버스 방향만 담당하고,
 // 반대 방향은 fig-pull.mjs 가 한다.
 
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync, writeFileSync, renameSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
+import assert from 'node:assert/strict'
 
 import { buildCollections, hexToRgba } from './fig-vars.mjs'
-import { evalInFig } from './fig-cli.mjs'
+import { figRuntime, normalizeComponentMetadata } from './fig-cli.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const figPath = join(root, 'neyuki.fig')
@@ -46,12 +47,30 @@ const payload = collections.map((c) => ({
 	}))
 }))
 
-// 이 코드는 CLI 안의 Figma Plugin API 샌드박스에서 돈다.
-// 공식 문서(openpencil.dev/programmable/cli/scripting)에 나온 figma.* 변수
-// API 만 쓴다. 예외는 모드 추가·이름변경 두 개다 — 문서화된 대응 API 가
-// 없어서 figma.graph 를 쓴다(주석으로 표시).
-const code = `
-const SPEC = ${JSON.stringify(payload)};
+// 설치된 MCP와 같은 core를 사용한다. 구 CLI의 writer는 컴포넌트 속성을
+// 유실시키므로 토큰 갱신에서도 같은 버전의 공식 파일 API를 사용한다.
+const { parseFigFile, FigmaAPI, IORegistry, BUILTIN_IO_FORMATS } = await figRuntime()
+const graph = await parseFigFile(new Uint8Array(readFileSync(figPath)), { populate: 'all' })
+const figma = new FigmaAPI(graph)
+
+function components(api) {
+	const reference = (id) => {
+		if (id === undefined) return id
+		const node = api.getNodeById(id)
+		assert.ok(node, `INSTANCE_SWAP 원본이 없다: ${id}`)
+		const path = []
+		for (let parent = node; parent; parent = parent.parent) path.unshift(parent.name)
+		return path.join('/')
+	}
+	return api.root.children.flatMap(p => p.findAll(n => ['COMPONENT', 'COMPONENT_SET', 'INSTANCE'].includes(n.type))).map(n => {
+		const path = []
+		for (let parent = n; parent; parent = parent.parent) path.unshift(parent.name)
+		const properties = n.type === 'INSTANCE' ? n.componentProperties : n.componentPropertyDefinitions
+		return { path: path.join('/'), type: n.type, main: n.mainComponent?.name, properties: Object.fromEntries(Object.entries(properties).map(([key, p]) => [key.split('#')[0], { type: p.type, value: p.type === 'INSTANCE_SWAP' ? reference(p.value) : p.value, defaultValue: p.type === 'INSTANCE_SWAP' ? reference(p.defaultValue) : p.defaultValue, options: p.variantOptions }]).sort(([a], [b]) => a.localeCompare(b))) }
+	}).sort((a, b) => a.path.localeCompare(b.path))
+}
+const preserved = components(figma)
+const SPEC = payload;
 
 const report = { collections: 0, created: 0, updated: 0, modes: 0, stale: [], pruned: [] };
 
@@ -115,10 +134,14 @@ for (const spec of SPEC) {
   }
 }
 
-return report;
-`
-
-const report = evalInFig(figPath, code, { write: true })
+normalizeComponentMetadata(graph, graph.getAllNodes())
+const io = new IORegistry(BUILTIN_IO_FORMATS)
+const { data } = await io.writeDocument('fig', graph)
+const checked = new FigmaAPI(await parseFigFile(data, { populate: 'all' }))
+assert.deepEqual(components(checked), preserved, 'fig-push: 컴포넌트·변형·인스턴스 속성 보존 실패')
+const staged = `${figPath}.next`
+writeFileSync(staged, data)
+renameSync(staged, figPath)
 
 const total = collections.reduce((n, c) => n + c.variables.length, 0)
 

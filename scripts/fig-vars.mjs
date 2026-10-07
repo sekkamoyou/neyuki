@@ -209,7 +209,7 @@ export function buildCollections(tokens) {
 
 	skipped.push('easing — cubic-bezier 는 변수 종류가 없다. SCSS 에서 직접 고친다')
 	skipped.push('font · font-mono — 서체 스택은 문자열이고 제품이 theme.css 에서 덮는다')
-	skipped.push('shadow-sm · shadow-md — 합성 그림자는 변수가 아니라 이펙트다')
+	skipped.push('shadow — 합성 그림자는 변수가 아닌 모드별 이펙트로 생성한다')
 
 	const collections = [primitives, semantic, metrics]
 

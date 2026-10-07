@@ -4,7 +4,11 @@
 // 그래서 앱이 실행 중이어야 한다 — 파일 기반 경로(fig-push/fig-pull)와 달리
 // 캔버스에 그리는 작업은 앱 모드가 필요하다.
 //
-// 토큰은 /health 가 준다. 로컬(127.0.0.1) 전용이고 앱이 매번 새로 만든다.
+// 0.15부터 토큰은 로컬 discovery 파일에서 읽는다. 이전 버전은 /health가 준다.
+
+import { readFile } from 'node:fs/promises'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
 
 const BASE = process.env.OPENPENCIL_MCP_URL ?? 'http://127.0.0.1:7600'
 
@@ -61,7 +65,23 @@ export async function connect() {
 		)
 	}
 
-	token = info.token ?? null
+	token = process.env.OPENPENCIL_MCP_AUTH_TOKEN ?? info.token ?? null
+	if (!token && info.authRequired) {
+		const dir = process.platform === 'darwin'
+			? join(homedir(), 'Library', 'Application Support', 'OpenPencil')
+			: process.platform === 'win32'
+				? join(process.env.LOCALAPPDATA ?? join(homedir(), 'AppData', 'Local'), 'OpenPencil')
+				: process.env.XDG_RUNTIME_DIR
+					? join(process.env.XDG_RUNTIME_DIR, 'openpencil')
+					: join(homedir(), '.openpencil')
+		const discovery = JSON.parse(await readFile(
+			process.env.OPENPENCIL_MCP_DISCOVERY_PATH ?? join(dir, 'mcp.json'), 'utf8'
+		))
+		const url = new URL(BASE)
+		if (['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) &&
+			Number(url.port || 80) === discovery.httpPort) token = discovery.authToken
+		if (!token) throw new Error('MCP 인증 정보가 없다. 로컬 discovery 파일과 서버 주소를 확인할 것.')
+	}
 	await rpc('initialize', {
 		protocolVersion: '2024-11-05',
 		capabilities: {},
@@ -124,8 +144,8 @@ export async function close() {
 
 /** connect → 작업 → close 를 묶는다. 예외가 나도 세션을 닫는다. */
 export async function withSession(fn) {
-	await connect()
 	try {
+		await connect()
 		return await fn()
 	} finally {
 		await close()

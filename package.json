@@ -17,7 +17,9 @@
     "docs:build": "svelte-kit sync && vite build",
     "docs:preview": "vite preview --host 0.0.0.0",
     "tokens:export": "node scripts/tokens-dtcg.mjs",
-    "tokens:check": "node scripts/tokens-dtcg-check.mjs"
+    "tokens:check": "node scripts/tokens-dtcg-check.mjs",
+    "fig:refresh": "node scripts/fig-refresh.mjs",
+    "fig:check": "node scripts/fig-specimen-check.mjs && node scripts/fig-library-update-check.mjs"
   },
   "exports": {
     ".": {
