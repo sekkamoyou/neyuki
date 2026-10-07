@@ -1,0 +1,81 @@
+@use '../type-scale' as type;
+
+.ny-spinner {
+	display: inline-block;
+	flex: none;
+	width: var(--icon-size);
+	height: var(--icon-size);
+	border: 2px solid currentColor;
+	border-inline-end-color: transparent;
+	border-radius: var(--radius-pill);
+	animation: ny-spin calc(var(--dur-slow) * 4) linear infinite;
+}
+@keyframes ny-spin { to { transform: rotate(360deg); } }
+
+.ny-skeleton {
+	display: block;
+	min-height: var(--space-4);
+	border-radius: var(--radius-img);
+	background: var(--surface-3);
+	animation: ny-pulse calc(var(--dur-slow) * 6) var(--ease-in-out) infinite alternate;
+}
+@keyframes ny-pulse { to { opacity: .5; } }
+
+@media (prefers-reduced-motion: reduce) {
+	.ny-spinner, .ny-skeleton { animation: none; }
+}
+
+.ny-alert,
+.ny-toast {
+	display: flex;
+	align-items: start;
+	gap: var(--space-3);
+	padding: var(--space-4);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-md);
+	background: var(--surface-2);
+	color: var(--text);
+
+	@include type.ny-text(ui-body);
+
+	> svg { margin-top: var(--space-0-5); }
+	> div { flex: 1; min-width: 0; }
+	p { margin-top: var(--space-1); color: var(--text-2); }
+}
+
+@each $tone in ok, warn, danger {
+	.ny-alert--#{$tone} {
+		background: var(--#{$tone}-soft);
+		border-color: var(--#{$tone});
+		color: var(--#{$tone});
+		p { color: inherit; }
+	}
+}
+
+.ny-toast {
+	align-items: center;
+	background: var(--surface);
+	box-shadow: var(--shadow-popup);
+}
+.ny-toast-region {
+	position: fixed;
+	z-index: 10;
+	bottom: max(var(--space-6), env(safe-area-inset-bottom));
+	right: max(var(--gutter), env(safe-area-inset-right));
+	width: min(400px, calc(100% - max(var(--gutter), env(safe-area-inset-left)) - max(var(--gutter), env(safe-area-inset-right))));
+}
+
+.ny-empty {
+	display: grid;
+	justify-items: start;
+	gap: var(--space-3);
+	padding: var(--space-8);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-md);
+	background: var(--surface);
+	color: var(--text);
+
+	@include type.ny-text(ui-body);
+
+	p { color: var(--text-2); }
+}

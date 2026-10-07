@@ -1,0 +1,74 @@
+@use '../type-scale' as type;
+@use 'focus';
+
+// 라벨 전체가 터치 대상이다. 네이티브 checked/indeterminate/키보드 동작을 보존한다.
+.ny-choice {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	min-height: var(--tap);
+	min-width: var(--tap);
+	width: fit-content;
+	max-width: 100%;
+	overflow-wrap: anywhere;
+	color: var(--text);
+	cursor: pointer;
+
+	@include type.ny-text(ui-body);
+
+	&:has(input:disabled) { color: var(--text-3); cursor: not-allowed; }
+}
+
+.ny-checkbox,
+.ny-radio,
+.ny-switch {
+	appearance: auto;
+	flex: none;
+	width: var(--space-5);
+	height: var(--space-5);
+	margin: 0;
+	accent-color: var(--accent);
+	cursor: inherit;
+
+	&:focus-visible { @include focus.ring; }
+	&:disabled { opacity: .5; }
+}
+
+// switch도 input[type=checkbox]다. role="switch"와 접근 가능한 라벨을 함께 쓴다.
+.ny-switch {
+	appearance: none;
+	position: relative;
+	width: var(--space-10);
+	height: var(--space-6);
+	border: 1px solid var(--border-strong);
+	border-radius: var(--radius-pill);
+	background: var(--surface-3);
+	transition: background var(--dur-fast) var(--ease-out);
+
+	&::before {
+		content: '';
+		position: absolute;
+		top: 3px;
+		left: 3px;
+		width: var(--space-4);
+		height: var(--space-4);
+		border-radius: var(--radius-pill);
+		background: var(--text-2);
+		transition: transform var(--dur-fast) var(--ease-out);
+	}
+
+	&:checked {
+		background: var(--accent);
+		border-color: var(--accent);
+		&::before { background: var(--text-on-fill); transform: translateX(var(--space-4)); }
+	}
+	&:hover:not(:disabled) { border-color: var(--accent); }
+}
+
+@media (forced-colors: active) {
+ .ny-switch { forced-color-adjust: none; background: Canvas; border-color: ButtonText;
+  &::before { background: ButtonText; }
+  &:checked { background: Highlight; border-color: Highlight; &::before { background: HighlightText; } }
+  &:disabled { border-color: GrayText; &::before { background: GrayText; } }
+ }
+}

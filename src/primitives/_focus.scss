@@ -6,6 +6,7 @@
 @mixin ring {
 	outline: 2px solid var(--accent);
 	outline-offset: 2px;
+	@media (forced-colors: active) { outline-color: Highlight; }
 }
 
 // 경계선을 강조색으로 바꾸고 그 밖에 번지는 형태. 필드처럼 테두리가
@@ -14,6 +15,7 @@
 	outline: none;
 	border-color: var(--accent);
 	box-shadow: 0 0 0 3px var(--accent-ring);
+	@media (forced-colors: active) { outline: 2px solid Highlight; outline-offset: 2px; }
 }
 
 .ny-focus-ring:focus-visible {

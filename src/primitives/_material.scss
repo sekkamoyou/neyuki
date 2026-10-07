@@ -1,0 +1,47 @@
+// 재질은 명시적으로 선택한다. layer는 ground 위의 콘텐츠 면에만 쓴다.
+.ny-material--ground {
+	background: var(--material-ground);
+	background-image: linear-gradient(135deg, var(--material-tint), var(--material-wash) 55%, transparent);
+}
+.ny-material--layer { background: var(--material-layer); }
+.ny-material--veil {
+	background: var(--surface);
+	border-color: var(--material-edge);
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+	.ny-material--veil {
+		background: var(--material-veil);
+		-webkit-backdrop-filter: blur(var(--material-blur));
+		backdrop-filter: blur(var(--material-blur));
+	}
+}
+
+@mixin solid {
+	.ny-material--ground, .ny-material--layer, .ny-material--veil {
+		background: var(--surface);
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+	.ny-material--ground { background: var(--material-ground); }
+}
+
+// 같은 노드, 조상, 문서 루트 모두에서 끌 수 있다.
+:where([data-material='solid']) {
+	&.ny-material--ground, &.ny-material--layer, &.ny-material--veil {
+		background: var(--surface);
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+	&.ny-material--ground { background: var(--material-ground); }
+	@include solid;
+}
+@media (prefers-reduced-transparency: reduce) { @include solid; }
+@media (forced-colors: active) {
+	.ny-material--ground, .ny-material--layer, .ny-material--veil {
+		background: Canvas;
+		color: CanvasText;
+		border-color: CanvasText;
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+}

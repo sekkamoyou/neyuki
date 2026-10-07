@@ -8,14 +8,16 @@
   "scripts": {
     "build": "npm run build:css && npm run build:tokens",
     "build:css": "sass src/entry:css --style=expanded --no-source-map",
-    "build:tokens": "node scripts/tokens-json.mjs",
+    "build:tokens": "node scripts/tokens-json.mjs && node scripts/tokens-dtcg.mjs",
     "fig:push": "node scripts/fig-push.mjs",
     "fig:diff": "node scripts/fig-pull.mjs",
     "fig:pull": "node scripts/fig-pull.mjs --write",
     "fig:specimen": "node scripts/fig-specimen.mjs",
     "docs:dev": "vite --host 0.0.0.0",
     "docs:build": "svelte-kit sync && vite build",
-    "docs:preview": "vite preview --host 0.0.0.0"
+    "docs:preview": "vite preview --host 0.0.0.0",
+    "tokens:export": "node scripts/tokens-dtcg.mjs",
+    "tokens:check": "node scripts/tokens-dtcg-check.mjs"
   },
   "exports": {
     ".": {
@@ -25,12 +27,14 @@
     },
     "./css/*": "./css/*",
     "./src/*": "./src/*",
-    "./tokens.json": "./tokens.json"
+    "./tokens.json": "./tokens.json",
+    "./tokens.dtcg.json": "./tokens.dtcg.json"
   },
   "files": [
     "src",
     "css",
     "tokens.json",
+    "tokens.dtcg.json",
     "DESIGN.md"
   ],
   "devDependencies": {

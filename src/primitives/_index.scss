@@ -1,5 +1,5 @@
 // 프레임워크 무관한 CSS 클래스 레시피. 도메인 지식이 없는 것,
-// 공통으로 반복되는 기본 UI만 여기에 있다. 도메인을 인코딩하는 것
+// 반복 사용할 기본 UI를 여기에 둔다. 도메인을 인코딩하는 것
 // (GearCard, WorkStreamItem, 연결 패널)은 제품이 소유한다.
 
 @forward 'focus';
@@ -12,3 +12,10 @@
 @use 'field';
 @use 'chip';
 @use 'badge';
+@use 'choice';
+@use 'feedback';
+@use 'patterns';
+@use 'navigation';
+@use 'overlay';
+@use 'content';
+@use 'material';

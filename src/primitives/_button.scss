@@ -23,14 +23,15 @@
 	color: var(--text-on-fill);
 	cursor: pointer;
 	text-decoration: none;
-	white-space: nowrap;
+	max-width: 100%;
+	white-space: normal;
+	overflow-wrap: anywhere;
 	transition:
 		background var(--dur-fast) var(--ease-out),
 		border-color var(--dur-fast) var(--ease-out),
-		color var(--dur-fast) var(--ease-out),
-		transform var(--dur-fast) var(--ease-out);
+		color var(--dur-fast) var(--ease-out);
 
-	@include type.ny-text(caption);
+	@include type.ny-text(ui-body);
 
 	font-weight: 600;
 
@@ -40,33 +41,26 @@
 
 	&:active:not(:disabled, [aria-disabled='true']) {
 		background: var(--accent-press);
-		transform: translateY(1px);
 	}
 
 	&:focus-visible {
 		@include focus.ring;
-	}
-
-	&:disabled,
-	&[aria-disabled='true'] {
-		opacity: 0.5;
-		cursor: not-allowed;
 	}
 }
 
 // 보조 행위. 한 화면의 주 행위는 하나뿐이다.
 .ny-button--secondary {
 	background: var(--surface-2);
-	border-color: var(--border-strong);
+	border-color: var(--border);
 	color: var(--text-2);
 
 	&:hover:not(:disabled, [aria-disabled='true']) {
-		background: var(--surface-3);
+		background: var(--control-hover);
 		color: var(--text);
 	}
 
 	&:active:not(:disabled, [aria-disabled='true']) {
-		background: var(--surface-3);
+		background: var(--control-press);
 	}
 }
 
@@ -79,7 +73,7 @@
 	&:hover:not(:disabled, [aria-disabled='true']),
 	&:active:not(:disabled, [aria-disabled='true']) {
 		background: var(--danger);
-		color: var(--text-on-fill);
+		color: var(--danger-on-fill);
 	}
 }
 
@@ -88,24 +82,59 @@
 	width: var(--tap);
 	min-height: var(--tap);
 	padding: 0;
-	background: var(--surface-2);
-	border-color: var(--border);
+	background: transparent;
+	border-color: transparent;
 	border-radius: var(--radius-sm);
 	color: var(--text-2);
 
 	&:hover:not(:disabled, [aria-disabled='true']) {
-		background: var(--accent-soft);
-		border-color: var(--accent-ring);
+		background: var(--control-hover);
+		border-color: transparent;
 		color: var(--accent-text);
 	}
 
 	&:active:not(:disabled, [aria-disabled='true']) {
-		background: var(--accent-soft);
+		background: var(--control-press);
 	}
+}
+
+// appearance는 행위의 중요도다. icon·sm과 조합할 수 있다.
+.ny-button--outline {
+	background: transparent;
+	border-color: var(--border);
+	color: var(--text);
+	&:hover:not(:disabled, [aria-disabled='true']) { background: var(--control-hover); }
+	&:active:not(:disabled, [aria-disabled='true']) { background: var(--control-press); }
+}
+.ny-button--subtle {
+	background: transparent;
+	border-color: transparent;
+	color: var(--text-2);
+	&:hover:not(:disabled, [aria-disabled='true']) { background: var(--control-hover); color: var(--text); }
+	&:active:not(:disabled, [aria-disabled='true']) { background: var(--control-press); color: var(--text); }
+}
+.ny-button--transparent {
+	background: transparent;
+	border-color: transparent;
+	color: var(--accent-text);
+	&:hover:not(:disabled, [aria-disabled='true']) { background: transparent; color: var(--accent-hover); }
+	&:active:not(:disabled, [aria-disabled='true']) { background: transparent; color: var(--accent-text-press); }
+}
+
+// 모든 변형의 비활성 상태는 같은 중립색을 쓴다.
+.ny-button:disabled,
+.ny-button[aria-disabled='true'] {
+	background: var(--surface-2);
+	border-color: var(--border);
+	color: var(--text-3);
+	cursor: not-allowed;
 }
 
 // 밀집 구간용. 44px 타깃이 필요한 주 행위에는 쓰지 않는다.
 .ny-button--sm {
+	@include type.ny-text(caption);
+
+	font-weight: 600;
 	min-height: var(--space-8);
 	padding: 0 var(--space-3);
 
@@ -113,4 +142,11 @@
 		width: var(--space-8);
 		padding: 0;
 	}
+}
+
+// loading 중에도 기존 라벨이 폭을 차지한다. disabled로 중복 실행을 차단한다.
+.ny-button[aria-busy='true'] {
+	position: relative;
+	> .ny-button__label { opacity: 0; }
+	> .ny-spinner { position: absolute; }
 }

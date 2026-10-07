@@ -1,0 +1,62 @@
+@use '../type-scale' as type;
+
+// native dialog의 showModal(), cancel, close와 함께 사용한다.
+.ny-sheet {
+	inset: 0 0 0 auto;
+	width: min(480px, 100%);
+	max-width: 100%;
+	height: 100dvh;
+	max-height: 100dvh;
+	margin: 0 0 0 auto;
+	padding: max(var(--space-6), env(safe-area-inset-top)) max(var(--space-6), env(safe-area-inset-right)) max(var(--space-6), env(safe-area-inset-bottom)) max(var(--space-6), env(safe-area-inset-left));
+	overflow: auto;
+	border: 1px solid var(--border);
+	border-radius: var(--radius) 0 0 var(--radius);
+	background: var(--surface);
+	color: var(--text);
+	box-shadow: var(--shadow-overlay);
+	&::backdrop { background: rgb(0 0 0 / .5); }
+	&--bottom {
+		inset: auto 0 0;
+		width: 100%;
+		height: auto;
+		max-height: calc(100dvh - var(--space-12));
+		margin: auto 0 0;
+		border-radius: var(--radius) var(--radius) 0 0;
+	}
+}
+.ny-tooltip-anchor { position: relative; display: inline-flex; }
+.ny-tooltip {
+	position: absolute;
+	z-index: 20;
+	top: 100%;
+	left: 0;
+	width: max-content;
+	max-width: min(280px, calc(100vw - var(--gutter) * 2));
+	padding: var(--space-2) var(--space-3);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	background: var(--surface);
+	color: var(--text);
+	box-shadow: var(--shadow-popup);
+	white-space: normal;
+	@include type.ny-text(caption);
+}
+
+// native open/hidden 상태에 맞춘 진입 모션. 초점 이동은 지연하지 않는다.
+@keyframes ny-popup-in { from { opacity: 0; transform: translateY(4px); } }
+@keyframes ny-sheet-in { from { opacity: 0; transform: translateX(16px); } }
+@keyframes ny-sheet-up { from { opacity: 0; transform: translateY(16px); } }
+@keyframes ny-backdrop-in { from { opacity: 0; } }
+.ny-menu:not([hidden]), .ny-dialog[open] { animation: ny-popup-in var(--dur-fast) var(--ease-out); }
+.ny-tooltip:not([hidden]) { animation: ny-backdrop-in var(--dur-fast) var(--ease-out); }
+.ny-sheet[open] { animation: ny-sheet-in var(--dur-base) var(--ease-out); }
+.ny-sheet--bottom[open] { animation-name: ny-sheet-up; }
+.ny-sheet[open]::backdrop, .ny-dialog[open]::backdrop { animation: ny-backdrop-in var(--dur-fast) var(--ease-out); }
+@media (prefers-reduced-motion: reduce) {
+	.ny-menu:not([hidden]), .ny-tooltip:not([hidden]), .ny-dialog[open],
+	.ny-sheet[open], .ny-sheet--bottom[open],
+	.ny-sheet[open]::backdrop, .ny-dialog[open]::backdrop { animation: none; }
+}
+
+.ny-tooltip--end, .ny-menu--end { left: auto; right: 0; }

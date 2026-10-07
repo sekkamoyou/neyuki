@@ -137,6 +137,15 @@ function cubicBezier(value) {
 	return { $type: 'cubicBezier', $value: nums[1].split(',').map((n) => Number(n.trim())) }
 }
 
+// 저작한 rgb(var(...)/alpha) 그림자만 해석한다. 다른 형식은 실패로 알린다.
+function shadowToken(value, vars) {
+	return { $type: 'shadow', $value: value.split(', ').map(layer => {
+		const match = layer.match(/^(0|-?[\d.]+px) (0|-?[\d.]+px) (0|[\d.]+px)(?: (0|-?[\d.]+px))? (rgb\(.+\))$/)
+		if (!match) throw new Error(`그림자 토큰 형식: ${layer}`)
+		return { color: resolve(match[5], vars), offsetX: `${Number.parseFloat(match[1])}px`, offsetY: `${Number.parseFloat(match[2])}px`, blur: `${Number.parseFloat(match[3])}px`, spread: `${Number.parseFloat(match[4] ?? '0')}px` }
+	}) }
+}
+
 function set(group, key, token) {
 	if (token) group[key] = token
 }
@@ -183,6 +192,7 @@ const easing = {}
 const font = {}
 const layout = {}
 const semantic = { light: {}, dark: {} }
+const shadow = { light: {}, dark: {} }
 
 for (const [name, value] of base) {
 	const key = name.slice(2)
@@ -217,7 +227,7 @@ for (const [name, value] of base) {
 		continue
 	}
 
-	if (key === 'tap' || key.startsWith('icon-size')) {
+	if (key === 'tap' || key === 'material-blur' || key.startsWith('icon-size')) {
 		const alias = key === 'icon-size' ? 'icon' : key.replace('icon-size-', 'icon-')
 		set(size, key === 'tap' ? 'tap' : alias, dimension(name, value, base))
 		continue
@@ -236,7 +246,8 @@ for (const [name, value] of base) {
 	// 남은 것은 시맨틱 색. 그림자는 Figma 변수가 아니라 이펙트 스타일이므로
 	// 여기서 다루지 않는다.
 	if (key.startsWith('shadow-')) {
-		skipped.push(`--${key} (Figma 이펙트 스타일 — 변수로 표현 불가)`)
+		shadow.light[key.slice(7)] = shadowToken(lightVars.get(name), lightVars)
+		shadow.dark[key.slice(7)] = shadowToken(darkVars.get(name), darkVars)
 		continue
 	}
 
@@ -291,6 +302,7 @@ const out = {
 		$description: '내부용 램프. 제품 UI 는 참조하지 않는다.',
 		...scale,
 	},
+	shadow,
 	space,
 	radius,
 	size,
