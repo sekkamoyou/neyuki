@@ -113,8 +113,7 @@
 	<ul class="list">
 		<li>기본 전환은 <code>--dur-fast</code>(140ms).</li>
 		<li>
-			호버는 <code>border-color</code> 변화 + <code>translateY(-1px)</code>. 누름은
-			<code>translateY(1px)</code>.
+			hover·pressed는 배경·경계·텍스트 색으로 응답하고 버튼의 위치는 유지한다.
 		</li>
 		<li><strong>색 반전 금지.</strong> 호버에서 전경/배경을 뒤집지 않는다.</li>
 		<li>
@@ -135,7 +134,7 @@
 		<li>대문자는 <code>meta-label</code> 에만.</li>
 		<li>
 			<strong>상태를 색만으로 알리지 않는다.</strong> 배지에는 글자가 함께 있고, 칩의 선택 상태는
-			<code>aria-pressed</code> 가 함께 진다.
+			체크 모양과 <code>aria-pressed</code>로 함께 알린다.
 		</li>
 	</ul>
 </section>
@@ -157,7 +156,7 @@
 	<h2>접근성</h2>
 	<ul class="list">
 		<li>
-			본문 텍스트 대비 <strong>4.5:1 이상</strong>, 큰 텍스트 · 비활성 요소 <strong>3:1 이상</strong>.
+			본문 텍스트 대비 <strong>4.5:1 이상</strong>, 큰 텍스트 · 컨트롤 경계 <strong>3:1 이상</strong>.
 			라이트 · 다크 양쪽에서. 실측값은 <a class="ny-link" href="/tokens/">Tokens</a> 에 있다.
 		</li>
 		<li>터치 대상 44px(<code>--tap</code>).</li>
@@ -172,7 +171,7 @@
 <section class="section" id="not">
 	<h2>만들지 않는 것</h2>
 	<p class="note">
-		아토믹 CSS 엔진 · variants API · Figma 자동 동기화 · 런타임 테마 생성기 · 자체 토큰 DSL. 아이콘을
-		직접 그리지 않는다. 피처 컴포넌트를 시스템에 넣지 않는다.
+		아토믹 CSS 엔진 · 프레임워크별 런타임 variants API · Figma 자동 동기화 · 런타임 테마 생성기 · 자체 토큰 DSL. 아이콘을
+		직접 그리지 않는다. 도메인 의미를 가진 피처는 제품이 소유한다. 반복 사용할 기본 UI는 한 제품에서 먼저 필요해져도 시스템에 추가할 수 있다.
 	</p>
 </section>

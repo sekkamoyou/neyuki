@@ -1,9 +1,9 @@
 <section class="section">
 	<p class="eyebrow">Figma</p>
-	<h1>토큰 임포트</h1>
+	<h1>디자인 파일과 토큰</h1>
 	<p class="lede">
-		토큰이 코드에만 있으면 시스템이 아니라 CSS 라이브러리다. 빌드가 <code>tokens.json</code> 을
-		만들고, Figma 쪽 변수 생성은 사람이 한다.
+		<code>neyuki.fig</code>에서 토큰·재사용 컴포넌트·화면 패턴을 함께 확인한다.
+		별도 Figma 파일로 토큰을 가져올 때는 빌드가 생성한 <code>tokens.dtcg.json</code>을 사용한다.
 	</p>
 	<p class="note">
 		<code>tokens.json</code> 은 <strong>생성물이다. 손으로 고치지 말 것.</strong> 원천은
@@ -13,9 +13,17 @@
 </section>
 
 <section class="section">
+	<h2>OpenPencil 라이브러리</h2>
+	<p class="note"><code>neyuki.fig</code>의 <strong>neyuki</strong> 페이지는 토큰 표본, <strong>Components</strong>는 25개 컴포넌트 세트와 323개 변형, <strong>Patterns</strong>는 라이트·다크 인스턴스 패턴과 360px 모바일 폼이다. <strong>Materials</strong>는 재질 적용 전/후와 투명도·흐림 분해 표본이다.</p>
+	<p class="note">컴포넌트의 Tone·Size·State 등을 선택하고 Label·Value·Description을 편집한다. 실제 화면은 다른 프레임에 인스턴스로 구성한다. Semantic 모드는 상위 프레임에서 지정해 상속한다. 아이콘은 Lucide 원본이다.</p>
+	<p class="note">표본을 다시 만들려면 앱의 미저장 변경을 먼저 저장하고 <code>npm run fig:specimen -- --offline</code>을 실행한다. 사용자 인스턴스의 원본과 속성 ID를 유지하면서 기존 라이브러리를 갱신한다. CSS 값의 원천은 SCSS이며, 캔버스 모양 편집이 CSS로 자동 반영되지는 않는다.</p>
+	<p class="note">실제 키보드·비동기·초점 동작은 <a class="ny-link" href="/patterns/">Patterns</a>과 <a class="ny-link" href="/navigation/">Navigation</a>에서 확인한다.</p>
+</section>
+
+<section class="section">
 	<h2>구조</h2>
 	<p class="note">
-		형식은 W3C Design Tokens(DTCG). 최상위 키가 컬렉션에, <code>semantic</code> 아래의
+		기존 tokens.json 문자열 계약은 유지하고, 외부 교환은 DTCG 2025.10의 tokens.dtcg.json을 사용한다. 최상위 키가 컬렉션에, <code>semantic</code> 아래의
 		<code>light</code>/<code>dark</code> 가 모드에 대응한다.
 	</p>
 	<pre class="card" style="overflow-x: auto"><code
@@ -128,8 +136,8 @@
 					<td><code>clamp()</code> — Figma 변수가 반응형 값을 담지 못한다</td>
 				</tr>
 				<tr>
-					<td><code>--shadow-sm</code> · <code>--shadow-md</code></td>
-					<td>Figma 에서 변수가 아니라 이펙트 스타일이다</td>
+					<td><code>--shadow-*</code></td>
+					<td>변수로 왕복하지 않는다. 생성 라이브러리는 tokens.json.shadow에서 이펙트를 적용한다.</td>
 				</tr>
 			</tbody>
 		</table>
@@ -140,3 +148,5 @@
 		<code>$extensions.neyuki.responsive</code> 에 남긴다.
 	</p>
 </section>
+
+<section class="section"><h2>편집 후 갱신과 검사</h2><p class="note">앱에서 라벨·모드를 편집한 뒤 저장하고 <code>npm run fig:refresh</code>를 실행한다. 현재 OpenPencil의 텍스트 캐시·알파·효과를 원본 연결과 속성을 유지하며 갱신한다. 저장 결과를 다시 열어 확인한다. <code>npm run fig:check</code>는 긴 문구·신규 다크·중첩 원본·타입 스타일도 검사한다.</p></section>

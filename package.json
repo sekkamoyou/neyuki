@@ -19,7 +19,9 @@
     "tokens:export": "node scripts/tokens-dtcg.mjs",
     "tokens:check": "node scripts/tokens-dtcg-check.mjs",
     "fig:refresh": "node scripts/fig-refresh.mjs",
-    "fig:check": "node scripts/fig-specimen-check.mjs && node scripts/fig-library-update-check.mjs"
+    "fig:check": "node scripts/fig-specimen-check.mjs && node scripts/fig-library-update-check.mjs",
+    "check": "npm run build && node scripts/system-check.mjs && npm run tokens:check && npm run docs:build",
+    "check:browser": "node scripts/browser-check.mjs"
   },
   "exports": {
     ".": {

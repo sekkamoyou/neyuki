@@ -22,11 +22,13 @@
 			return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
 		}
 		const l = 0.2126 * lin(at(0)) + 0.7152 * lin(at(2)) + 0.0722 * lin(at(4))
-		return l > 0.4 ? '#101b26' : '#ffffff'
+		return (l + 0.05) / 0.05 > 1.05 / (l + 0.05) ? '#000000' : '#ffffff'
 	}
 
 	const groups = [
 		{ title: '표면', names: ['--bg', '--surface', '--surface-2', '--surface-3'] },
+		{ title: '컨트롤 상태', names: ['--control-hover', '--control-press'] },
+		{ title: '재질', names: ['--material-ground', '--material-tint', '--material-wash', '--material-layer', '--material-veil', '--material-edge'] },
 		{ title: '경계', names: ['--border', '--border-strong'] },
 		{ title: '텍스트', names: ['--text', '--text-2', '--text-3', '--text-on-fill'] },
 		{
@@ -36,13 +38,16 @@
 				'--accent-hover',
 				'--accent-press',
 				'--accent-text',
+				'--accent-text-press',
 				'--accent-soft',
+				'--accent-soft-hover',
+				'--accent-soft-press',
 				'--accent-ring'
 			]
 		},
 		{
 			title: '상태',
-			names: ['--ok', '--ok-soft', '--warn', '--warn-soft', '--danger', '--danger-soft']
+			names: ['--ok', '--ok-soft', '--warn', '--warn-soft', '--danger', '--danger-on-fill', '--danger-soft']
 		}
 	]
 
@@ -59,6 +64,8 @@
 		헤더의 테마 토글로 라이트/다크를 바꾸면 스와치가 실제 모드 매핑대로 따라간다.
 	</p>
 </section>
+
+
 
 {#each groups as group (group.title)}
 	<section class="section">
@@ -159,9 +166,9 @@
 		</table>
 	</div>
 	<p class="note">
-		경계선이 3:1 에 못 미치는 것은 기록해 둔 선택이다. 검증된 기준선의 가볍고 투명한 성격을 버리지
-		않기로 했고, 대신 입력 필드가 경계선만으로 식별되지 않게 했다 — 라벨과 표면 차이가 함께 있고,
-		초점 상태는 <code>--accent</code> 경계 + 3px 번짐으로 분명히 보인다.
+		컨트롤의 <code>--border-strong</code>은 기본 표면에서 3:1 이상이다.
+		<code>--border</code>는 장식 구분선·비활성 컨트롤용 약한 경계다.
+		입력에는 라벨과 초점·오류 표시를 함께 둔다.
 	</p>
 </section>
 
@@ -236,4 +243,16 @@
 		<code>--gutter</code> 는 <code>clamp()</code> 라서 <code>tokens.json</code> 에 담기지 않는다.
 		빌드가 건너뛴 이유를 로그로 알린다.
 	</p>
+</section>
+
+<section class="section">
+	<h2>표면과 깊이 · elevation</h2>
+	<div class="demo">
+		{#each [{ role: 'sm', label: '작은 표면' }, { role: 'md', label: '콘텐츠 표면' }, { role: 'popup', label: '메뉴 · 툴팁 · toast' }, { role: 'overlay', label: 'sheet' }, { role: 'modal', label: 'dialog' }] as level}
+			<div class="card" style={`padding: var(--space-6); margin: var(--space-4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-${level.role});`}>
+				<h3>{level.label}</h3><p><code>--shadow-{level.role}</code></p>
+			</div>
+		{/each}
+	</div>
+	<p class="note">날카로운 key와 부드러운 ambient 두 그림자를 조합한다. 라이트·다크 값을 따로 정의하며 <code>tokens.json.shadow.light/dark</code>의 합성 토큰을 디자인 파일의 이펙트에 적용한다. 그림자는 Figma 변수로 왕복하지 않는다.</p>
 </section>

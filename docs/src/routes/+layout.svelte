@@ -13,21 +13,32 @@
 	import ThemeToggle from '$lib/ThemeToggle.svelte'
 	import { routes } from '$lib/nav'
 	import { page } from '$app/stores'
+	import { afterNavigate } from '$app/navigation'
 
 	let { children } = $props()
+	let navOpen = $state(false)
+	let navToggle: HTMLButtonElement
+	const currentRoute = $derived(routes.find(route => route.href.replace(/\/$/, '') === $page.url.pathname.replace(/\/$/, '')) ?? routes[0])
+	afterNavigate(() => { navOpen = false })
 </script>
+
+<svelte:head><title>{currentRoute.label} · neyuki</title></svelte:head>
+<svelte:window onkeydown={(event) => { if(event.key === 'Escape' && navOpen) { navOpen = false; navToggle.focus() } }} />
 
 <div class="docs-shell">
 	<a class="skip-link" href="#content">본문으로 이동</a>
 
-	<header class="site-header">
+	<header class="site-header ny-material--veil">
+		<div class="header-top">
 		<a class="brand" href="/">
 			<span>neyuki</span>
 			<small>根雪 system</small>
 		</a>
+		<ThemeToggle />
+		</div>
+		<button class="ny-button ny-button--outline docs-nav-toggle" type="button" bind:this={navToggle} aria-expanded={navOpen} aria-controls="docs-navigation" onclick={() => navOpen = !navOpen}>문서 · {currentRoute.label}<span aria-hidden="true">{navOpen ? '−' : '+'}</span></button>
 
-		<div class="nav-row">
-			<nav class="site-nav" aria-label="문서">
+			<nav class="site-nav" id="docs-navigation" data-open={navOpen} aria-label="문서">
 				{#each routes as route (route.href)}
 					{@const current =
 						route.href === '/'
@@ -40,8 +51,6 @@
 					>
 				{/each}
 			</nav>
-			<ThemeToggle />
-		</div>
 	</header>
 
 	<main id="content" tabindex="-1">

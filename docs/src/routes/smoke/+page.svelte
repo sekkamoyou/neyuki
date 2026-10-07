@@ -1,18 +1,48 @@
+<script lang="ts">
+	import { onMount } from 'svelte'
+	import systemCssUrl from '../../../../css/index.css?url'
+	let fixture: HTMLDivElement
+	let frame: HTMLIFrameElement
+	let source = $state('')
+	let height = $state(640)
+	let sizeObserver: ResizeObserver | undefined
+	function syncTheme() {
+		if (frame?.contentDocument) frame.contentDocument.documentElement.dataset.theme = document.documentElement.dataset.theme ?? 'light'
+	}
+	function loaded() {
+		const node = frame.contentDocument?.querySelector<HTMLElement>('#smoke-fixture')
+		if (!node) return
+		syncTheme()
+		sizeObserver?.disconnect()
+		sizeObserver = new ResizeObserver(() => { height = Math.ceil(node.getBoundingClientRect().height) + 2 })
+		sizeObserver.observe(node)
+	}
+	onMount(() => {
+		source = `<!doctype html><html lang="ko"><head><meta name="viewport" content="width=device-width"><title>CSS 독립 표본</title><link rel="stylesheet" href="${systemCssUrl}${systemCssUrl.includes('?') ? '&' : '?'}direct"></head><body>${fixture.outerHTML}</body></html>`
+		const observer = new MutationObserver(syncTheme)
+		observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+		return () => { observer.disconnect(); sizeObserver?.disconnect() }
+	})
+</script>
+
 <section class="section">
 	<p class="eyebrow">Smoke</p>
 	<h1>CSS 전용 경로 검증</h1>
 	<p class="lede">
 		이 페이지는 <strong>시스템이 낸 CSS 클래스와 토큰만</strong> 으로
-		그려져 있다 — 문서 사이트의 자체 스타일(<code>app.scss</code>)을 하나도 쓰지 않는다. 아래가
-		제대로 보이면 CSS 전용 소비자가 시스템 전체를 쓸 수 있다는 뜻이다.
+		그려져 있다. 아래 표본은 별도 iframe 문서에 <code>css/index.css</code>만 로드하므로
+		문서 사이트의 자체 스타일(<code>app.scss</code>)이 들어가지 않는다.
 	</p>
 	<p class="note">
-		시스템 층은 문서 사이트 전체가 <code>css/index.css</code> 로 가져온다. 즉 다른 페이지들도 같은
-		경로를 지나간다. 이 페이지가 추가로 확인하는 것은 <em>자체 스타일 없이도</em> 성립하는가다.
+		테마는 상위 문서와 동기화한다. 표본에는 웹폰트도 별도로 로드하지 않아 시스템의 서체 폴백을 확인한다.
+		표본 안의 체크박스·입력·링크는 네이티브 동작을 유지한다.
 	</p>
 </section>
 
-<div
+<iframe id="smoke-frame" title="neyuki CSS 독립 표본" bind:this={frame} srcdoc={source} onload={loaded} style={`width: 100%; height: ${height}px; border: 0; display: block;`}></iframe>
+
+<div hidden>
+<div id="smoke-fixture" bind:this={fixture}
 	style="display: grid; gap: var(--space-8); padding: var(--space-8); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);"
 >
 	<!-- 여기서부터 .ny-* 와 토큰만 쓴다 -->
@@ -60,8 +90,8 @@
 		</div>
 		<div class="ny-field">
 			<label class="ny-field__label" for="smoke-bad">오류 상태</label>
-			<input class="ny-input" id="smoke-bad" type="text" value="틀린 값" aria-invalid="true" />
-			<p class="ny-field__error">형식이 올바르지 않다.</p>
+			<input class="ny-input" id="smoke-bad" type="text" value="틀린 값" aria-invalid="true" aria-describedby="smoke-error" />
+			<p class="ny-field__error" id="smoke-error">형식이 올바르지 않다.</p>
 		</div>
 		<div class="ny-field">
 			<label class="ny-field__label" for="smoke-area">여러 줄</label>
@@ -69,7 +99,21 @@
 		</div>
 	</div>
 
-	<hr class="ny-divider ny-divider--strong" />
+ <div class="ny-stack">
+  <label class="ny-choice"><input class="ny-checkbox" type="checkbox" checked /> 알림 받기</label>
+  <label class="ny-choice"><input class="ny-switch" type="checkbox" role="switch" checked /> 미리보기 켜기</label>
+  <div class="ny-field"><label class="ny-field__label" for="smoke-addon">사이트</label><div class="ny-field__control"><span class="ny-field__addon" aria-hidden="true">https://</span><input class="ny-input" id="smoke-addon" aria-describedby="smoke-addon-hint" /></div><p class="ny-field__hint" id="smoke-addon-hint">https 주소의 도메인을 입력한다.</p></div>
+  <nav class="ny-breadcrumb" aria-label="표본 위치"><ol><li><a href="/">홈</a><span aria-hidden="true">/</span></li><li aria-current="page">표본</li></ol></nav>
+  <details class="ny-disclosure"><summary>상세 정보</summary><p>JavaScript 없이 열고 닫는 설명이다.</p></details>
+  <div class="ny-button-group" role="group" aria-label="표본 링크"><a class="ny-button ny-button--outline" href="/content/">문서</a><a class="ny-button ny-button--outline" href="/patterns/">패턴</a></div>
+  <ul><li class="ny-list-row"><span>프로젝트 안내</span><span class="ny-badge">준비됨</span></li></ul>
+  <div class="ny-alert"><div><strong>안내</strong><p>CSS만으로 읽을 수 있는 상태다.</p></div></div>
+  <div class="ny-toast"><div>저장 완료</div></div>
+  <div class="ny-empty"><h3>항목 없음</h3><p>새 항목이 여기에 표시된다.</p></div>
+  <article class="ny-prose"><h2>기록 안내</h2><p>본문과 <code>inline code</code>.</p><ul><li>확인 후 보관한다.</li></ul><blockquote><p>결정 이유를 남긴다.</p></blockquote><pre><code>status: complete</code></pre><!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard access to horizontal scrolling) -->
+ <div class="ny-table-scroll" role="region" aria-label="표본 표" tabindex="0"><table class="ny-table"><caption>작업 결과</caption><thead><tr><th scope="col">항목</th><th scope="col">상태</th></tr></thead><tbody><tr><th scope="row">기록</th><td>완료</td></tr></tbody></table></div><figure><svg viewBox="0 0 240 60" role="img" aria-label="기록에서 보관으로"><text x="10" y="35" fill="var(--text)">기록 → 보관</text></svg><figcaption>완료한 기록은 보관한다.</figcaption></figure></article>
+ </div>
+ <hr class="ny-divider ny-divider--strong" />
 
 	<div style="display: grid; gap: var(--space-2);">
 		<p class="ny-meta-label" style="color: var(--text-3)">surfaces</p>
@@ -91,6 +135,8 @@
 			<code>0ms</code> 가 되어 즉시 멈춘다.
 		</p>
 	</div>
+</div>
+
 </div>
 
 <section class="section">

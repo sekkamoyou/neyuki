@@ -14,10 +14,11 @@
 
 <section class="section">
 	<h2>3계층</h2>
+	<p class="note"><a class="ny-link" href="/primitives/">Primitives</a>에서 입력·선택·피드백 요소를, <a class="ny-link" href="/patterns/">Patterns</a>에서 폼·필터·삭제 확인의 실제 동작을 확인한다. 디자인 파일의 재사용 구조는 <a class="ny-link" href="/figma/">Figma</a>에 정리했다.</p>
 	<div class="grid">
 		<div class="card">
 			<h3>시스템</h3>
-			<p class="note">neyuki 가 소유한다. 토큰, 리셋, 타입 스케일, 프리미티브, 규약.</p>
+			<p class="note">neyuki 가 소유한다. 토큰, 리셋, 타입 스케일, 기본 UI, 화면 패턴과 사용 규칙.</p>
 		</div>
 		<div class="card">
 			<h3>제품 테마</h3>
