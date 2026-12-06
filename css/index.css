@@ -738,7 +738,24 @@ body {
   font-size: 15px;
   font-weight: 400;
   line-height: 1.6;
+  word-break: normal;
+  line-break: auto;
+}
+body :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+body:lang(ko), body :where([lang]:lang(ko)) {
   word-break: keep-all;
+}
+body:lang(ja), body :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+body:lang(zh) {
+  word-break: normal;
+}
+body {
   min-height: 100dvh;
   background: var(--bg);
   color: var(--text);
@@ -783,8 +800,23 @@ svg {
   font-weight: 600;
   line-height: 1.12;
   letter-spacing: -0.03em;
-  word-break: keep-all;
+  word-break: normal;
+  line-break: auto;
   text-wrap: balance;
+}
+.ny-display-lede :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-display-lede:lang(ko), .ny-display-lede :where([lang]:lang(ko)) {
+  word-break: keep-all;
+}
+.ny-display-lede:lang(ja), .ny-display-lede :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-display-lede:lang(zh) {
+  word-break: normal;
 }
 
 .ny-page-title {
@@ -793,8 +825,23 @@ svg {
   font-weight: 600;
   line-height: 1.16;
   letter-spacing: -0.03em;
-  word-break: keep-all;
+  word-break: normal;
+  line-break: auto;
   text-wrap: balance;
+}
+.ny-page-title :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-page-title:lang(ko), .ny-page-title :where([lang]:lang(ko)) {
+  word-break: keep-all;
+}
+.ny-page-title:lang(ja), .ny-page-title :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-page-title:lang(zh) {
+  word-break: normal;
 }
 
 .ny-section-title {
@@ -803,8 +850,23 @@ svg {
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: -0.015em;
-  word-break: keep-all;
+  word-break: normal;
+  line-break: auto;
   text-wrap: balance;
+}
+.ny-section-title :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-section-title:lang(ko), .ny-section-title :where([lang]:lang(ko)) {
+  word-break: keep-all;
+}
+.ny-section-title:lang(ja), .ny-section-title :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-section-title:lang(zh) {
+  word-break: normal;
 }
 
 .ny-feed-title {
@@ -813,8 +875,23 @@ svg {
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: -0.014em;
-  word-break: keep-all;
+  word-break: normal;
+  line-break: auto;
   text-wrap: balance;
+}
+.ny-feed-title :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-feed-title:lang(ko), .ny-feed-title :where([lang]:lang(ko)) {
+  word-break: keep-all;
+}
+.ny-feed-title:lang(ja), .ny-feed-title :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-feed-title:lang(zh) {
+  word-break: normal;
 }
 
 .ny-card-title {
@@ -823,8 +900,23 @@ svg {
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.012em;
-  word-break: keep-all;
+  word-break: normal;
+  line-break: auto;
   text-wrap: balance;
+}
+.ny-card-title :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-card-title:lang(ko), .ny-card-title :where([lang]:lang(ko)) {
+  word-break: keep-all;
+}
+.ny-card-title:lang(ja), .ny-card-title :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-card-title:lang(zh) {
+  word-break: normal;
 }
 
 .ny-article-body {
@@ -832,7 +924,22 @@ svg {
   font-size: 17px;
   font-weight: 400;
   line-height: 1.78;
+  word-break: normal;
+  line-break: auto;
+}
+.ny-article-body :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-article-body:lang(ko), .ny-article-body :where([lang]:lang(ko)) {
   word-break: keep-all;
+}
+.ny-article-body:lang(ja), .ny-article-body :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-article-body:lang(zh) {
+  word-break: normal;
 }
 
 .ny-ui-body {
@@ -840,7 +947,22 @@ svg {
   font-size: 15px;
   font-weight: 400;
   line-height: 1.6;
+  word-break: normal;
+  line-break: auto;
+}
+.ny-ui-body :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-ui-body:lang(ko), .ny-ui-body :where([lang]:lang(ko)) {
   word-break: keep-all;
+}
+.ny-ui-body:lang(ja), .ny-ui-body :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-ui-body:lang(zh) {
+  word-break: normal;
 }
 
 .ny-caption {
@@ -848,7 +970,22 @@ svg {
   font-size: 13.5px;
   font-weight: 400;
   line-height: 1.5;
+  word-break: normal;
+  line-break: auto;
+}
+.ny-caption :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-caption:lang(ko), .ny-caption :where([lang]:lang(ko)) {
   word-break: keep-all;
+}
+.ny-caption:lang(ja), .ny-caption :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-caption:lang(zh) {
+  word-break: normal;
 }
 
 .ny-meta-label {
@@ -857,8 +994,23 @@ svg {
   font-weight: 400;
   line-height: 1.4;
   letter-spacing: 0.08em;
-  word-break: keep-all;
+  word-break: normal;
+  line-break: auto;
   text-transform: uppercase;
+}
+.ny-meta-label :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-meta-label:lang(ko), .ny-meta-label :where([lang]:lang(ko)) {
+  word-break: keep-all;
+}
+.ny-meta-label:lang(ja), .ny-meta-label :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-meta-label:lang(zh) {
+  word-break: normal;
 }
 
 .ny-data-value {
@@ -867,8 +1019,23 @@ svg {
   font-weight: 500;
   line-height: 1.15;
   letter-spacing: -0.02em;
-  word-break: keep-all;
+  word-break: normal;
+  line-break: auto;
   font-variant-numeric: tabular-nums;
+}
+.ny-data-value :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-data-value:lang(ko), .ny-data-value :where([lang]:lang(ko)) {
+  word-break: keep-all;
+}
+.ny-data-value:lang(ja), .ny-data-value :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-data-value:lang(zh) {
+  word-break: normal;
 }
 
 .ny-icon {
@@ -970,7 +1137,24 @@ svg {
   font-size: 15px;
   font-weight: 400;
   line-height: 1.6;
+  word-break: normal;
+  line-break: auto;
+}
+.ny-button :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-button:lang(ko), .ny-button :where([lang]:lang(ko)) {
   word-break: keep-all;
+}
+.ny-button:lang(ja), .ny-button :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-button:lang(zh) {
+  word-break: normal;
+}
+.ny-button {
   font-weight: 600;
 }
 .ny-button:hover:not(:disabled, [aria-disabled=true]) {
@@ -1083,7 +1267,24 @@ svg {
   font-size: 13.5px;
   font-weight: 400;
   line-height: 1.5;
+  word-break: normal;
+  line-break: auto;
+}
+.ny-button--sm :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-button--sm:lang(ko), .ny-button--sm :where([lang]:lang(ko)) {
   word-break: keep-all;
+}
+.ny-button--sm:lang(ja), .ny-button--sm :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-button--sm:lang(zh) {
+  word-break: normal;
+}
+.ny-button--sm {
   font-weight: 600;
   min-height: var(--space-8);
   padding: 0 var(--space-3);
@@ -1115,7 +1316,24 @@ svg {
   font-size: 13.5px;
   font-weight: 400;
   line-height: 1.5;
+  word-break: normal;
+  line-break: auto;
+}
+.ny-field__label :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-field__label:lang(ko), .ny-field__label :where([lang]:lang(ko)) {
   word-break: keep-all;
+}
+.ny-field__label:lang(ja), .ny-field__label :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-field__label:lang(zh) {
+  word-break: normal;
+}
+.ny-field__label {
   font-weight: 600;
 }
 
@@ -1125,7 +1343,22 @@ svg {
   font-size: 13.5px;
   font-weight: 400;
   line-height: 1.5;
+  word-break: normal;
+  line-break: auto;
+}
+.ny-field__hint :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-field__hint:lang(ko), .ny-field__hint :where([lang]:lang(ko)) {
   word-break: keep-all;
+}
+.ny-field__hint:lang(ja), .ny-field__hint :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-field__hint:lang(zh) {
+  word-break: normal;
 }
 
 .ny-field__error {
@@ -1134,7 +1367,22 @@ svg {
   font-size: 13.5px;
   font-weight: 400;
   line-height: 1.5;
+  word-break: normal;
+  line-break: auto;
+}
+.ny-field__error :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-field__error:lang(ko), .ny-field__error :where([lang]:lang(ko)) {
   word-break: keep-all;
+}
+.ny-field__error:lang(ja), .ny-field__error :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-field__error:lang(zh) {
+  word-break: normal;
 }
 
 .ny-input {
@@ -1150,7 +1398,22 @@ svg {
   font-size: 15px;
   font-weight: 400;
   line-height: 1.6;
+  word-break: normal;
+  line-break: auto;
+}
+.ny-input :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-input:lang(ko), .ny-input :where([lang]:lang(ko)) {
   word-break: keep-all;
+}
+.ny-input:lang(ja), .ny-input :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-input:lang(zh) {
+  word-break: normal;
 }
 .ny-input::placeholder {
   color: var(--text-3);
@@ -1195,7 +1458,22 @@ svg {
   font-size: 15px;
   font-weight: 400;
   line-height: 1.6;
+  word-break: normal;
+  line-break: auto;
+}
+.ny-textarea :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-textarea:lang(ko), .ny-textarea :where([lang]:lang(ko)) {
   word-break: keep-all;
+}
+.ny-textarea:lang(ja), .ny-textarea :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-textarea:lang(zh) {
+  word-break: normal;
 }
 .ny-textarea::placeholder {
   color: var(--text-3);
@@ -1250,7 +1528,22 @@ svg {
   font-size: 15px;
   font-weight: 400;
   line-height: 1.6;
+  word-break: normal;
+  line-break: auto;
+}
+.ny-select > select :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-select > select:lang(ko), .ny-select > select :where([lang]:lang(ko)) {
   word-break: keep-all;
+}
+.ny-select > select:lang(ja), .ny-select > select :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-select > select:lang(zh) {
+  word-break: normal;
 }
 .ny-select > select::placeholder {
   color: var(--text-3);
@@ -1348,7 +1641,24 @@ svg {
   font-size: 13.5px;
   font-weight: 400;
   line-height: 1.5;
+  word-break: normal;
+  line-break: auto;
+}
+.ny-chip :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-chip:lang(ko), .ny-chip :where([lang]:lang(ko)) {
   word-break: keep-all;
+}
+.ny-chip:lang(ja), .ny-chip :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-chip:lang(zh) {
+  word-break: normal;
+}
+.ny-chip {
   font-weight: 600;
 }
 .ny-chip:hover:not(:disabled, [aria-disabled=true]) {
@@ -1424,7 +1734,24 @@ svg {
   font-size: 13.5px;
   font-weight: 400;
   line-height: 1.5;
+  word-break: normal;
+  line-break: auto;
+}
+.ny-badge :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-badge:lang(ko), .ny-badge :where([lang]:lang(ko)) {
   word-break: keep-all;
+}
+.ny-badge:lang(ja), .ny-badge :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-badge:lang(zh) {
+  word-break: normal;
+}
+.ny-badge {
   font-weight: 600;
 }
 
@@ -1470,7 +1797,22 @@ svg {
   font-size: 15px;
   font-weight: 400;
   line-height: 1.6;
+  word-break: normal;
+  line-break: auto;
+}
+.ny-choice :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-choice:lang(ko), .ny-choice :where([lang]:lang(ko)) {
   word-break: keep-all;
+}
+.ny-choice:lang(ja), .ny-choice :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-choice:lang(zh) {
+  word-break: normal;
 }
 .ny-choice:has(input:disabled) {
   color: var(--text-3);
@@ -1611,7 +1953,28 @@ svg {
   font-size: 15px;
   font-weight: 400;
   line-height: 1.6;
+  word-break: normal;
+  line-break: auto;
+}
+.ny-alert :where([lang]),
+.ny-toast :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-alert:lang(ko), .ny-alert :where([lang]:lang(ko)),
+.ny-toast:lang(ko),
+.ny-toast :where([lang]:lang(ko)) {
   word-break: keep-all;
+}
+.ny-alert:lang(ja), .ny-alert :where([lang]:lang(ja)),
+.ny-toast:lang(ja),
+.ny-toast :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-alert:lang(zh),
+.ny-toast:lang(zh) {
+  word-break: normal;
 }
 .ny-alert > svg,
 .ny-toast > svg {
@@ -1682,7 +2045,22 @@ svg {
   font-size: 15px;
   font-weight: 400;
   line-height: 1.6;
+  word-break: normal;
+  line-break: auto;
+}
+.ny-empty :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-empty:lang(ko), .ny-empty :where([lang]:lang(ko)) {
   word-break: keep-all;
+}
+.ny-empty:lang(ja), .ny-empty :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-empty:lang(zh) {
+  word-break: normal;
 }
 .ny-empty p {
   color: var(--text-2);
@@ -1700,6 +2078,60 @@ svg {
   gap: var(--space-2);
 }
 
+.ny-sections {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.ny-sections--relaxed {
+  gap: var(--space-10);
+}
+
+.ny-section {
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.ny-section--relaxed {
+  gap: var(--space-6);
+}
+
+.ny-panel {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  min-width: 0;
+}
+
+.ny-panel--spacious {
+  padding: var(--space-8);
+  gap: var(--space-6);
+}
+
+.ny-section > *, .ny-panel > * {
+  min-width: 0;
+}
+
+.ny-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-6);
+}
+
+.ny-split > * {
+  min-width: 0;
+}
+
+@media screen and (min-width: 992px) {
+  .ny-split {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-8);
+  }
+}
 .ny-form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
@@ -1725,6 +2157,96 @@ svg {
   justify-content: end;
 }
 
+.ny-nav-link {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.6;
+  word-break: normal;
+  line-break: auto;
+}
+.ny-nav-link :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-nav-link:lang(ko), .ny-nav-link :where([lang]:lang(ko)) {
+  word-break: keep-all;
+}
+.ny-nav-link:lang(ja), .ny-nav-link :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-nav-link:lang(zh) {
+  word-break: normal;
+}
+.ny-nav-link {
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.ny-nav-link > .ny-icon {
+  flex: none;
+}
+.ny-nav-link > span {
+  min-width: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ny-nav-link:hover:not([aria-disabled=true]) {
+    background: var(--control-hover);
+  }
+}
+.ny-nav-link:active:not([aria-disabled=true]) {
+  background: var(--control-press);
+}
+.ny-nav-link[aria-current=page] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.ny-nav-link[aria-current=page]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block: var(--space-3);
+  border-inline-start: 2px solid currentColor;
+  border-radius: var(--radius-pill);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ny-nav-link[aria-current=page]:hover:not([aria-disabled=true]) {
+    background: var(--accent-soft-hover);
+  }
+}
+.ny-nav-link[aria-current=page]:active:not([aria-disabled=true]) {
+  background: var(--accent-soft-press);
+}
+.ny-nav-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .ny-nav-link:focus-visible {
+    outline-color: Highlight;
+  }
+}
+.ny-nav-link[aria-disabled=true] {
+  color: var(--text-3);
+  cursor: not-allowed;
+}
+
+@media (forced-colors: active) {
+  .ny-nav-link[aria-current=page]:not(:focus-visible) {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+}
 .ny-tabs {
   display: flex;
   gap: var(--space-1);
@@ -1761,11 +2283,27 @@ svg {
   font-size: 15px;
   font-weight: 400;
   line-height: 1.6;
+  word-break: normal;
+  line-break: auto;
+}
+.ny-tab :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-tab:lang(ko), .ny-tab :where([lang]:lang(ko)) {
   word-break: keep-all;
 }
-.ny-tab:hover:not(:disabled) {
-  background: var(--control-hover);
-  color: var(--text);
+.ny-tab:lang(ja), .ny-tab :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-tab:lang(zh) {
+  word-break: normal;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ny-tab:hover:not(:disabled) {
+    background: var(--control-hover);
+  }
 }
 .ny-tab[aria-selected=true] {
   color: var(--accent-text);
@@ -1815,6 +2353,9 @@ svg {
   top: calc(100% + var(--space-1));
   left: 0;
   width: min(240px, 100vw - var(--gutter) * 2);
+  max-height: min(480px, 100dvh - var(--space-16));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: var(--space-1);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -1837,12 +2378,30 @@ svg {
   font-size: 15px;
   font-weight: 400;
   line-height: 1.6;
+  word-break: normal;
+  line-break: auto;
+}
+.ny-menu-item :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-menu-item:lang(ko), .ny-menu-item :where([lang]:lang(ko)) {
   word-break: keep-all;
 }
-.ny-menu-item:hover:not(:disabled), .ny-menu-item:focus-visible {
-  background: var(--control-hover);
+.ny-menu-item:lang(ja), .ny-menu-item :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-menu-item:lang(zh) {
+  word-break: normal;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ny-menu-item:hover:not(:disabled) {
+    background: var(--control-hover);
+  }
 }
 .ny-menu-item:focus-visible {
+  background: var(--control-hover);
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -1888,11 +2447,27 @@ svg {
   font-size: 15px;
   font-weight: 400;
   line-height: 1.6;
+  word-break: normal;
+  line-break: auto;
+}
+.ny-page :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-page:lang(ko), .ny-page :where([lang]:lang(ko)) {
   word-break: keep-all;
 }
-.ny-page:hover:not(:disabled, [aria-disabled=true]) {
-  background: var(--control-hover);
-  color: var(--text);
+.ny-page:lang(ja), .ny-page :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-page:lang(zh) {
+  word-break: normal;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ny-page:hover:not(:disabled, [aria-disabled=true]) {
+    background: var(--control-hover);
+  }
 }
 .ny-page:active:not(:disabled, [aria-disabled=true]) {
   background: var(--control-press);
@@ -1903,8 +2478,10 @@ svg {
   color: var(--accent-text);
   font-weight: 600;
 }
-.ny-page[aria-current=page]:hover:not(:disabled, [aria-disabled=true]) {
-  background: var(--accent-soft-hover);
+@media (hover: hover) and (pointer: fine) {
+  .ny-page[aria-current=page]:hover:not(:disabled, [aria-disabled=true]) {
+    background: var(--accent-soft-hover);
+  }
 }
 .ny-page[aria-current=page]:active:not(:disabled, [aria-disabled=true]) {
   background: var(--accent-soft-press);
@@ -1951,6 +2528,39 @@ svg {
   border-radius: var(--radius) var(--radius) 0 0;
 }
 
+@media (height > 420px) {
+  :is(.ny-dialog, .ny-sheet)[open]:has(> .ny-overlay-body, > form > .ny-overlay-body) {
+    display: flex;
+    flex-direction: column;
+  }
+  :is(.ny-dialog, .ny-sheet)[open]:has(> .ny-overlay-body, > form > .ny-overlay-body) > form:has(> .ny-overlay-body) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  :is(.ny-dialog, .ny-sheet)[open]:has(> .ny-overlay-body, > form > .ny-overlay-body) > :not(.ny-overlay-body, form:has(> .ny-overlay-body)),
+  :is(.ny-dialog, .ny-sheet)[open]:has(> .ny-overlay-body, > form > .ny-overlay-body) > form:has(> .ny-overlay-body) > :not(.ny-overlay-body) {
+    flex: none;
+  }
+  :is(.ny-dialog, .ny-sheet)[open]:has(> .ny-overlay-body, > form > .ny-overlay-body) > .ny-overlay-body, :is(.ny-dialog, .ny-sheet)[open]:has(> .ny-overlay-body, > form > .ny-overlay-body) > form > .ny-overlay-body {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-1);
+    margin: calc(var(--space-1) * -1);
+    scroll-padding-block: var(--space-1);
+  }
+  :is(.ny-dialog, .ny-sheet)[open]:has(> .ny-overlay-body, > form > .ny-overlay-body) > .ny-overlay-body:focus-visible, :is(.ny-dialog, .ny-sheet)[open]:has(> .ny-overlay-body, > form > .ny-overlay-body) > form > .ny-overlay-body:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    outline-offset: -2px;
+  }
+}
+@media (height > 420px) and (forced-colors: active) {
+  :is(.ny-dialog, .ny-sheet)[open]:has(> .ny-overlay-body, > form > .ny-overlay-body) > .ny-overlay-body:focus-visible, :is(.ny-dialog, .ny-sheet)[open]:has(> .ny-overlay-body, > form > .ny-overlay-body) > form > .ny-overlay-body:focus-visible {
+    outline-color: Highlight;
+  }
+}
 .ny-tooltip-anchor {
   position: relative;
   display: inline-flex;
@@ -1974,7 +2584,22 @@ svg {
   font-size: 13.5px;
   font-weight: 400;
   line-height: 1.5;
+  word-break: normal;
+  line-break: auto;
+}
+.ny-tooltip :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-tooltip:lang(ko), .ny-tooltip :where([lang]:lang(ko)) {
   word-break: keep-all;
+}
+.ny-tooltip:lang(ja), .ny-tooltip :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-tooltip:lang(zh) {
+  word-break: normal;
 }
 
 @keyframes ny-popup-in {
@@ -2111,6 +2736,10 @@ svg {
   min-width: 0;
 }
 
+.ny-list-row--top {
+  align-items: flex-start;
+}
+
 .ny-table-scroll {
   max-width: 100%;
   overflow-x: auto;
@@ -2133,7 +2762,22 @@ svg {
   font-size: 15px;
   font-weight: 400;
   line-height: 1.6;
+  word-break: normal;
+  line-break: auto;
+}
+.ny-table :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-table:lang(ko), .ny-table :where([lang]:lang(ko)) {
   word-break: keep-all;
+}
+.ny-table:lang(ja), .ny-table :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-table:lang(zh) {
+  word-break: normal;
 }
 
 .ny-table caption {
@@ -2164,7 +2808,22 @@ svg {
   font-size: 17px;
   font-weight: 400;
   line-height: 1.78;
+  word-break: normal;
+  line-break: auto;
+}
+.ny-prose :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-prose:lang(ko), .ny-prose :where([lang]:lang(ko)) {
   word-break: keep-all;
+}
+.ny-prose:lang(ja), .ny-prose :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-prose:lang(zh) {
+  word-break: normal;
 }
 
 .ny-prose a {
@@ -2267,7 +2926,69 @@ svg {
   font-size: 13.5px;
   font-weight: 400;
   line-height: 1.5;
+  word-break: normal;
+  line-break: auto;
+}
+.ny-prose figcaption :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-prose figcaption:lang(ko), .ny-prose figcaption :where([lang]:lang(ko)) {
   word-break: keep-all;
+}
+.ny-prose figcaption:lang(ja), .ny-prose figcaption :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-prose figcaption:lang(zh) {
+  word-break: normal;
+}
+
+.ny-reading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(100%, var(--measure)) minmax(0, 1fr);
+  row-gap: var(--space-4);
+}
+
+.ny-reading > * {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.ny-reading > .ny-reading__wide {
+  grid-column: 1/-1;
+}
+
+.ny-reading__wide > :is(img, svg, video) {
+  max-width: 100%;
+  height: auto;
+}
+
+.ny-reading__wide > figcaption {
+  max-width: var(--measure);
+  margin-inline: auto;
+  margin-top: var(--space-2);
+  color: var(--text-2);
+  font-family: var(--font);
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1.5;
+  word-break: normal;
+  line-break: auto;
+}
+.ny-reading__wide > figcaption :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+.ny-reading__wide > figcaption:lang(ko), .ny-reading__wide > figcaption :where([lang]:lang(ko)) {
+  word-break: keep-all;
+}
+.ny-reading__wide > figcaption:lang(ja), .ny-reading__wide > figcaption :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+.ny-reading__wide > figcaption:lang(zh) {
+  word-break: normal;
 }
 
 @media (forced-colors: active) {

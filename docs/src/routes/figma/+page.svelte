@@ -14,7 +14,7 @@
 
 <section class="section">
 	<h2>OpenPencil 라이브러리</h2>
-	<p class="note"><code>neyuki.fig</code>의 <strong>neyuki</strong> 페이지는 토큰 표본, <strong>Components</strong>는 25개 컴포넌트 세트와 323개 변형, <strong>Patterns</strong>는 라이트·다크 인스턴스 패턴과 360px 모바일 폼이다. <strong>Materials</strong>는 재질 적용 전/후와 투명도·흐림 분해 표본이다.</p>
+	<p class="note"><code>neyuki.fig</code>의 <strong>neyuki</strong> 페이지는 토큰 표본, <strong>Components</strong>는 26개 컴포넌트 세트와 333개 변형, <strong>Patterns</strong>는 라이트·다크 인스턴스 패턴·배치·확장 도판과 360px 모바일 폼이다. <strong>Materials</strong>는 재질 적용 전/후와 투명도·흐림 분해 표본이다.</p>
 	<p class="note">컴포넌트의 Tone·Size·State 등을 선택하고 Label·Value·Description을 편집한다. 실제 화면은 다른 프레임에 인스턴스로 구성한다. Semantic 모드는 상위 프레임에서 지정해 상속한다. 아이콘은 Lucide 원본이다.</p>
 	<p class="note">표본을 다시 만들려면 앱의 미저장 변경을 먼저 저장하고 <code>npm run fig:specimen -- --offline</code>을 실행한다. 사용자 인스턴스의 원본과 속성 ID를 유지하면서 기존 라이브러리를 갱신한다. CSS 값의 원천은 SCSS이며, 캔버스 모양 편집이 CSS로 자동 반영되지는 않는다.</p>
 	<p class="note">실제 키보드·비동기·초점 동작은 <a class="ny-link" href="/patterns/">Patterns</a>과 <a class="ny-link" href="/navigation/">Navigation</a>에서 확인한다.</p>

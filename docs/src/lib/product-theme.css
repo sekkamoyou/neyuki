@@ -1,0 +1,39 @@
+/* 소비 예제. neyuki CSS 뒤에 로드한다. */
+:root, :root[data-theme='light'] {
+  --accent: #2948b1;
+  --accent-hover: #223e9e;
+  --accent-press: #193181;
+  --accent-text: #2948b1;
+  --accent-text-press: #193181;
+  --accent-soft: #2948b112;
+  --accent-soft-hover: #2948b11c;
+  --accent-soft-press: #2948b126;
+  --accent-ring: #2948b159;
+  --text-on-fill: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --accent: #b8c7ff;
+    --accent-hover: #d2dbff;
+    --accent-press: #9db2fa;
+    --accent-text: #c2cfff;
+    --accent-text-press: #d2dbff;
+    --accent-soft: #b8c7ff1a;
+    --accent-soft-hover: #b8c7ff26;
+    --accent-soft-press: #b8c7ff33;
+    --accent-ring: #b8c7ff59;
+    --text-on-fill: #142454;
+  }
+}
+:root[data-theme='dark'] {
+  --accent: #b8c7ff;
+  --accent-hover: #d2dbff;
+  --accent-press: #9db2fa;
+  --accent-text: #c2cfff;
+  --accent-text-press: #d2dbff;
+  --accent-soft: #b8c7ff1a;
+  --accent-soft-hover: #b8c7ff26;
+  --accent-soft-press: #b8c7ff33;
+  --accent-ring: #b8c7ff59;
+  --text-on-fill: #142454;
+}

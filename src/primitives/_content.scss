@@ -12,6 +12,7 @@
 .ny-button-group { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .ny-list-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4); border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
 .ny-list-row > :first-child { min-width: 0; }
+.ny-list-row--top { align-items: flex-start; }
 .ny-table-scroll { max-width: 100%; overflow-x: auto; &:focus-visible { @include focus.ring; } }
 .ny-table { width: 100%; border-collapse: collapse; color: var(--text); @include type.ny-text(ui-body); }
 .ny-table caption { text-align: start; padding-block: var(--space-3); font-weight: 600; }
@@ -34,6 +35,11 @@
 .ny-prose pre code { padding: 0; }
 .ny-prose :is(img, svg, video) { max-width: 100%; height: auto; }
 .ny-prose figcaption { margin-top: var(--space-2); color: var(--text-2); @include type.ny-text(caption); }
+.ny-reading { display: grid; grid-template-columns: minmax(0, 1fr) min(100%, var(--measure)) minmax(0, 1fr); row-gap: var(--space-4); }
+.ny-reading > * { grid-column: 2; min-width: 0; }
+.ny-reading > .ny-reading__wide { grid-column: 1 / -1; }
+.ny-reading__wide > :is(img, svg, video) { max-width: 100%; height: auto; }
+.ny-reading__wide > figcaption { max-width: var(--measure); margin-inline: auto; margin-top: var(--space-2); color: var(--text-2); @include type.ny-text(caption); }
 @media (forced-colors: active) {
  .ny-table tr[aria-selected='true'] { outline: 1px solid Highlight; }
  .ny-tab[aria-selected='true'], .ny-page[aria-current='page'] { outline: 2px solid Highlight; outline-offset: -2px; }

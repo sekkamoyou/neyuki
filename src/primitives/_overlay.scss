@@ -1,4 +1,5 @@
 @use '../type-scale' as type;
+@use 'focus';
 
 // native dialog의 showModal(), cancel, close와 함께 사용한다.
 .ny-sheet {
@@ -25,6 +26,36 @@
 		border-radius: var(--radius) var(--radius) 0 0;
 	}
 }
+
+// 낮은 창에서는 두 오버레이의 기본 전체 스크롤을 사용한다.
+@media (height > 420px) {
+	:is(.ny-dialog, .ny-sheet)[open]:has(> .ny-overlay-body, > form > .ny-overlay-body) {
+		display: flex;
+		flex-direction: column;
+
+		> form:has(> .ny-overlay-body) {
+			display: flex;
+			flex-direction: column;
+			min-height: 0;
+		}
+
+		> :not(.ny-overlay-body, form:has(> .ny-overlay-body)),
+		> form:has(> .ny-overlay-body) > :not(.ny-overlay-body) {
+			flex: none;
+		}
+
+		> .ny-overlay-body, > form > .ny-overlay-body {
+			min-height: 0;
+			overflow-y: auto;
+			overscroll-behavior: contain;
+			padding: var(--space-1);
+			margin: calc(var(--space-1) * -1);
+			scroll-padding-block: var(--space-1);
+			&:focus-visible { @include focus.ring; outline-offset: -2px; }
+		}
+	}
+}
+
 .ny-tooltip-anchor { position: relative; display: inline-flex; }
 .ny-tooltip {
 	position: absolute;

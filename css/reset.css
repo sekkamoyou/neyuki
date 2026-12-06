@@ -383,7 +383,24 @@ body {
   font-size: 15px;
   font-weight: 400;
   line-height: 1.6;
+  word-break: normal;
+  line-break: auto;
+}
+body :where([lang]) {
+  word-break: normal;
+  line-break: auto;
+}
+body:lang(ko), body :where([lang]:lang(ko)) {
   word-break: keep-all;
+}
+body:lang(ja), body :where([lang]:lang(ja)) {
+  word-break: normal;
+  line-break: strict;
+}
+body:lang(zh) {
+  word-break: normal;
+}
+body {
   min-height: 100dvh;
   background: var(--bg);
   color: var(--text);

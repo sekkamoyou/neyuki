@@ -45,6 +45,13 @@ await page.click('#sort-title')
 assert.equal(await page.evaluate(() => document.querySelector('#table-pattern [aria-sort]').getAttribute('aria-sort')), 'descending')
 await page.goto('http://localhost:5173/content/')
 await page.waitForSelector('.ny-disclosure')
+await page.cdp('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, deviceScaleFactor: 1, mobile: false })
+assert.ok(await page.evaluate(() => {
+ const word = document.querySelector('#long-table-word'), range = document.createRange(), table = word.closest('.ny-table-scroll')
+ range.selectNodeContents(word)
+ return range.getClientRects().length === 1 && table.scrollWidth > table.clientWidth && document.documentElement.scrollWidth <= innerWidth
+}), '긴 표 단어가 글자 단위로 잘리거나 페이지를 밀어낸다')
+await page.cdp('Emulation.clearDeviceMetricsOverride')
 await page.focus('.ny-disclosure summary')
 await page.keyboard.press('Enter')
 assert.equal(await page.evaluate(() => document.querySelector('.ny-disclosure').open), true)
@@ -65,6 +72,27 @@ assert.ok(await page.evaluate(() => {
  return w.getComputedStyle(d.querySelector('.ny-button')).minHeight === '44px' && w.getComputedStyle(d.querySelector('.ny-prose ul')).listStyleType === 'disc' && d.documentElement.scrollWidth <= w.innerWidth
 }), '문서 CSS 없는 360px fixture')
 await page.evaluate(() => document.querySelector('#css-only-check').remove())
+
+for (const width of [320, 390]) {
+ await page.cdp('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false })
+ await page.goto('http://localhost:5173/patterns/')
+ await page.waitForSelector('#wrapping-actions')
+ await page.evaluate(() => {
+  for (const n of document.querySelectorAll('#wrapping-actions button')) n.style.fontSize = `${parseFloat(getComputedStyle(n).fontSize) * 2}px`
+ })
+ assert.ok(await page.evaluate(() => {
+  const buttons = [...document.querySelectorAll('#wrapping-actions button')], rects = buttons.map(n => n.getBoundingClientRect())
+  return document.documentElement.scrollWidth <= innerWidth && buttons.every((n, i) => {
+   const range = document.createRange(), r = rects[i]
+   range.selectNodeContents(n.querySelector('span'))
+   return [...range.getClientRects()].every(t => t.left >= r.left - 1 && t.right <= r.right + 1 && t.top >= r.top - 1 && t.bottom <= r.bottom + 1) && rects.every((other, j) => i === j || r.right <= other.left || other.right <= r.left || r.bottom <= other.top || other.bottom <= r.top)
+  })
+ }), `${width}px/200% 라벨 경계·이웃 버튼 겹침`)
+ await page.click('loc=css:#wrapping-actions button >> nth=1')
+ assert.equal(await page.evaluate(() => document.querySelectorAll('#wrapping-actions button[aria-pressed="true"]').length), 1)
+ assert.ok(await page.evaluate(() => document.querySelector('#wrapping-actions [role="status"]').textContent.includes('상세 정보 보기')))
+}
+await page.cdp('Emulation.clearDeviceMetricsOverride')
 
 for (const route of ['primitives', 'patterns', 'content', 'smoke', 'navigation']) {
  await page.goto(`http://localhost:5173/${route}/`)

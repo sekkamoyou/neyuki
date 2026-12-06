@@ -1,0 +1,23 @@
+/* 이 예제의 보조 영역 너비와 앱 바 치수는 제품 값이다. */
+.ny-layout-example .example-surface { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.ny-layout-example .example-aside { width: min(100%, 264px); }
+.ny-layout-example .example-guide-aside { width: min(100%, 200px); }
+.ny-layout-example .example-nav { display: grid; gap: var(--space-1); }
+.ny-layout-example .example-appbar {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ gap: var(--space-4);
+ min-height: var(--space-16);
+ padding: var(--space-2) max(var(--space-4), env(safe-area-inset-right)) var(--space-2) max(var(--space-4), env(safe-area-inset-left));
+ padding-top: max(var(--space-2), env(safe-area-inset-top));
+ border-bottom: 1px solid var(--border);
+}
+.ny-layout-example .example-appbar > * { min-width: 0; }
+.ny-layout-example .example-appbar nav { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.ny-layout-example .example-search { flex: 1; min-width: min(100%, 240px); }
+.ny-layout-example .example-avatar { display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent-text); }
+@media (max-width: 767px) {
+ .ny-layout-example .example-appbar { min-height: calc(var(--space-16) + var(--space-2)); }
+ .ny-layout-example .example-search { flex-basis: 100%; }
+}

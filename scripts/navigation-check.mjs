@@ -5,9 +5,25 @@ console.log({ spaceId: task.spaceId })
 const page = task.page('p1')
 await page.goto('http://localhost:5173/navigation/')
 await page.waitForSelector('#menu-trigger')
+await page.cdp('DOM.enable')
+await page.cdp('CSS.enable')
+const { root } = await page.cdp('DOM.getDocument')
 const active = () => page.evaluate(() => document.activeElement.id || document.activeElement.textContent.trim())
 for (const mode of ['light', 'dark']) {
 	await page.evaluate(mode => document.documentElement.dataset.theme = mode, mode)
+	for (const selector of ['.ny-tab[aria-selected="true"]', '.ny-page[aria-current="page"]']) {
+		const { nodeId } = await page.cdp('DOM.querySelector', { nodeId: root.nodeId, selector })
+		await page.evaluate(selector => document.querySelector(selector).style.transition = 'none', selector)
+		const colors = () => page.evaluate(selector => {
+			const n = document.querySelector(selector)
+			return [getComputedStyle(n).color, getComputedStyle(n, '::after').backgroundColor]
+		}, selector)
+		const base = await colors()
+		await page.cdp('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['hover'] })
+		assert.deepEqual(await colors(), base, `${mode}/${selector} hover 글자색·표시선 색`)
+		await page.cdp('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] })
+		await page.evaluate(selector => document.querySelector(selector).style.removeProperty('transition'), selector)
+	}
 	assert.ok(await page.evaluate(() => {
 	 const tab = document.querySelector('#demo-tab-disabled')
 	 tab.focus()

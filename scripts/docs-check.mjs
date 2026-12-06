@@ -3,7 +3,7 @@ const assert = (await import('node:assert/strict')).default
 const task = await taskSpace(typeof neyukiTestSpace === 'undefined' ? 'neyuki 문서 회귀 검증' : neyukiTestSpace)
 const page = task.page('p1')
 console.log({ spaceId: task.spaceId })
-const routes = ['Overview', 'Tokens', 'Materials', 'Type', 'Primitives', 'Patterns', 'Content', 'Navigation', 'Icons', 'Conventions', 'Figma', 'Smoke']
+const routes = ['Overview', 'Tokens', 'Materials', 'Type', 'Primitives', 'Patterns', 'Layout', 'Content', 'Navigation', 'Icons', 'Conventions', 'Figma', 'Smoke']
 for (const label of routes) {
  await page.goto(`http://localhost:5173/${label === 'Overview' ? '' : label.toLowerCase() + '/'}`)
  await page.waitForFunction(label => document.title === `${label} · neyuki`, label)
@@ -103,4 +103,4 @@ assert.ok(await page.evaluate(() => {
 }), '320px Smoke 표본 가로 넘침')
 await page.cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false })
 if (typeof neyukiKeepSpace === 'undefined' || !neyukiKeepSpace) await task.finish({ keep: [] })
-console.log(`docs-check: 13개 제목·SPA 제목·${ratios.length}개 램프 대비·토큰 분류·320/375px 메뉴·헤더 가림·재질 폴백·표시한 독립 CSS/테마 동기화 통과`)
+console.log(`docs-check: ${routes.length}개 제목·SPA 제목·${ratios.length}개 램프 대비·토큰 분류·320/375px 메뉴·헤더 가림·재질 폴백·표시한 독립 CSS/테마 동기화 통과`)

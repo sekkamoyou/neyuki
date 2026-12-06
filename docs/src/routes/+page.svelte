@@ -97,7 +97,6 @@
 	</div>
 </section>
 
-
 <section class="section">
 	<h2>먼저 알아야 할 것</h2>
 	<ol class="list">

@@ -49,6 +49,12 @@ $breakpoint-down: (
 	}
 }
 
+@mixin hover {
+	@media (hover: hover) and (pointer: fine) {
+		@content;
+	}
+}
+
 // 최종 상태를 지정한 뒤 이 믹스인 안에서 transition 을 건다.
 // duration 은 --dur-* 토큰을 쓸 것. 감소 모션은 토큰이 0ms 가 되어 처리된다.
 @mixin animate {

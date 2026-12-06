@@ -11,8 +11,16 @@
 	let failSave = $state(false)
 	let saveError = $state(false)
 	let toast = $state('')
+	let longOverlay: HTMLDialogElement
+	let longOverlayKind = $state<'dialog' | 'sheet'>('dialog')
+	async function openLongOverlay(kind: typeof longOverlayKind) {
+		longOverlayKind = kind
+		await tick()
+		longOverlay.showModal()
+	}
 	let query = $state('')
 	let archived = $state(false)
+	let detailedView = $state(false)
  let selectedRows = $state<number[]>([])
  let ascending = $state(true)
  let tableMessage = $state('')
@@ -100,6 +108,16 @@
 	<p class="note">로컬 데모다. 저장·조회 결과는 화면 상태만 바꾸며 서버에 전송하지 않는다. 오류와 복구 경로도 직접 확인할 수 있다.</p>
 </section>
 
+<section class="section" id="wrapping-actions">
+	<h2>긴 라벨과 보기 방식</h2>
+	<div class="ny-actions" role="group" aria-label="보기 방식">
+		<button class="ny-button" class:ny-button--secondary={detailedView} type="button" aria-pressed={!detailedView} onclick={() => detailedView = false}><span>간단한 목록으로 보기</span></button>
+		<button class="ny-button" class:ny-button--secondary={!detailedView} type="button" aria-pressed={detailedView} onclick={() => detailedView = true}><span>상세 정보와 함께 보기</span></button>
+	</div>
+	<p role="status">{detailedView ? '상세 정보 보기' : '간단한 목록 보기'}를 선택했어요. 이 예제는 보기 선택 상태만 바꿔요.</p>
+	<p class="note">탭 패널이 아닌 보기 선택은 일반 버튼과 aria-pressed를 사용한다. ny-actions는 줄바꿈을 허용하고 버튼은 라벨 안에서도 줄바꿈한다. 제품이 flex·white-space를 덮으면 작은 폭과 글자 확대에서 다시 검사한다. 페이지 가로 넘침뿐 아니라 글자와 이웃 버튼의 실제 경계도 확인한다.</p>
+</section>
+
 <section class="section" id="settings">
 	<h2>설정 폼</h2>
 	<form class="ny-stack" novalidate onsubmit={save}>
@@ -119,7 +137,7 @@
 		{#if saveError}<div class="ny-alert ny-alert--danger" role="alert"><div><strong>저장하지 못했어요</strong><p>입력값은 그대로 남아 있어요. 다시 저장해 주세요.</p></div></div>{/if}
 		<div class="ny-actions">
 			<button id="pattern-save" class="ny-button" type="submit" disabled={saving} aria-busy={saving ? 'true' : undefined} aria-label={saving ? '설정 저장 중' : undefined}><span class="ny-button__label">설정 저장</span>{#if saving}<span class="ny-spinner" aria-hidden="true"></span>{/if}</button>
-			<p class="ny-field__hint" role="status">{saving ? '저장 중…' : ''}</p>
+			<p class="ny-field__hint" id="pattern-save-status" role="status">{saving ? '저장 중…' : ''}</p>
 		</div>
 	</form>
 	<label class="ny-choice"><input class="ny-checkbox" type="checkbox" bind:checked={failSave} /> 저장 실패 상태 보기</label>
@@ -156,7 +174,7 @@
 	<p class="note">목록의 삭제 버튼으로 연다. native dialog의 showModal()을 사용해 배경을 비활성화한다. 취소에 초기 초점을 두며 Tab은 안에서 이동하고 Escape·취소 시 호출 버튼으로 돌아간다. 제목·설명은 aria-labelledby·aria-describedby로 연결한다.</p>
 </section>
 
-<dialog class="ny-dialog" bind:this={dialog} aria-labelledby="delete-title" aria-describedby="delete-description" onclose={afterClose}>
+<dialog class="ny-dialog" role="alertdialog" bind:this={dialog} aria-labelledby="delete-title" aria-describedby="delete-description" onclose={afterClose}>
 	<form method="dialog" class="ny-stack">
 		<h2 id="delete-title">항목을 삭제할까요?</h2>
 		<p id="delete-description">{selected?.title} 항목이 목록에서 제거돼요.</p>
@@ -165,7 +183,38 @@
 </dialog>
 
 <!-- 라이브 영역은 내용이 바뀌기 전에 존재한다. 초점은 현재 작업에 남긴다. -->
-<div class="ny-toast-region"><div role="status" aria-atomic="true">{#if toast}<div class="ny-toast"><div>{toast}</div><button class="ny-button ny-button--secondary" type="button" aria-label="알림 닫기" onclick={() => toast = ''}>닫기</button></div>{/if}</div></div>
+<div class="ny-toast-region">
+	<div class:ny-toast={Boolean(toast)}>
+		<div role="status">{toast}</div>
+		{#if toast}<button class="ny-button ny-button--secondary" type="button" aria-label="알림 닫기" onclick={() => toast = ''}>닫기</button>{/if}
+	</div>
+</div>
+
+<section class="section">
+	<h2>긴 폼의 본문 스크롤</h2>
+	<p class="note">공간이 충분하면 본문만 스크롤한다. 낮은 창에서는 제목부터 마지막 행위까지 함께 스크롤한다.</p>
+	<div class="ny-actions">
+		<button id="long-dialog-trigger" class="ny-button ny-button--outline" type="button" onclick={() => openLongOverlay('dialog')}>긴 대화상자 열기</button>
+		<button id="long-sheet-trigger" class="ny-button ny-button--outline" type="button" onclick={() => openLongOverlay('sheet')}>긴 시트 열기</button>
+	</div>
+</section>
+
+<dialog id="long-overlay" class={longOverlayKind === 'dialog' ? 'ny-dialog' : 'ny-sheet'} bind:this={longOverlay} aria-labelledby="long-overlay-title">
+	<form method="dialog" class="ny-stack">
+		<h2 id="long-overlay-title">알림 규칙 확인</h2>
+		<div class="ny-overlay-body ny-stack">
+			<p>항목별 알림 이름을 편집한다. 마지막 행위까지 키보드로 이동할 수 있다.</p>
+			{#each ['작업 기록', '팀 공지', '정기 보고', '공유 폴더', '검토 요청', '마감 일정', '변경 내역', '보관 알림'] as label, index}
+				<label class="ny-field">
+					<span class="ny-field__label">{label}</span>
+					<!-- svelte-ignore a11y_autofocus (showModal()의 초기 초점을 첫 입력으로 지정한다.) -->
+					<input class="ny-input" value={label} autofocus={index === 0} />
+				</label>
+			{/each}
+		</div>
+		<div class="ny-actions"><button id="long-overlay-close" class="ny-button ny-button--secondary">닫기</button></div>
+	</form>
+</dialog>
 
 
 <section class="section" id="table-pattern">

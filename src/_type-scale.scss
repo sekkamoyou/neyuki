@@ -104,8 +104,8 @@ $scale: (
 		letter-spacing: $tracking;
 	}
 
-	// 국문은 어절 단위로 끊는다. 긴 URL 은 reset 의 overflow-wrap 이 받는다.
-	word-break: keep-all;
+	word-break: normal;
+	line-break: auto;
 
 	@if map.get($def, heading) {
 		text-wrap: balance;
@@ -118,6 +118,12 @@ $scale: (
 	@if map.get($def, tabular) {
 		font-variant-numeric: tabular-nums;
 	}
+
+	// 타입을 다시 지정하지 않은 인라인 언어 경계도 부모 규칙을 재설정한다.
+	& :where([lang]) { word-break: normal; line-break: auto; }
+	&:lang(ko), & :where([lang]:lang(ko)) { word-break: keep-all; }
+	&:lang(ja), & :where([lang]:lang(ja)) { word-break: normal; line-break: strict; }
+	&:lang(zh) { word-break: normal; }
 }
 
 // SCSS 소비자용. 예: @include type.ny-text(article-body);

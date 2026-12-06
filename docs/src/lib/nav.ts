@@ -5,6 +5,7 @@ export const routes = [
 	{ href: '/type/', label: 'Type' },
 	{ href: '/primitives/', label: 'Primitives' },
 	{ href: '/patterns/', label: 'Patterns' },
+	{ href: '/layout/', label: 'Layout' },
 	{ href: '/content/', label: 'Content' },
 	{ href: '/navigation/', label: 'Navigation' },
 	{ href: '/icons/', label: 'Icons' },

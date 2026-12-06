@@ -1,3 +1,7 @@
+<script lang="ts">
+	import productTheme from '$lib/product-theme.css?raw'
+</script>
+
 <section class="section">
 	<p class="eyebrow">Conventions</p>
 	<h1>규약</h1>
@@ -77,6 +81,9 @@
 		글자가 밝은 면 위에 남으면 대비가 깨진다. 덮은 뒤에는
 		<a class="ny-link" href="/tokens/">대비 표</a> 의 짝들을 다시 재어 볼 것.
 	</p>
+	<p class="note">아래는 neyuki CSS 뒤에 로드하는 제품 theme.css의 전체 예제다. 기본·명시적 라이트·시스템 다크·명시적 다크를 모두 지정한다. :root만 덮으면 시스템의 더 구체적인 light 선택자가 우선할 수 있다. 강조색의 soft·hover·pressed·전경색을 함께 지정하고 danger 전경색은 독립적으로 유지한다. 이 페이지 자체의 테마를 바꾸지는 않는다.</p>
+	<pre id="product-theme-example" class="card" style="overflow-x: auto"><code>{productTheme}</code></pre>
+	<p class="note">앱이 다크여도 흰 종이를 유지하는 PDF에는 그 흰 면에 맞는 light 팔레트로 주석 대비를 검사한다. iframe의 바탕·링크·폰트는 별도 문서에 연결해야 한다. 패키징과 실제 로딩을 구분하고 WebView 자산 허용 목록에는 필요한 로컬 파일만 추가한다.</p>
 </section>
 
 <section class="section" id="typo">
@@ -174,4 +181,18 @@
 		아토믹 CSS 엔진 · 프레임워크별 런타임 variants API · Figma 자동 동기화 · 런타임 테마 생성기 · 자체 토큰 DSL. 아이콘을
 		직접 그리지 않는다. 도메인 의미를 가진 피처는 제품이 소유한다. 반복 사용할 기본 UI는 한 제품에서 먼저 필요해져도 시스템에 추가할 수 있다.
 	</p>
+</section>
+
+<section class="section" id="native">
+	<h2>네이티브 소비와 검증</h2>
+	<p class="note">tokens:native로 생성한 시맨틱 색·간격·크기·타입을 플랫폼 어댑터에서 연결한다. 값의 변환과 실제 UI 적용은 별도 단계다. OS 기본 컨트롤의 형태·상태·재질·크기 설정을 보존한다.</p>
+	<ul class="list">
+		<li>CSS px의 수치는 논리 point/dp, 글자는 기본 point/sp에 대응한다. 물리 px 변환이 아니다. 웹의 44px을 Android 터치 영역에 그대로 강제하지 않으며 플랫폼의 최소 48dp를 보존한다.</li>
+		<li>앱이 폰트 파일·OFL·등록을 담당한다. 생성 타입의 크기·굵기·자간·행간을 실제 글꼴 메트릭과 연결한다. SwiftUI lineSpacing은 전체 행 높이가 아니므로 한 줄·두 줄 실제 높이 차를 확인한다. OS 글자 확대를 제거하지 않는다.</li>
+		<li>검색·주소·태그는 단일 행, 메모는 여러 줄로 구분한다. 실제 Tab·Shift+Tab·Enter와 IME 동작을 확인한다. 비밀번호는 표시뿐 아니라 플랫폼 입력 역할도 연결한다.</li>
+		<li>작은 창·가로 창·OS 글자 확대·키보드가 함께 있는 상태에서 입력란, 내용 마지막 부분과 저장·닫기를 확인한다. OS 방향과 현재 가용 창 크기, CSS px·물리 px·dp, IME 접근성 창 경계와 실제 inset을 구분한다.</li>
+		<li>WebView·iframe은 테마·루트 바탕·링크와 오프라인 폰트의 실제 로딩을 확인한다. 폰트·크기 변경 이후 읽기 위치와 주석 위치는 콘텐츠 엔진에서 검사한다. Android 시스템 표시줄 아이콘 대비도 앱 내부 색과 별도로 연결한다.</li>
+		<li>진행 플래그뿐 아니라 실제 처리 중 프레임과 상태 문구가 갱신되는지 확인한다. 자동 배경 작업 실패가 기존 콘텐츠 접근을 막지 않게 하고 직접 요청한 작업의 오류와 구분한다.</li>
+		<li>접근성 이름·disabled·전체 클릭 영역·텍스트 보존을 확인한다. 접근성 속성 검사는 실제 TalkBack·VoiceOver의 읽기와 제스처 검증을 대신하지 않는다. 검사 데이터와 소비자 설정을 격리하거나 복원한다.</li>
+	</ul>
 </section>

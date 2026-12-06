@@ -1,5 +1,45 @@
+@use '../mixins' as interaction;
 @use '../type-scale' as type;
 @use 'focus';
+
+.ny-nav-link {
+	display: flex;
+	position: relative;
+	align-items: center;
+	gap: var(--space-3);
+	min-height: var(--tap);
+	padding: var(--space-3) var(--space-4);
+	border-radius: var(--radius-sm);
+	color: var(--text-2);
+	text-decoration: none;
+	overflow-wrap: anywhere;
+	@include type.ny-text(ui-body);
+	transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+	> .ny-icon { flex: none; }
+	> span { min-width: 0; }
+	@include interaction.hover { &:hover:not([aria-disabled='true']) { background: var(--control-hover); } }
+	&:active:not([aria-disabled='true']) { background: var(--control-press); }
+	&[aria-current='page'] {
+		background: var(--accent-soft);
+		color: var(--accent-text);
+		font-weight: 600;
+		&::before {
+			content: '';
+			position: absolute;
+			inset-inline-start: 0;
+			inset-block: var(--space-3);
+			border-inline-start: 2px solid currentColor;
+			border-radius: var(--radius-pill);
+		}
+		@include interaction.hover { &:hover:not([aria-disabled='true']) { background: var(--accent-soft-hover); } }
+		&:active:not([aria-disabled='true']) { background: var(--accent-soft-press); }
+	}
+	&:focus-visible { @include focus.ring; }
+	&[aria-disabled='true'] { color: var(--text-3); cursor: not-allowed; }
+}
+@media (forced-colors: active) {
+	.ny-nav-link[aria-current='page']:not(:focus-visible) { outline: 1px solid Highlight; outline-offset: -1px; }
+}
 
 .ny-tabs {
 	display: flex;
@@ -29,8 +69,12 @@
 	color: var(--text-2);
 	cursor: pointer;
 	@include type.ny-text(ui-body);
-	&:hover:not(:disabled) { background: var(--control-hover); color: var(--text); }
-	&[aria-selected='true'] { color: var(--accent-text); font-weight: 600; &::after { transform: scaleX(1); } }
+	@include interaction.hover { &:hover:not(:disabled) { background: var(--control-hover); } }
+	&[aria-selected='true'] {
+		color: var(--accent-text);
+		font-weight: 600;
+		&::after { transform: scaleX(1); }
+	}
 	&:active:not(:disabled) { background: var(--control-press); }
 	&:disabled { color: var(--text-3); cursor: not-allowed; }
 	&:focus-visible { @include focus.ring; }
@@ -44,6 +88,9 @@
 	top: calc(100% + var(--space-1));
 	left: 0;
 	width: min(240px, calc(100vw - var(--gutter) * 2));
+	max-height: min(480px, calc(100dvh - var(--space-16)));
+	overflow-y: auto;
+	overscroll-behavior: contain;
 	padding: var(--space-1);
 	border: 1px solid var(--border);
 	border-radius: var(--radius);
@@ -62,8 +109,8 @@
 	text-align: left;
 	cursor: pointer;
 	@include type.ny-text(ui-body);
-	&:hover:not(:disabled), &:focus-visible { background: var(--control-hover); }
-	&:focus-visible { @include focus.ring; outline-offset: -2px; }
+	@include interaction.hover { &:hover:not(:disabled) { background: var(--control-hover); } }
+	&:focus-visible { background: var(--control-hover); @include focus.ring; outline-offset: -2px; }
 	&:active:not(:disabled) { background: var(--control-press); }
 	&--danger { color: var(--danger); }
 	&:disabled { color: var(--text-3); cursor: not-allowed; }
@@ -87,10 +134,10 @@
 	text-decoration: none;
 	cursor: pointer;
 	@include type.ny-text(ui-body);
-	&:hover:not(:disabled, [aria-disabled='true']) { background: var(--control-hover); color: var(--text); }
+	@include interaction.hover { &:hover:not(:disabled, [aria-disabled='true']) { background: var(--control-hover); } }
 	&:active:not(:disabled, [aria-disabled='true']) { background: var(--control-press); }
 	&[aria-current='page'] { background: var(--accent-soft); border-color: var(--accent-ring); color: var(--accent-text); font-weight: 600;
-		&:hover:not(:disabled, [aria-disabled='true']) { background: var(--accent-soft-hover); }
+		@include interaction.hover { &:hover:not(:disabled, [aria-disabled='true']) { background: var(--accent-soft-hover); } }
 		&:active:not(:disabled, [aria-disabled='true']) { background: var(--accent-soft-press); }
 	}
 	&:focus-visible { @include focus.ring; }
