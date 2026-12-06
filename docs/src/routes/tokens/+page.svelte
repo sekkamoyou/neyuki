@@ -11,7 +11,7 @@
 		durations,
 		easings
 	} from '$lib/tokens'
-	import { rows } from '$lib/contrast'
+	import { controlStepRows, rows } from '$lib/contrast'
 
 	// 스와치 라벨은 면 위에 얹히므로 밝은 정지점에서는 어두운 글자를 쓴다.
 	function labelColor(hex: string): string {
@@ -132,9 +132,8 @@
 		</table>
 	</div>
 	<p class="note">
-		<code>--accent</code> 가 모드마다 한 정지점씩 비켜 있는 이유: <code>#0086cc</code>(blue-500)는
-		중간 톤이라 흰 글자로 3.98:1, 검은 글자로 4.38:1 — 어느 쪽도 AA 를 넘지 못한다. 같은 이유로
-		<code>--text-on-fill</code> 도 모드마다 다르다.
+		<code>#0086cc</code>(blue-500) 위 대비는 흰색 3.98:1, 순검정 5.28:1, slate-925 4.38:1, slate-950 4.81:1이다.
+		라이트의 blue-600은 흰색 4.94:1, 다크의 blue-400은 slate-950 5.93:1을 확보한다.
 	</p>
 </section>
 
@@ -142,7 +141,7 @@
 	<h2>대비 실측값</h2>
 	<p class="note">
 		<code>tokens.json</code> 값에서 계산한 WCAG 2.x 대비다. 알파가 있는 면은 아래 표면에 합성한 뒤
-		측정했다. 기준은 본문 텍스트 4.5:1, 비텍스트 3:1.
+		측정했다. 기준은 본문 텍스트 4.5:1, 비텍스트 3:1이다. 중립 상태 사이의 1.08:1은 디자인 시스템의 구분 기준이다.
 	</p>
 	<div class="table-scroll">
 		<table>
@@ -150,7 +149,7 @@
 				<tr><th>짝</th><th>기준</th><th>라이트</th><th>다크</th></tr>
 			</thead>
 			<tbody>
-				{#each rows as row (row.label)}
+				{#each [...rows, ...controlStepRows] as row (row.label)}
 					<tr>
 						<td><code>{row.label}</code></td>
 						<td class="num">{row.limit}</td>

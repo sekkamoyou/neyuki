@@ -21,7 +21,7 @@ $ramps: (
 		// 550 은 라이트 --text-3 전용 정지점이다. 이전 회색 정지점은
 		// 흰 배경에서 2.83:1 로 AA 는 물론 3:1 도 넘지 못한다.
 		550: #5f7286,
-		600: #556575,
+		600: #506071,
 		700: #35475e,
 		800: #253141,
 		850: #222d39,
@@ -94,8 +94,8 @@ $semantic: (
 	'surface': ('var(--ny-slate-0)', 'var(--ny-slate-900)'),
 	'surface-2': ('var(--ny-slate-50)', 'var(--ny-slate-875)'),
 	'surface-3': ('var(--ny-slate-75)', 'var(--ny-slate-850)'),
-	'control-hover': ('var(--ny-slate-50)', 'var(--ny-slate-875)'),
-	'control-press': ('var(--ny-slate-100)', 'var(--ny-slate-850)'),
+	'control-hover': ('rgb(var(--ny-slate-700-rgb) / 0.057)', 'rgb(var(--ny-slate-300-rgb) / 0.062)'),
+	'control-press': ('rgb(var(--ny-slate-700-rgb) / 0.11)', 'rgb(var(--ny-slate-300-rgb) / 0.114)'),
 
 	// neyuki 재질: 불투명 바탕, 얇은 콘텐츠 층, 일시적인 겹침 표면.
 	'material-ground': ('var(--ny-slate-0)', 'var(--ny-slate-950)'),
@@ -122,9 +122,10 @@ $semantic: (
 
 	// 강조. --accent 는 면, --accent-text 는 글자용으로 대비를 맞춘 짝이다.
 	//
-	// #0086cc(blue-500)는 중간 톤이라 흰 글자든 검은 글자든
-	// 4.5:1 을 넘지 못한다. 그래서 면으로 쓰이는 --accent 는 모드마다
-	// 한 정지점씩 비켜 있다 — 라이트는 더 어둡게, 다크는 더 밝게.
+	// blue-500(#0086cc) 위 글자 대비는 흰색 3.98:1, 순검정(#000000) 5.28:1,
+	// 라이트 --text(slate-925) 4.38:1, 다크 --text-on-fill(slate-950) 4.81:1이다.
+	// 라이트는 blue-600으로 흰 글자 4.94:1을 확보하고, 다크는 blue-400으로
+	// AA 기준(4.5:1)에 가까웠던 slate-950 글자 대비를 5.93:1까지 높인다.
 	// blue-500 은 여전히 두 모드가 공유하는 앵커(라이트 hover 아래,
 	// 다크 press)로 남는다.
 	'accent': ('var(--ny-blue-600)', 'var(--ny-blue-400)'),

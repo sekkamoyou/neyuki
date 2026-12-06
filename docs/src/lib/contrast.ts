@@ -3,36 +3,7 @@
 
 import { semanticValue, type Mode } from './tokens'
 
-type Rgba = { r: number; g: number; b: number; a: number }
-
-function parse(hex: string): Rgba {
-	const h = hex.replace('#', '')
-	const at = (i: number) => Number.parseInt(h.slice(i, i + 2), 16)
-	return { r: at(0), g: at(2), b: at(4), a: h.length === 8 ? at(6) / 255 : 1 }
-}
-
-/** 알파가 있는 면을 아래 표면 위에 합성한다. */
-function over(fg: Rgba, bg: Rgba): Rgba {
-	return {
-		r: fg.r * fg.a + bg.r * (1 - fg.a),
-		g: fg.g * fg.a + bg.g * (1 - fg.a),
-		b: fg.b * fg.a + bg.b * (1 - fg.a),
-		a: 1
-	}
-}
-
-function luminance({ r, g, b }: Rgba): number {
-	const channel = (c: number) => {
-		const s = c / 255
-		return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
-	}
-	return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
-}
-
-function ratio(a: Rgba, b: Rgba): number {
-	const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
-	return (hi + 0.05) / (lo + 0.05)
-}
+import { controlStates, controlStep, controlSurfaces, over, parse, ratio } from './contrast-math.mjs'
 
 export type Pair = {
 	fg: string
@@ -43,17 +14,13 @@ export type Pair = {
 	nonText?: boolean
 }
 
-export const pairs: Pair[] = [
+const fixedPairs: Pair[] = [
 	{ fg: '--text', bg: '--bg' },
 	{ fg: '--text', bg: '--surface' },
 	{ fg: '--text-2', bg: '--bg' },
 	{ fg: '--text-2', bg: '--surface' },
 	{ fg: '--text-2', bg: '--surface-2' },
 	{ fg: '--text-2', bg: '--surface-3' },
-	{ fg: '--text', bg: '--control-hover' },
-	{ fg: '--text', bg: '--control-press' },
-	{ fg: '--text-2', bg: '--control-hover' },
-	{ fg: '--text-2', bg: '--control-press' },
 	{ fg: '--accent-hover', bg: '--surface' },
 	{ fg: '--accent-text-press', bg: '--surface' },
 	{ fg: '--accent-text', bg: '--accent-soft-hover', base: '--surface' },
@@ -80,6 +47,12 @@ export const pairs: Pair[] = [
 	{ fg: '--border', bg: '--surface', nonText: true }
 ]
 
+export const pairs: Pair[] = [
+	...fixedPairs,
+	...controlSurfaces.flatMap(surface => ['--control-hover', '--control-press'].flatMap(bg =>
+		['--text', '--text-2'].map(fg => ({ fg, bg, base: `--${surface}` }))))
+]
+
 export function measure(pair: Pair, mode: Mode): number {
 	const get = (name: string) => parse(semanticValue(name.slice(2), mode))
 	let bg = get(pair.bg)
@@ -97,3 +70,10 @@ export const rows = pairs.map((pair) => ({
 	light: measure(pair, 'light'),
 	dark: measure(pair, 'dark')
 }))
+
+const controls = (mode: Mode) => controlStates(name => parse(semanticValue(name, mode)), mode)
+const light = controls('light'), dark = controls('dark')
+export const controlStepRows = light.flatMap((row, i) => [
+	{ label: `--${row.surface}: 기본 → hover`, limit: controlStep, light: row.baseToHover, dark: dark[i].baseToHover },
+	{ label: `--${row.surface}: hover → press`, limit: controlStep, light: row.hoverToPress, dark: dark[i].hoverToPress }
+])

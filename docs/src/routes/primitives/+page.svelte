@@ -5,6 +5,7 @@
 	let archived = $state(false)
 	let search = $state('')
 	let memo = $state('')
+	let fontScale = $state(100)
 	let searchInput: HTMLInputElement
 	let mixed: HTMLInputElement
 	onMount(() => { mixed.indeterminate = true })
@@ -129,6 +130,7 @@
 
 <section class="section">
 	<h2>field</h2>
+	<p class="note"><code>.ny-input</code>·<code>.ny-textarea</code>는 컨트롤 자체에 붙인다. <code>.ny-select</code>는 래퍼이며 내부 native select와 표시자 아이콘이 필요하다. 래퍼가 화살표를 그려 주지는 않는다.</p>
 	<div class="demo demo--stack">
 		<div class="ny-field" style="width: min(100%, 320px)">
 			<label class="ny-field__label" for="demo-name">표시 이름</label>
@@ -194,13 +196,18 @@
 			<input class="ny-input ny-input--mono" id="demo-readonly" value="record-001" readonly aria-describedby="demo-readonly-hint" />
 			<p class="ny-field__hint" id="demo-readonly-hint">수정할 수 없지만 초점을 옮겨 복사할 수 있다.</p>
 		</div>
+		<div class="ny-field" style="width: min(100%, 320px)">
+			<label class="ny-field__label" for="demo-native-range">글자 크기 · native range 복원 예시</label>
+			<input id="demo-native-range" type="range" min="80" max="200" step="10" bind:value={fontScale} style="appearance: auto; min-height: var(--tap); width: 100%" aria-describedby="demo-native-range-hint" />
+			<output for="demo-native-range">{fontScale}%</output>
+			<p class="ny-field__hint" id="demo-native-range-hint">이 컨트롤에만 appearance: auto를 지정했다. 방향키·Home·End로 값을 바꿀 수 있다. 페이지의 글자 크기를 바꾸지는 않는다.</p>
+		</div>
 	</div>
 	<dl class="dl">
 		<div>
 			<dt>anatomy</dt>
 			<dd>
-				<code>.ny-field</code> 가 라벨·컨트롤·힌트를 묶는다. 컨트롤 클래스(<code>.ny-input</code>
-				<code>.ny-textarea</code> <code>.ny-select</code>)는 단독으로도 쓴다.
+				<code>.ny-field</code>가 라벨·컨트롤·힌트를 묶는다. <code>.ny-input</code>·<code>.ny-textarea</code>는 컨트롤에 직접 붙이고 <code>.ny-select</code>는 native select를 감싸는 래퍼다. ny-field 없이 사용해도 select 래퍼와 라벨 연결은 유지한다.
 			</dd>
 		</div>
 		<div>

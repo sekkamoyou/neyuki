@@ -1,3 +1,4 @@
+@use '../mixins' as interaction;
 @use 'focus';
 
 // ── 링크 ────────────────────────────────────────────────────
@@ -15,8 +16,10 @@
 		color var(--dur-fast) var(--ease-out),
 		text-decoration-color var(--dur-fast) var(--ease-out);
 
-	&:hover {
-		text-decoration-color: currentColor;
+	@include interaction.hover {
+		&:hover {
+			text-decoration-color: currentColor;
+		}
 	}
 
 	&:active {
@@ -39,8 +42,10 @@
 	color: var(--text-2);
 	text-decoration-color: transparent;
 
-	&:hover {
-		color: var(--text);
-		text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+	@include interaction.hover {
+		&:hover {
+			color: var(--text);
+			text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+		}
 	}
 }

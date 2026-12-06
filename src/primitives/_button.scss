@@ -1,10 +1,10 @@
+@use '../mixins' as interaction;
 @use '../type-scale' as type;
 @use 'focus';
 
 // ── 버튼 ────────────────────────────────────────────────────
-// 기본 높이는 접근 가능한 터치 타깃으로 두고, 38px 대신
-// --tap(44px)이 기본이다 — 접근 가능한 타깃 크기를 시스템이 보장해야
-// 하고, 좁은 타깃이 필요한 밀집 구간은 --sm 이 명시적으로 받는다.
+// 기본 높이는 --tap(44px)으로 접근 가능한 타깃 크기를 보장하고,
+// 좁은 타깃이 필요한 밀집 구간은 --sm(32px)이 명시적으로 받는다.
 
 .ny-button {
 	display: inline-flex;
@@ -35,8 +35,10 @@
 
 	font-weight: 600;
 
-	&:hover:not(:disabled, [aria-disabled='true']) {
-		background: var(--accent-hover);
+	@include interaction.hover {
+		&:hover:not(:disabled, [aria-disabled='true']) {
+			background: var(--accent-hover);
+		}
 	}
 
 	&:active:not(:disabled, [aria-disabled='true']) {
@@ -45,35 +47,6 @@
 
 	&:focus-visible {
 		@include focus.ring;
-	}
-}
-
-// 보조 행위. 한 화면의 주 행위는 하나뿐이다.
-.ny-button--secondary {
-	background: var(--surface);
-	border-color: var(--border);
-	color: var(--text-2);
-
-	&:hover:not(:disabled, [aria-disabled='true']) {
-		background: var(--control-hover);
-		color: var(--text);
-	}
-
-	&:active:not(:disabled, [aria-disabled='true']) {
-		background: var(--control-press);
-	}
-}
-
-// 파괴적 행위. 평소에는 약한 면, 확정 직전에만 색이 찬다.
-.ny-button--danger {
-	background: var(--danger-soft);
-	border-color: transparent;
-	color: var(--danger);
-
-	&:hover:not(:disabled, [aria-disabled='true']),
-	&:active:not(:disabled, [aria-disabled='true']) {
-		background: var(--danger);
-		color: var(--danger-on-fill);
 	}
 }
 
@@ -87,14 +60,31 @@
 	border-radius: var(--radius-sm);
 	color: var(--text-2);
 
-	&:hover:not(:disabled, [aria-disabled='true']) {
-		background: var(--control-hover);
-		border-color: transparent;
-		color: var(--accent-text);
+	@include interaction.hover {
+		&:hover:not(:disabled, [aria-disabled='true']) {
+			background: var(--control-hover);
+		}
 	}
 
 	&:active:not(:disabled, [aria-disabled='true']) {
 		background: var(--control-press);
+	}
+}
+
+// 보조 행위는 컨트롤 뒤의 표면과 관계없이 자기 면 위에 틴트를 칠한다.
+.ny-button--secondary {
+	background: var(--surface);
+	border-color: var(--border);
+	color: var(--text);
+
+	@include interaction.hover {
+		&:hover:not(:disabled, [aria-disabled='true']) {
+			background: linear-gradient(var(--control-hover), var(--control-hover)), var(--surface);
+		}
+	}
+
+	&:active:not(:disabled, [aria-disabled='true']) {
+		background: linear-gradient(var(--control-press), var(--control-press)), var(--surface);
 	}
 }
 
@@ -103,31 +93,55 @@
 	background: transparent;
 	border-color: var(--border);
 	color: var(--text);
-	&:hover:not(:disabled, [aria-disabled='true']) { background: var(--control-hover); }
+	@include interaction.hover { &:hover:not(:disabled, [aria-disabled='true']) { background: var(--control-hover); } }
 	&:active:not(:disabled, [aria-disabled='true']) { background: var(--control-press); }
 }
 .ny-button--subtle {
 	background: transparent;
 	border-color: transparent;
 	color: var(--text-2);
-	&:hover:not(:disabled, [aria-disabled='true']) { background: var(--control-hover); color: var(--text); }
-	&:active:not(:disabled, [aria-disabled='true']) { background: var(--control-press); color: var(--text); }
+	@include interaction.hover { &:hover:not(:disabled, [aria-disabled='true']) { background: var(--control-hover); } }
+	&:active:not(:disabled, [aria-disabled='true']) { background: var(--control-press); }
 }
 .ny-button--transparent {
 	background: transparent;
 	border-color: transparent;
 	color: var(--accent-text);
-	&:hover:not(:disabled, [aria-disabled='true']) { background: transparent; color: var(--accent-hover); }
+	@include interaction.hover { &:hover:not(:disabled, [aria-disabled='true']) { background: transparent; color: var(--accent-hover); } }
 	&:active:not(:disabled, [aria-disabled='true']) { background: transparent; color: var(--accent-text-press); }
 }
 
-// 모든 변형의 비활성 상태는 같은 중립색을 쓴다.
+// 파괴적 행위의 색은 조합된 외형보다 우선한다.
+.ny-button--danger {
+	background: var(--danger-soft);
+	border-color: transparent;
+	color: var(--danger);
+
+	@include interaction.hover {
+		&:hover:not(:disabled, [aria-disabled='true']) {
+			background: var(--danger);
+			color: var(--danger-on-fill);
+		}
+	}
+	&:active:not(:disabled, [aria-disabled='true']) {
+		background: var(--danger);
+		color: var(--danger-on-fill);
+	}
+}
+
+// 비활성 전경색은 같고 면 없는 변형은 배경과 테두리가 투명하다.
 .ny-button:disabled,
 .ny-button[aria-disabled='true'] {
 	background: var(--surface-2);
 	border-color: var(--border);
 	color: var(--text-3);
 	cursor: not-allowed;
+
+	&:is(.ny-button--subtle, .ny-button--transparent),
+	&.ny-button--icon:not(.ny-button--secondary, .ny-button--outline, .ny-button--danger) {
+		background: transparent;
+		border-color: transparent;
+	}
 }
 
 // 밀집 구간용. 44px 타깃이 필요한 주 행위에는 쓰지 않는다.

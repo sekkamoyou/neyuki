@@ -22,8 +22,8 @@
   --ny-slate-500-rgb: 108 128 152;
   --ny-slate-550: #5f7286;
   --ny-slate-550-rgb: 95 114 134;
-  --ny-slate-600: #556575;
-  --ny-slate-600-rgb: 85 101 117;
+  --ny-slate-600: #506071;
+  --ny-slate-600-rgb: 80 96 113;
   --ny-slate-700: #35475e;
   --ny-slate-700-rgb: 53 71 94;
   --ny-slate-800: #253141;
@@ -139,8 +139,8 @@
   --surface: var(--ny-slate-0);
   --surface-2: var(--ny-slate-50);
   --surface-3: var(--ny-slate-75);
-  --control-hover: var(--ny-slate-50);
-  --control-press: var(--ny-slate-100);
+  --control-hover: rgb(var(--ny-slate-700-rgb) / 0.057);
+  --control-press: rgb(var(--ny-slate-700-rgb) / 0.11);
   --material-ground: var(--ny-slate-0);
   --material-tint: rgb(var(--ny-blue-600-rgb) / 0.045);
   --material-wash: rgb(var(--ny-slate-300-rgb) / 0.1);
@@ -183,8 +183,8 @@
     --surface: var(--ny-slate-900);
     --surface-2: var(--ny-slate-875);
     --surface-3: var(--ny-slate-850);
-    --control-hover: var(--ny-slate-875);
-    --control-press: var(--ny-slate-850);
+    --control-hover: rgb(var(--ny-slate-300-rgb) / 0.062);
+    --control-press: rgb(var(--ny-slate-300-rgb) / 0.114);
     --material-ground: var(--ny-slate-950);
     --material-tint: rgb(var(--ny-blue-400-rgb) / 0.075);
     --material-wash: rgb(var(--ny-slate-300-rgb) / 0.07);
@@ -226,8 +226,8 @@
   --surface: var(--ny-slate-900);
   --surface-2: var(--ny-slate-875);
   --surface-3: var(--ny-slate-850);
-  --control-hover: var(--ny-slate-875);
-  --control-press: var(--ny-slate-850);
+  --control-hover: rgb(var(--ny-slate-300-rgb) / 0.062);
+  --control-press: rgb(var(--ny-slate-300-rgb) / 0.114);
   --material-ground: var(--ny-slate-950);
   --material-tint: rgb(var(--ny-blue-400-rgb) / 0.075);
   --material-wash: rgb(var(--ny-slate-300-rgb) / 0.07);
@@ -269,8 +269,8 @@
   --surface: var(--ny-slate-0);
   --surface-2: var(--ny-slate-50);
   --surface-3: var(--ny-slate-75);
-  --control-hover: var(--ny-slate-50);
-  --control-press: var(--ny-slate-100);
+  --control-hover: rgb(var(--ny-slate-700-rgb) / 0.057);
+  --control-press: rgb(var(--ny-slate-700-rgb) / 0.11);
   --material-ground: var(--ny-slate-0);
   --material-tint: rgb(var(--ny-blue-600-rgb) / 0.045);
   --material-wash: rgb(var(--ny-slate-300-rgb) / 0.1);

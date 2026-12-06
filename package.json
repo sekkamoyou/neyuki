@@ -20,8 +20,10 @@
     "tokens:check": "node scripts/tokens-dtcg-check.mjs",
     "fig:refresh": "node scripts/fig-refresh.mjs",
     "fig:check": "node scripts/fig-specimen-check.mjs && node scripts/fig-library-update-check.mjs",
-    "check": "npm run build && node scripts/system-check.mjs && npm run tokens:check && npm run docs:build",
-    "check:browser": "node scripts/browser-check.mjs"
+    "check": "npm run build && node scripts/system-check.mjs && npm run tokens:check && npm run tokens:native:check && npm run docs:build",
+    "check:browser": "node scripts/browser-check.mjs",
+    "tokens:native": "node scripts/tokens-native.mjs",
+    "tokens:native:check": "node scripts/tokens-native-check.mjs"
   },
   "exports": {
     ".": {
@@ -32,14 +34,16 @@
     "./css/*": "./css/*",
     "./src/*": "./src/*",
     "./tokens.json": "./tokens.json",
-    "./tokens.dtcg.json": "./tokens.dtcg.json"
+    "./tokens.dtcg.json": "./tokens.dtcg.json",
+    "./native": "./scripts/tokens-native.mjs"
   },
   "files": [
     "src",
     "css",
     "tokens.json",
     "tokens.dtcg.json",
-    "DESIGN.md"
+    "DESIGN.md",
+    "scripts/tokens-native.mjs"
   ],
   "devDependencies": {
     "@lucide/svelte": "^1.27.0",

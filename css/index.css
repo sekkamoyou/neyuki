@@ -32,8 +32,8 @@
   --ny-slate-500-rgb: 108 128 152;
   --ny-slate-550: #5f7286;
   --ny-slate-550-rgb: 95 114 134;
-  --ny-slate-600: #556575;
-  --ny-slate-600-rgb: 85 101 117;
+  --ny-slate-600: #506071;
+  --ny-slate-600-rgb: 80 96 113;
   --ny-slate-700: #35475e;
   --ny-slate-700-rgb: 53 71 94;
   --ny-slate-800: #253141;
@@ -149,8 +149,8 @@
   --surface: var(--ny-slate-0);
   --surface-2: var(--ny-slate-50);
   --surface-3: var(--ny-slate-75);
-  --control-hover: var(--ny-slate-50);
-  --control-press: var(--ny-slate-100);
+  --control-hover: rgb(var(--ny-slate-700-rgb) / 0.057);
+  --control-press: rgb(var(--ny-slate-700-rgb) / 0.11);
   --material-ground: var(--ny-slate-0);
   --material-tint: rgb(var(--ny-blue-600-rgb) / 0.045);
   --material-wash: rgb(var(--ny-slate-300-rgb) / 0.1);
@@ -193,8 +193,8 @@
     --surface: var(--ny-slate-900);
     --surface-2: var(--ny-slate-875);
     --surface-3: var(--ny-slate-850);
-    --control-hover: var(--ny-slate-875);
-    --control-press: var(--ny-slate-850);
+    --control-hover: rgb(var(--ny-slate-300-rgb) / 0.062);
+    --control-press: rgb(var(--ny-slate-300-rgb) / 0.114);
     --material-ground: var(--ny-slate-950);
     --material-tint: rgb(var(--ny-blue-400-rgb) / 0.075);
     --material-wash: rgb(var(--ny-slate-300-rgb) / 0.07);
@@ -236,8 +236,8 @@
   --surface: var(--ny-slate-900);
   --surface-2: var(--ny-slate-875);
   --surface-3: var(--ny-slate-850);
-  --control-hover: var(--ny-slate-875);
-  --control-press: var(--ny-slate-850);
+  --control-hover: rgb(var(--ny-slate-300-rgb) / 0.062);
+  --control-press: rgb(var(--ny-slate-300-rgb) / 0.114);
   --material-ground: var(--ny-slate-950);
   --material-tint: rgb(var(--ny-blue-400-rgb) / 0.075);
   --material-wash: rgb(var(--ny-slate-300-rgb) / 0.07);
@@ -279,8 +279,8 @@
   --surface: var(--ny-slate-0);
   --surface-2: var(--ny-slate-50);
   --surface-3: var(--ny-slate-75);
-  --control-hover: var(--ny-slate-50);
-  --control-press: var(--ny-slate-100);
+  --control-hover: rgb(var(--ny-slate-700-rgb) / 0.057);
+  --control-press: rgb(var(--ny-slate-700-rgb) / 0.11);
   --material-ground: var(--ny-slate-0);
   --material-tint: rgb(var(--ny-blue-600-rgb) / 0.045);
   --material-wash: rgb(var(--ny-slate-300-rgb) / 0.1);
@@ -1085,8 +1085,10 @@ svg {
   text-underline-offset: 0.18em;
   transition: color var(--dur-fast) var(--ease-out), text-decoration-color var(--dur-fast) var(--ease-out);
 }
-.ny-link:hover {
-  text-decoration-color: currentColor;
+@media (hover: hover) and (pointer: fine) {
+  .ny-link:hover {
+    text-decoration-color: currentColor;
+  }
 }
 .ny-link:active {
   color: var(--accent-text-press);
@@ -1110,9 +1112,11 @@ svg {
   color: var(--text-2);
   text-decoration-color: transparent;
 }
-.ny-link--quiet:hover {
-  color: var(--text);
-  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .ny-link--quiet:hover {
+    color: var(--text);
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  }
 }
 
 .ny-button {
@@ -1157,8 +1161,10 @@ svg {
 .ny-button {
   font-weight: 600;
 }
-.ny-button:hover:not(:disabled, [aria-disabled=true]) {
-  background: var(--accent-hover);
+@media (hover: hover) and (pointer: fine) {
+  .ny-button:hover:not(:disabled, [aria-disabled=true]) {
+    background: var(--accent-hover);
+  }
 }
 .ny-button:active:not(:disabled, [aria-disabled=true]) {
   background: var(--accent-press);
@@ -1173,29 +1179,6 @@ svg {
   }
 }
 
-.ny-button--secondary {
-  background: var(--surface);
-  border-color: var(--border);
-  color: var(--text-2);
-}
-.ny-button--secondary:hover:not(:disabled, [aria-disabled=true]) {
-  background: var(--control-hover);
-  color: var(--text);
-}
-.ny-button--secondary:active:not(:disabled, [aria-disabled=true]) {
-  background: var(--control-press);
-}
-
-.ny-button--danger {
-  background: var(--danger-soft);
-  border-color: transparent;
-  color: var(--danger);
-}
-.ny-button--danger:hover:not(:disabled, [aria-disabled=true]), .ny-button--danger:active:not(:disabled, [aria-disabled=true]) {
-  background: var(--danger);
-  color: var(--danger-on-fill);
-}
-
 .ny-button--icon {
   width: var(--tap);
   min-height: var(--tap);
@@ -1205,13 +1188,27 @@ svg {
   border-radius: var(--radius-sm);
   color: var(--text-2);
 }
-.ny-button--icon:hover:not(:disabled, [aria-disabled=true]) {
-  background: var(--control-hover);
-  border-color: transparent;
-  color: var(--accent-text);
+@media (hover: hover) and (pointer: fine) {
+  .ny-button--icon:hover:not(:disabled, [aria-disabled=true]) {
+    background: var(--control-hover);
+  }
 }
 .ny-button--icon:active:not(:disabled, [aria-disabled=true]) {
   background: var(--control-press);
+}
+
+.ny-button--secondary {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ny-button--secondary:hover:not(:disabled, [aria-disabled=true]) {
+    background: linear-gradient(var(--control-hover), var(--control-hover)), var(--surface);
+  }
+}
+.ny-button--secondary:active:not(:disabled, [aria-disabled=true]) {
+  background: linear-gradient(var(--control-press), var(--control-press)), var(--surface);
 }
 
 .ny-button--outline {
@@ -1219,8 +1216,10 @@ svg {
   border-color: var(--border);
   color: var(--text);
 }
-.ny-button--outline:hover:not(:disabled, [aria-disabled=true]) {
-  background: var(--control-hover);
+@media (hover: hover) and (pointer: fine) {
+  .ny-button--outline:hover:not(:disabled, [aria-disabled=true]) {
+    background: var(--control-hover);
+  }
 }
 .ny-button--outline:active:not(:disabled, [aria-disabled=true]) {
   background: var(--control-press);
@@ -1231,13 +1230,13 @@ svg {
   border-color: transparent;
   color: var(--text-2);
 }
-.ny-button--subtle:hover:not(:disabled, [aria-disabled=true]) {
-  background: var(--control-hover);
-  color: var(--text);
+@media (hover: hover) and (pointer: fine) {
+  .ny-button--subtle:hover:not(:disabled, [aria-disabled=true]) {
+    background: var(--control-hover);
+  }
 }
 .ny-button--subtle:active:not(:disabled, [aria-disabled=true]) {
   background: var(--control-press);
-  color: var(--text);
 }
 
 .ny-button--transparent {
@@ -1245,13 +1244,31 @@ svg {
   border-color: transparent;
   color: var(--accent-text);
 }
-.ny-button--transparent:hover:not(:disabled, [aria-disabled=true]) {
-  background: transparent;
-  color: var(--accent-hover);
+@media (hover: hover) and (pointer: fine) {
+  .ny-button--transparent:hover:not(:disabled, [aria-disabled=true]) {
+    background: transparent;
+    color: var(--accent-hover);
+  }
 }
 .ny-button--transparent:active:not(:disabled, [aria-disabled=true]) {
   background: transparent;
   color: var(--accent-text-press);
+}
+
+.ny-button--danger {
+  background: var(--danger-soft);
+  border-color: transparent;
+  color: var(--danger);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ny-button--danger:hover:not(:disabled, [aria-disabled=true]) {
+    background: var(--danger);
+    color: var(--danger-on-fill);
+  }
+}
+.ny-button--danger:active:not(:disabled, [aria-disabled=true]) {
+  background: var(--danger);
+  color: var(--danger-on-fill);
 }
 
 .ny-button:disabled,
@@ -1260,6 +1277,12 @@ svg {
   border-color: var(--border);
   color: var(--text-3);
   cursor: not-allowed;
+}
+.ny-button:disabled:is(.ny-button--subtle, .ny-button--transparent), .ny-button:disabled.ny-button--icon:not(.ny-button--secondary, .ny-button--outline, .ny-button--danger),
+.ny-button[aria-disabled=true]:is(.ny-button--subtle, .ny-button--transparent),
+.ny-button[aria-disabled=true].ny-button--icon:not(.ny-button--secondary, .ny-button--outline, .ny-button--danger) {
+  background: transparent;
+  border-color: transparent;
 }
 
 .ny-button--sm {
@@ -1418,8 +1441,10 @@ svg {
 .ny-input::placeholder {
   color: var(--text-3);
 }
-.ny-input:hover:not(:disabled, [readonly]) {
-  border-color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .ny-input:hover:not(:disabled, [readonly]) {
+    border-color: var(--accent);
+  }
 }
 .ny-input:focus-visible {
   outline: none;
@@ -1478,8 +1503,10 @@ svg {
 .ny-textarea::placeholder {
   color: var(--text-3);
 }
-.ny-textarea:hover:not(:disabled, [readonly]) {
-  border-color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .ny-textarea:hover:not(:disabled, [readonly]) {
+    border-color: var(--accent);
+  }
 }
 .ny-textarea:focus-visible {
   outline: none;
@@ -1548,8 +1575,10 @@ svg {
 .ny-select > select::placeholder {
   color: var(--text-3);
 }
-.ny-select > select:hover:not(:disabled, [readonly]) {
-  border-color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .ny-select > select:hover:not(:disabled, [readonly]) {
+    border-color: var(--accent);
+  }
 }
 .ny-select > select:focus-visible {
   outline: none;
@@ -1661,9 +1690,11 @@ svg {
 .ny-chip {
   font-weight: 600;
 }
-.ny-chip:hover:not(:disabled, [aria-disabled=true]) {
-  border-color: var(--accent);
-  color: var(--text);
+@media (hover: hover) and (pointer: fine) {
+  .ny-chip:hover:not(:disabled, [aria-disabled=true]) {
+    border-color: var(--accent);
+    color: var(--text);
+  }
 }
 .ny-chip:active:not(:disabled, [aria-disabled=true]) {
   background: var(--surface-2);
@@ -1691,7 +1722,14 @@ svg {
   border-color: var(--accent-ring);
   color: var(--accent-text);
 }
-.ny-chip[aria-pressed=true]:hover:not(:disabled, [aria-disabled=true]), .ny-chip[aria-pressed=true]:active:not(:disabled, [aria-disabled=true]), .ny-chip[aria-current=page]:hover:not(:disabled, [aria-disabled=true]), .ny-chip[aria-current=page]:active:not(:disabled, [aria-disabled=true]) {
+@media (hover: hover) and (pointer: fine) {
+  .ny-chip[aria-pressed=true]:hover:not(:disabled, [aria-disabled=true]), .ny-chip[aria-current=page]:hover:not(:disabled, [aria-disabled=true]) {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+}
+.ny-chip[aria-pressed=true]:active:not(:disabled, [aria-disabled=true]), .ny-chip[aria-current=page]:active:not(:disabled, [aria-disabled=true]) {
   background: var(--accent-soft);
   border-color: var(--accent);
   color: var(--accent-text);
@@ -1878,8 +1916,10 @@ svg {
   background: var(--text-on-fill);
   transform: translateX(var(--space-4));
 }
-.ny-switch:hover:not(:disabled) {
-  border-color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .ny-switch:hover:not(:disabled) {
+    border-color: var(--accent);
+  }
 }
 
 @media (forced-colors: active) {

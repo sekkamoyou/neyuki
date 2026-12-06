@@ -9,6 +9,19 @@ await page.click('loc=role:button[name="보관"]')
 assert.equal(await page.evaluate(() => [...document.querySelectorAll('button.ny-chip')].find(n => n.textContent === '보관').getAttribute('aria-pressed')), 'true')
 await page.click('loc=role:button[name="보관"]')
 await page.evaluate(() => {
+	for (const variant of ['outline', 'subtle', 'transparent', 'icon']) {
+		const original = document.querySelector(`main .ny-button--${variant}:not(:disabled)`)
+		const danger = original.cloneNode(true)
+		danger.classList.add('ny-button--danger')
+		original.after(danger)
+	}
+	const icon = document.querySelector('main .ny-button--icon:not(:disabled)')
+	for (const variant of ['outline', 'secondary', 'danger']) {
+		const disabled = icon.cloneNode(true)
+		disabled.classList.add(`ny-button--${variant}`)
+		disabled.disabled = true
+		icon.after(disabled)
+	}
 	// 같은 실물에 aria-disabled도 대입해 모든 버튼 변형을 검사한다.
 	for (const node of document.querySelectorAll('main .ny-button:disabled')) {
 		const copy = node.cloneNode(true)
@@ -24,24 +37,77 @@ await page.evaluate(() => {
 await page.cdp('DOM.enable')
 await page.cdp('CSS.enable')
 const { root } = await page.cdp('DOM.getDocument')
-const controls = await page.evaluate(() => [...document.querySelectorAll('[id^="check-"]')].map(n => ({ id: n.id, chip: n.classList.contains('ny-chip'), secondary: n.classList.contains('ny-button--secondary'), disabled: n.disabled || n.getAttribute('aria-disabled') === 'true', selected: n.getAttribute('aria-pressed') === 'true' || n.getAttribute('aria-current') === 'page' })))
+const controls = await page.evaluate(() => [...document.querySelectorAll('[id^="check-"]')].map(n => ({
+	id: n.id,
+	chip: n.classList.contains('ny-chip'),
+	secondary: n.classList.contains('ny-button--secondary'),
+	danger: n.classList.contains('ny-button--danger'),
+	icon: n.classList.contains('ny-button--icon'),
+	flat: n.matches('.ny-button--subtle, .ny-button--transparent, .ny-button--icon:not(.ny-button--secondary, .ny-button--outline, .ny-button--danger)'),
+	muted: n.matches('.ny-button--subtle:not(.ny-button--danger), .ny-button--icon:not(.ny-button--secondary, .ny-button--outline, .ny-button--danger)'),
+	disabled: n.disabled || n.getAttribute('aria-disabled') === 'true',
+	selected: n.getAttribute('aria-pressed') === 'true' || n.getAttribute('aria-current') === 'page'
+})))
 const style = async (id) => page.evaluate(id => {
 	const s = getComputedStyle(document.getElementById(id))
-	return { background: s.backgroundColor, color: s.color, border: s.borderColor, opacity: s.opacity, transform: s.transform, outline: s.outlineWidth }
+	return { background: s.backgroundColor, tint: s.backgroundImage, color: s.color, border: s.borderColor, opacity: s.opacity, transform: s.transform,
+		outline: s.outlineWidth, cursor: s.cursor, width: s.width, minHeight: s.minHeight, padding: s.padding }
 }, id)
 for (const mode of ['light', 'dark']) {
 	await page.evaluate(mode => document.documentElement.dataset.theme = mode, mode)
+	const colors = await page.evaluate(() => {
+		const probe = document.createElement('span')
+		document.body.append(probe)
+		const colors = Object.fromEntries(['danger', 'danger-soft', 'danger-on-fill', 'text', 'text-2', 'text-3', 'surface', 'surface-2', 'border', 'control-hover', 'control-press'].map(token => {
+			probe.style.color = `var(--${token})`
+			return [token, getComputedStyle(probe).color]
+		}))
+		probe.remove()
+		return colors
+	})
 	for (const control of controls) {
 		const { nodeId } = await page.cdp('DOM.querySelector', { nodeId: root.nodeId, selector: `#${control.id}` })
 		const base = await style(control.id)
+		const name = `${mode}/${control.id}`
 		assert.equal(base.opacity, control.chip && control.disabled ? '0.5' : '1')
+		if (control.icon) {
+			assert.equal(base.width, base.minHeight, `${name} 정사각 아이콘 버튼`)
+			assert.equal(base.padding, '0px', name)
+		}
+		if (control.disabled && !control.chip) {
+			const transparent = 'rgba(0, 0, 0, 0)'
+			assert.deepEqual([base.background, base.border], control.flat ? [transparent, transparent] : [colors['surface-2'], colors.border], `${name} 비활성 면·테두리`)
+			assert.equal(base.color, colors['text-3'], name)
+			assert.equal(base.cursor, 'not-allowed', name)
+		}
+		if (!control.disabled && control.secondary) {
+			assert.equal(base.color, colors.text, name)
+			assert.equal(base.background, colors.surface, name)
+			assert.equal(base.tint, 'none', name)
+		}
+		if (!control.disabled && control.muted) assert.equal(base.color, colors['text-2'], name)
+		if (control.danger && !control.disabled) {
+			assert.equal(base.background, colors['danger-soft'], `${name} 위험 기본 면`)
+			assert.equal(base.color, colors.danger, `${name} 위험 기본 전경`)
+		}
 		for (const state of ['hover', 'active', 'focus-visible']) {
 			await page.cdp('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [state] })
 			const current = await style(control.id)
-			if (control.secondary && !control.disabled && ['hover', 'active'].includes(state)) assert.notEqual(current.background, base.background, `${mode}/${control.id}/${state} 보조 버튼 면이 기본 상태와 같다`)
+			if (control.secondary && !control.disabled && ['hover', 'active'].includes(state)) {
+				const tint = colors[state === 'hover' ? 'control-hover' : 'control-press']
+				assert.equal(current.background, base.background, `${name}/${state} 보조 버튼 바탕`)
+				assert.ok(current.tint.startsWith(`linear-gradient(${tint}, ${tint})`), `${name}/${state} 보조 버튼 틴트`)
+				assert.equal(current.color, base.color, `${name}/${state} 보조 버튼 전경`)
+			}
+			if (control.muted && !control.disabled) assert.equal(current.color, base.color, `${name}/${state} 중립 전경`)
+			if (control.danger && !control.disabled && ['hover', 'active'].includes(state)) {
+				assert.equal(current.background, colors.danger, `${name}/${state} 위험 상태 면`)
+				assert.equal(current.color, colors['danger-on-fill'], `${name}/${state} 위험 상태 전경`)
+			}
 			if (control.disabled || control.chip && control.selected) {
 				for (const key of ['background', 'color', 'opacity', 'transform']) assert.equal(current[key], base[key], `${mode}/${control.id}/${state}/${key}`)
 			}
+			if (control.disabled && !control.chip) assert.equal(current.border, base.border, `${name}/${state} 비활성 테두리`)
 			if (state === 'focus-visible' && !control.disabled) assert.equal(current.outline, '2px')
 			await page.cdp('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] })
 		}
@@ -78,12 +144,26 @@ for (const mode of ['light', 'dark']) {
 		if (t.badge) { assert.equal(t.radius, '4px'); assert.equal(t.transform, 'none') }
 	}
 }
+await page.cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 800, deviceScaleFactor: 1, mobile: true })
+await page.cdp('Emulation.setTouchEmulationEnabled', { enabled: true })
+assert.ok(await page.evaluate(() => matchMedia('(hover: none) and (pointer: coarse)').matches))
+const touchControl = controls.find(n => n.secondary && !n.disabled)
+const touchBase = await style(touchControl.id)
+const { nodeId: touchNode } = await page.cdp('DOM.querySelector', { nodeId: root.nodeId, selector: `#${touchControl.id}` })
+await page.cdp('CSS.forcePseudoState', { nodeId: touchNode, forcedPseudoClasses: ['hover'] })
+assert.equal((await style(touchControl.id)).tint, touchBase.tint, '터치 hover 틴트가 남는다')
+await page.cdp('CSS.forcePseudoState', { nodeId: touchNode, forcedPseudoClasses: ['active'] })
+assert.notEqual((await style(touchControl.id)).tint, touchBase.tint, '터치 active 틴트가 사라졌다')
+await page.cdp('CSS.forcePseudoState', { nodeId: touchNode, forcedPseudoClasses: [] })
+await page.cdp('Emulation.setTouchEmulationEnabled', { enabled: false })
+await page.cdp('Emulation.clearDeviceMetricsOverride')
 await page.cdp('Emulation.setDeviceMetricsOverride', { width: 360, height: 800, deviceScaleFactor: 1, mobile: false })
 assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), '360px 문서 가로 넘침')
 await page.cdp('Emulation.clearDeviceMetricsOverride')
 // 새 입력 요소는 네이티브 동작을 실제 키보드·포인터로 확인한다.
 assert.ok(await page.evaluate(() => document.querySelectorAll('.ny-choice').length >= 9))
-await page.click('loc=css:input.ny-checkbox >> nth=0')
+await page.focus('loc=css:input.ny-checkbox >> nth=0')
+await page.keyboard.press('Space')
 assert.equal(await page.evaluate(() => document.querySelector('input.ny-checkbox').checked), true)
 assert.equal(await page.evaluate(() => document.querySelectorAll('input.ny-checkbox')[2].indeterminate), true)
 await page.click('loc=css:input.ny-checkbox >> nth=2')
@@ -162,13 +242,18 @@ for (const mode of ['light', 'dark']) {
  await page.click('loc=css:#settings > label input')
  const before = await page.evaluate(() => document.querySelector('#pattern-save').getBoundingClientRect().width)
  await page.click('#pattern-save')
- const busy = await page.evaluate(() => { const n=document.querySelector('#pattern-save'); return {disabled:n.disabled,busy:n.getAttribute('aria-busy'),width:n.getBoundingClientRect().width} })
+ const busy = await page.evaluate(() => { const n=document.querySelector('#pattern-save'); return {disabled:n.disabled,busy:n.getAttribute('aria-busy'),width:n.getBoundingClientRect().width,status:document.querySelector('#pattern-save-status').textContent} })
  assert.equal(busy.disabled,true); assert.equal(busy.busy,'true'); assert.equal(busy.width,before)
+ assert.equal(busy.status,'저장 중…','busy와 실제 상태 문구가 함께 갱신된다')
  await page.waitForFunction(() => document.querySelector('#settings [role="alert"]'))
  assert.equal(await page.evaluate(() => document.querySelector('#pattern-name').value), '보존할 입력값')
  await page.click('loc=css:#settings > label input')
  await page.click('#pattern-save')
  await page.waitForFunction(() => !document.querySelector('#pattern-save').disabled && document.querySelector('.ny-toast-region .ny-toast'))
+ assert.ok(await page.evaluate(() => {
+  const status = document.querySelector('.ny-toast [role="status"]')
+  return status.textContent === '설정을 저장했어요.' && !status.contains(document.querySelector('.ny-toast button'))
+ }))
  assert.equal(await page.evaluate(() => document.activeElement.id),'pattern-save','toast가 초점을 뺏지 않는다')
  await page.click('loc=role:button[name="알림 닫기"]')
  await page.click('loc=role:button[name="보관만 보기"]')
@@ -183,6 +268,10 @@ for (const mode of ['light', 'dark']) {
  await page.waitForFunction(() => document.querySelectorAll('#list li').length === 3)
  await page.click('loc=role:button[name="작업 기록 삭제"]')
  assert.equal(await page.evaluate(() => document.querySelector('dialog').open),true)
+ assert.equal(await page.evaluate(() => {
+  const dialog = document.querySelector('dialog[role="alertdialog"][open]')
+  return document.getElementById(dialog.getAttribute('aria-describedby')).textContent
+ }), '작업 기록 항목이 목록에서 제거돼요.')
  assert.equal(await page.evaluate(() => document.activeElement.textContent),'취소')
  await page.press('loc=css:dialog button[value="cancel"]','Escape')
  await page.waitForFunction(() => !document.querySelector('dialog').open)

@@ -1,9 +1,10 @@
+@use '../mixins' as interaction;
 @use '../type-scale' as type;
 @use 'focus';
 
 // ── 필드 ────────────────────────────────────────────────────
 // .ny-field 는 라벨·컨트롤·힌트를 묶는 그룹이고, 컨트롤 클래스는 단독으로도
-// 쓸 수 있다. 기본 높이는 --tap 이다.
+// 쓸 수 있다. 기본 높이는 접근 가능한 터치 타깃 --tap 이다.
 //
 // select 의 표시자는 시스템이 그리지 않는다. .ny-select 래퍼가 자리를
 // 만들고 제품이 lucide chevron-down 을 넣는다(DESIGN.md 아이콘 절).
@@ -26,8 +27,10 @@
 		color: var(--text-3);
 	}
 
-	&:hover:not(:disabled, [readonly]) {
-		border-color: var(--accent);
+	@include interaction.hover {
+		&:hover:not(:disabled, [readonly]) {
+			border-color: var(--accent);
+		}
 	}
 
 	// 텍스트 입력은 포인터로 눌러도 :focus-visible 에 걸리므로 이것으로 충분하다.

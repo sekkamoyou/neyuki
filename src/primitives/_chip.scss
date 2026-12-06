@@ -1,3 +1,4 @@
+@use '../mixins' as interaction;
 @use '../type-scale' as type;
 @use 'focus';
 
@@ -32,9 +33,11 @@
 
 	font-weight: 600;
 
-	&:hover:not(:disabled, [aria-disabled='true']) {
-		border-color: var(--accent);
-		color: var(--text);
+	@include interaction.hover {
+		&:hover:not(:disabled, [aria-disabled='true']) {
+			border-color: var(--accent);
+			color: var(--text);
+		}
 	}
 
 	&:active:not(:disabled, [aria-disabled='true']) {
@@ -54,7 +57,13 @@
 		border-color: var(--accent-ring);
 		color: var(--accent-text);
 
-		&:hover:not(:disabled, [aria-disabled='true']),
+		@include interaction.hover {
+			&:hover:not(:disabled, [aria-disabled='true']) {
+				background: var(--accent-soft);
+				border-color: var(--accent);
+				color: var(--accent-text);
+			}
+		}
 		&:active:not(:disabled, [aria-disabled='true']) {
 			background: var(--accent-soft);
 			border-color: var(--accent);

@@ -1,3 +1,4 @@
+@use '../mixins' as interaction;
 @use '../type-scale' as type;
 @use 'focus';
 
@@ -62,7 +63,7 @@
 		border-color: var(--accent);
 		&::before { background: var(--text-on-fill); transform: translateX(var(--space-4)); }
 	}
-	&:hover:not(:disabled) { border-color: var(--accent); }
+	@include interaction.hover { &:hover:not(:disabled) { border-color: var(--accent); } }
 }
 
 @media (forced-colors: active) {
