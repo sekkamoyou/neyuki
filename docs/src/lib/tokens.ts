@@ -1,5 +1,4 @@
-// 토큰 데이터는 빌드 산출물 tokens.json 에서만 읽는다.
-// 문서용 별도 원천을 만들지 않는다.
+// 문서의 토큰 값은 빌드에서 생성한 tokens.json에서 읽습니다.
 
 import tokens from '../../../tokens.json'
 
@@ -16,10 +15,10 @@ export type Mode = 'light' | 'dark'
 const semantic = tokens.semantic as unknown as Record<Mode, Record<string, ColorToken>>
 const scaleRamps = tokens.scale as unknown as Record<string, Record<string, ColorToken>>
 
-/** 시맨틱 토큰 이름 목록. tokens.json 의 순서를 그대로 쓴다. */
+/** 시맨틱 토큰 이름을 tokens.json에 정의된 순서로 제공합니다. */
 export const semanticNames = Object.keys(semantic.light)
 
-/** 스케일 램프. `$description` 같은 메타 키는 걸러낸다. */
+/** 스케일 램프에서 `$description` 같은 메타데이터 키를 제외합니다. */
 export const ramps = Object.entries(scaleRamps)
 	.filter(([, stops]) => typeof stops === 'object' && stops !== null && !Array.isArray(stops))
 	.map(([name, stops]) => ({
@@ -47,7 +46,7 @@ function dimensionGroup(group: Record<string, unknown>): { name: string; value: 
 		.map(([name, token]) => ({ name, value: (token as DimensionToken).$value }))
 }
 
-/** px 오름차순. 이름이 '0-5' 처럼 정수가 아닌 키를 섞어도 순서가 맞는다. */
+/** '0-5'처럼 키에 소수점이 드러나지 않는 값도 픽셀 기준으로 정렬합니다. */
 export const spacing = dimensionGroup(tokens.space).sort(
 	(a, b) => Number.parseFloat(a.value) - Number.parseFloat(b.value)
 )

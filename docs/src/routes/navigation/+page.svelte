@@ -17,15 +17,19 @@
 	}
 
 	let menuOpen = $state(false)
+	let menuAbove = $state(false)
 	let menuAnchor: HTMLDivElement
 	let menuTrigger: HTMLButtonElement
 	let menu: HTMLDivElement
-	let action = $state('행위를 선택해 주세요.')
+	let action = $state('작업을 선택해 주세요.')
 	async function openMenu(last = false) {
+		menuAbove = false
 		menuOpen = true
 		await tick()
+		menuAbove = menuAnchor.getBoundingClientRect().top + menu.offsetTop + menu.offsetHeight > window.innerHeight
+		await tick()
 		const items = menu.querySelectorAll<HTMLButtonElement>('[role=menuitem]:not(:disabled)')
-		items[last ? items.length - 1 : 0].focus()
+		items[last ? items.length - 1 : 0].focus({ preventScroll: true })
 	}
 	function closeMenu(restore = true) {
 		menuOpen = false
@@ -49,7 +53,7 @@
 		event.preventDefault()
 		items[next].focus()
 	}
-	function choose(value: string) { action = `선택한 행위: ${value}. 실제 데이터는 변경하지 않아요.`; closeMenu() }
+	function choose(value: string) { action = `‘${value}’ 작업을 선택했어요.`; closeMenu() }
 
 	let sheet: HTMLDialogElement
 	let sheetTrigger: HTMLButtonElement
@@ -71,7 +75,7 @@
 	let noteClose: HTMLButtonElement
 	let noteOpener: HTMLButtonElement
 	let noteMode = $state<'view' | 'edit'>('view')
-	const initialNote = Array.from({ length: 4 }, (_, i) => `${i + 1}. 작은 결정을 기록한다.\nEnglish notes remain readable.\n日本語の記録も残す。\n탭\t뒤의 문장도 보존한다.`).join('\n')
+	const initialNote = '12월 배포 점검\n담당\t디자인 시스템 팀\n모바일 메뉴와 입력 폼을 확인해요.\nRelease notes are ready for review.\n公開前に翻訳を確認します。'
 	let savedNote = $state(initialNote)
 	let noteDraft = $state(initialNote)
 	let noteStatus = $state('')
@@ -114,7 +118,11 @@
 	onkeydown={(event) => { if (event.key === 'Escape' && tooltipVisible) dismissed = true }}
 />
 
-<header class="page-head"><p class="eyebrow">navigation & overlays</p><h1>이동과 보조 화면</h1><p class="lede">탭 · 행위 메뉴 · 시트 · 툴팁 · 페이지 이동. 아래 예제는 로컬 상태로 동작한다.</p></header>
+<section class="section">
+	<p class="eyebrow">Navigation & Overlays</p>
+	<h1>이동과 보조 화면</h1>
+	<p class="lede">탭과 페이지 탐색으로 콘텐츠를 전환하고, 메뉴·시트·툴팁으로 관련 작업과 도움말을 제공합니다.</p>
+</section>
 
 <section class="section">
 	<h2>tabs</h2>
@@ -125,19 +133,19 @@
 			{/each}
 		</div>
 		{#each tabs as title, i}
-			<div class="ny-tabpanel" role="tabpanel" id={`panel-${i}`} aria-labelledby={`tab-${i}`} tabindex="0" hidden={activeTab !== i}>{title} 내용. 방향키는 초점만 이동하고 Enter 또는 Space로 선택한다.</div>
+			<div class="ny-tabpanel" role="tabpanel" id={`panel-${i}`} aria-labelledby={`tab-${i}`} tabindex="0" hidden={activeTab !== i}>{title} 탭이에요. 방향키로 탭 사이를 이동하고 Enter나 Space로 선택해요.</div>
 		{/each}
 	</div>
 	<div class="demo" aria-label="탭 비활성 상태 예시"><button id="demo-tab-disabled" class="ny-tab" type="button" disabled>권한이 없는 설정</button><span class="ny-field__hint">접근 권한이 없는 탭의 비활성 상태</span></div>
-	<p class="note">한 화면의 패널 전환에 쓴다. URL 이동은 링크로 만든다. 선택한 탭만 Tab 순서에 넣고 Home·End를 지원한다.</p>
+	<p class="note">탭은 한 화면 안에서 패널을 전환할 때 사용합니다. 다른 URL로 이동할 때는 링크를 사용해 주세요. Tab 키는 선택한 탭에 초점을 두고, Home과 End는 첫 탭과 마지막 탭으로 이동합니다.</p>
 </section>
 
 <section class="section">
 	<h2>menu</h2>
 	<div class="demo demo--stack">
 		<div class="ny-menu-anchor" style="margin-inline-start: auto" bind:this={menuAnchor}>
-			<button class="ny-button ny-button--outline" type="button" id="menu-trigger" aria-haspopup="menu" aria-expanded={menuOpen} aria-controls="actions-menu" bind:this={menuTrigger} onclick={() => menuOpen ? closeMenu() : openMenu()} onkeydown={(event) => { if (['ArrowDown', 'ArrowUp'].includes(event.key)) { event.preventDefault(); openMenu(event.key === 'ArrowUp') } }}>항목 행위<ChevronDown class="ny-icon" /></button>
-			<div class="ny-menu ny-menu--end" id="actions-menu" role="menu" tabindex="-1" aria-labelledby="menu-trigger" bind:this={menu} hidden={!menuOpen} onkeydown={menuKey}>
+			<button class="ny-button ny-button--outline" type="button" id="menu-trigger" aria-haspopup="menu" aria-expanded={menuOpen} aria-controls="actions-menu" bind:this={menuTrigger} onclick={() => menuOpen ? closeMenu() : openMenu()} onkeydown={(event) => { if (['ArrowDown', 'ArrowUp'].includes(event.key)) { event.preventDefault(); openMenu(event.key === 'ArrowUp') } }}>항목 작업<ChevronDown class="ny-icon" /></button>
+			<div class="ny-menu ny-menu--end" class:menu-above={menuAbove} id="actions-menu" role="menu" tabindex="-1" aria-labelledby="menu-trigger" bind:this={menu} hidden={!menuOpen} onkeydown={menuKey}>
 				<button class="ny-menu-item" role="menuitem" tabindex="-1" type="button" onclick={() => choose('이름 변경')}>이름 변경</button>
 				<button class="ny-menu-item" role="menuitem" tabindex="-1" type="button" disabled>공유 · 권한 없음</button>
 				<button class="ny-menu-item" role="menuitem" tabindex="-1" type="button" onclick={() => choose('복제')}>복제</button>
@@ -147,7 +155,8 @@
 		</div>
 		<p role="status">{action}</p>
 	</div>
-	<p class="note">버튼에서 Enter·Space·↓로 첫 행위, ↑로 마지막 행위를 연다. 메뉴 안에서는 ↑↓·Home·End와 첫 글자로 이동한다. Escape·행위 선택은 트리거로 복귀하고 Tab은 다음 요소로 나간다. 비활성 행위는 건너뛴다. 사이트 메뉴는 nav·링크로 만든다.</p>
+	<p class="note">메뉴 버튼에서 Enter, Space, 아래쪽 방향키를 누르면 첫 항목에, 위쪽 방향키를 누르면 마지막 항목에 초점을 둡니다. 열린 메뉴에서는 위아래 방향키, Home, End 또는 항목의 첫 글자로 이동할 수 있으며 방향키는 비활성 항목을 건너뜁니다.</p>
+	<p class="note">Escape를 누르거나 작업을 선택하면 메뉴 버튼으로 초점이 돌아갑니다. Tab을 누르면 메뉴가 닫히고 다음 요소로 이동합니다.</p>
 </section>
 
 <section class="section">
@@ -165,7 +174,7 @@
 			<div class="ny-actions"><button class="ny-button ny-button--secondary" type="button" onclick={() => sheet.close()}>취소</button><button class="ny-button" type="button" onclick={applySheet}>필터 적용</button></div>
 		</div>
 	</dialog>
-	<p class="note">이 설정 예제는 Escape·취소 시 미적용 필터를 버린다. native dialog.showModal()로 배경을 비활성화하고 초점을 내부에 둔다. 닫으면 호출 버튼으로 돌아간다. 긴 내용은 시트 내부에서 스크롤하고 기본 safe-area 패딩을 유지한다. backdrop 클릭으로 닫지 않는다. 초안 폐기는 이 설정 예제의 정책이며 아래 메모 편집은 닫아도 초안을 유지한다.</p>
+	<p class="note">Escape나 취소로 닫으면 아직 적용하지 않은 변경을 버립니다. <code>dialog.showModal()</code>로 초점이 시트 안에 머물게 하고, 닫을 때는 시트를 연 버튼으로 돌려보냅니다. 내용이 길면 시트 안에서 스크롤할 수 있습니다.</p>
 </section>
 
 <section class="section">
@@ -174,10 +183,10 @@
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<span class="ny-tooltip-anchor" style="margin-inline-start: auto" onpointerenter={() => hovered = true} onpointerleave={leaveTooltip} onfocusin={() => focused = true} onfocusout={blurTooltip}>
 			<button class="ny-button ny-button--icon" id="tooltip-trigger" type="button" aria-label="자동 저장 도움말" aria-describedby="autosave-tip" onclick={() => dismissed = false}><Info class="ny-icon" /></button>
-			<span class="ny-tooltip ny-tooltip--end" id="autosave-tip" role="tooltip" hidden={!tooltipVisible}>변경한 내용을 이 기기에 자동으로 저장해요.</span>
+			<span class="ny-tooltip ny-tooltip--end" id="autosave-tip" role="tooltip" hidden={!tooltipVisible}>이 기기에 변경 내용을 자동으로 저장해요.</span>
 		</span>
 	</div>
-	<p class="note">hover·focus·터치로 짧은 설명을 확인한다. 툴팁 위로 포인터를 옮겨도 유지하고 Escape로 닫는다. 링크나 버튼을 넣지 않으며 필수 안내는 본문·필드 설명에 둔다.</p>
+	<p class="note">아이콘에 포인터를 올리거나 초점을 두거나 터치하면 짧은 설명이 표시됩니다. 툴팁 위로 포인터를 옮겨도 열린 상태를 유지하며, Escape로 닫을 수 있습니다. 툴팁에는 짧은 텍스트만 넣고 필수 안내나 조작 요소는 본문 또는 필드 설명에 배치해 주세요.</p>
 </section>
 
 <section class="section">
@@ -191,12 +200,17 @@
 		</nav>
 		<p role="status">{currentPage} / 3페이지 · 총 9개</p>
 	</div>
-	<p class="note">예제는 로컬 목록을 바꾸므로 버튼을 사용한다. 서버 페이지 이동은 실제 href가 있는 링크와 aria-current="page"를 사용한다. 이동 불가능한 링크는 href를 제거하고 aria-disabled="true"로 표시한다. 결과 수·현재 페이지를 함께 안내한다.</p>
+	<p class="note">현재 화면에서 목록만 바꾸는 예제는 버튼을 사용합니다. 다른 페이지 URL로 이동할 때는 <code>href</code>가 있는 링크를 사용하고 현재 페이지에 <code>aria-current="page"</code>를 지정합니다. 이동할 수 없는 링크는 <code>href</code>를 제거하고 <code>aria-disabled="true"</code>로 표시합니다.</p>
+	<p class="note">목록 아래에는 현재 페이지와 전체 결과 수를 함께 표시합니다.</p>
 </section>
 
-<section class="section"><h2>레이어와 화면 경계</h2><p class="note">menu·tooltip은 오른쪽 끝 예제에서 --end 변형으로 트리거의 끝에 맞춘다. 일반 위치는 기본 시작 정렬을 쓴다. 임의 위치의 충돌 감지는 제품이 좌표를 확인해 처리한다. menu·toast는 z-index 10, tooltip은 20이며 dialog·sheet는 브라우저 top layer다. 모달 안의 팝업은 모달 안에 렌더링하고 결과 알림도 모달 안에 둔다. sheet·toast는 safe-area 여백을 보존한다.</p></section>
+<section class="section">
+	<h2>레이어와 화면 경계</h2>
+	<p class="note">메뉴와 툴팁은 기본적으로 호출 버튼의 시작 쪽에 맞춥니다. 버튼이 화면 끝에 가까우면 <code>--end</code> 변형으로 끝선을 맞춥니다. 예제 메뉴는 아래쪽 공간이 부족할 때 버튼 위에 열립니다.</p>
+	<p class="note">메뉴와 토스트는 <code>z-index: 10</code>, 툴팁은 <code>z-index: 20</code>을 사용합니다. 대화상자와 시트는 브라우저의 최상위 레이어에 표시되므로, 모달에서 여는 팝업과 결과 알림은 모달 안에 배치합니다. 시트와 토스트에는 화면의 안전 영역 여백을 유지합니다.</p>
+</section>
 
-<section class="section"><h2>적용 규칙</h2><p class="note">시스템은 SCSS·CSS를 제공한다. 위 예제의 상태·이벤트 처리는 소비 제품이 소유하며 ARIA 속성만 붙여서는 키보드 동작이 생기지 않는다. <a class="ny-link" href="https://www.w3.org/WAI/ARIA/apg/patterns/tabs/">WAI 탭 패턴</a> · <a class="ny-link" href="https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/">메뉴 버튼 패턴</a> · <a class="ny-link" href="https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html">hover·focus 콘텐츠 규칙</a>을 기준으로 동작을 검증한다.</p></section>
+<section class="section"><h2>적용 규칙</h2><p class="note">neyuki는 SCSS와 CSS를 제공하며, 상태와 키보드 동작은 각 프로젝트에서 구현합니다. 적용 후에는 <a class="ny-link" href="https://www.w3.org/WAI/ARIA/apg/patterns/tabs/">WAI 탭 패턴</a>, <a class="ny-link" href="https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/">메뉴 버튼 패턴</a>, <a class="ny-link" href="https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html">hover·focus 콘텐츠 규칙</a>에 따라 동작을 확인해 주세요.</p></section>
 
 <section class="section" id="note-policy">
 	<h2>조회와 초안 보존</h2>
@@ -205,7 +219,8 @@
 		<button id="note-edit-trigger" class="ny-button ny-button--secondary" type="button" onclick={(event) => openNote('edit', event.currentTarget)}>메모 초안 편집</button>
 	</div>
 	<p id="note-status" role="status">{noteStatus}</p>
-	<p class="note">조회는 닫기에, 편집은 입력에 초기 초점을 둔다. 조회는 저장된 값만 읽고 초안을 바꾸지 않는다. 편집의 닫기·Escape는 초안을 보존하고 저장은 확정한다. 초안 버리기는 저장된 값으로 되돌린다. 이 예제는 현재 페이지의 메모리에만 보관하며 새로고침하면 초기화된다.</p>
+	<p class="note">조회 화면은 저장된 메모를 표시하고 닫기 버튼에 초점을 둡니다. 편집 화면에서는 메모 입력란에 초점을 두며, 닫기나 Escape로 나가도 초안을 유지합니다.</p>
+	<p class="note">저장을 누르면 초안을 확정하고, 초안 버리기를 누르면 마지막으로 저장한 값으로 되돌립니다. 이 예제의 메모는 페이지를 새로고침하면 초기화됩니다.</p>
 	<dialog id="note-dialog" class="ny-dialog" aria-labelledby="note-title" bind:this={noteDialog} onclose={() => noteOpener.focus()}>
 		<p id="note-feedback" class="ny-visually-hidden" role="status">{noteStatus}</p>
 		<div class="ny-stack note-layout">
@@ -226,6 +241,7 @@
 </section>
 
 <style>
+	.menu-above { bottom: calc(100% + var(--space-1)); top: auto; }
 	.sheet-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
 	#note-dialog { height: min(560px, calc(100dvh - var(--space-12))); }
 	.note-layout { display: flex; flex-direction: column; height: 100%; }

@@ -1,15 +1,25 @@
-export const routes = [
-	{ href: '/', label: 'Overview' },
-	{ href: '/tokens/', label: 'Tokens' },
-	{ href: '/materials/', label: 'Materials' },
-	{ href: '/type/', label: 'Type' },
-	{ href: '/primitives/', label: 'Primitives' },
-	{ href: '/patterns/', label: 'Patterns' },
-	{ href: '/layout/', label: 'Layout' },
-	{ href: '/content/', label: 'Content' },
-	{ href: '/navigation/', label: 'Navigation' },
-	{ href: '/icons/', label: 'Icons' },
-	{ href: '/conventions/', label: 'Conventions' },
-	{ href: '/figma/', label: 'Figma' },
-	{ href: '/smoke/', label: 'Smoke' }
+export const routeGroups = [
+	{ label: '기초', routes: [
+		{ id: '/', label: 'Overview' },
+		{ id: '/tokens', label: 'Tokens' },
+		{ id: '/materials', label: 'Materials' },
+		{ id: '/type', label: 'Type' }
+	] },
+	{ label: '컴포넌트', routes: [
+		{ id: '/primitives', label: 'Primitives' },
+		{ id: '/navigation', label: 'Navigation' },
+		{ id: '/icons', label: 'Icons' }
+	] },
+	{ label: '패턴과 배치', routes: [
+		{ id: '/patterns', label: 'Patterns' },
+		{ id: '/layout', label: 'Layout' },
+		{ id: '/content', label: 'Content' }
+	] },
+	{ label: '안내', routes: [
+		{ id: '/conventions', label: 'Conventions' },
+		{ id: '/figma', label: 'Figma' },
+		{ id: '/smoke', label: 'Smoke' }
+	] }
 ]
+
+export const routes = routeGroups.flatMap(group => group.routes)

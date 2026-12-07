@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { base } from '$app/paths'
 	import { ChevronDown, Settings, Trash2, Search, X, Check } from '@lucide/svelte'
 	import { onMount } from 'svelte'
 
@@ -15,12 +16,12 @@
 	<p class="eyebrow">Primitives</p>
 	<h1>프리미티브</h1>
 	<p class="lede">
-		프레임워크 무관한 CSS 클래스 레시피다. 색상·서체·형태·깊이·상태는 neyuki 토큰을 쓰고, 버튼의 강조 정도로 행위의 중요도를 구분한다. 모든 대화형
-		프리미티브가 hover · press · focus-visible · disabled 를 정의한다.
+		버튼, 링크, 입력 필드처럼 여러 화면에서 쓰는 기본 요소입니다. 프레임워크에 관계없이 CSS 클래스로 적용할 수 있습니다.
+		색상, 서체, 형태, 그림자와 상태 표시는 neyuki의 토큰을 사용합니다.
 	</p>
 	<p class="note">
-		아래는 실물이다. 탭으로 초점을 옮겨 focus-visible 상태를 확인할 수 있다. 문서 사이트의 내비게이션
-		칩과 테마 토글도 이 프리미티브를 그대로 쓰고 있다.
+		아래 예제에서 Tab 키로 초점을 옮기거나 컨트롤 위에 포인터를 올려 상태를 확인할 수 있습니다.
+		문서 사이트의 탐색과 테마 전환에도 같은 기본 요소를 사용합니다.
 	</p>
 </section>
 
@@ -58,37 +59,38 @@
 		<button class="ny-button ny-button--subtle" type="button" disabled>약한 강조 비활성</button>
 		<button class="ny-button ny-button--transparent" type="button" disabled>투명 비활성</button>
 	</div>
-	<p class="note">primary는 주 행위, secondary는 보조 확정, outline은 중립 보조 행위, subtle은 반복되는 작은 행위, transparent는 텍스트 중심 보조 행위다. icon은 기본적으로 배경 없이 표시한다. 스타일은 링크와 버튼의 의미를 바꾸지 않는다.</p>
+	<p class="note">화면에서 가장 중요한 작업에는 primary를, 보조 확인에는 secondary를 사용합니다. 일반 보조 작업은 outline, 반복되는 작은 작업은 subtle, 텍스트 중심 작업은 transparent가 적합합니다.</p>
+	<p class="note">icon은 기본적으로 배경 없이 표시합니다. 스타일과 관계없이 다른 위치로 이동할 때는 링크를, 현재 화면에서 작업을 실행할 때는 버튼을 사용합니다.</p>
 	<dl class="dl">
 		<div>
-			<dt>anatomy</dt>
-			<dd>선택적 아이콘 + 라벨. <code>gap</code> 은 <code>--space-1-5</code>.</dd>
+			<dt>구성</dt>
+			<dd>버튼은 라벨로 작업을 알리며 필요할 때 아이콘을 추가할 수 있습니다. 아이콘과 라벨 사이는 <code>--space-1-5</code>만큼 띄웁니다.</dd>
 		</div>
 		<div>
 			<dt>상태</dt>
 			<dd>
-				hover <code>--accent-hover</code> · press <code>--accent-press</code> · focus-visible 링 · disabled <code>--surface-2</code> + <code>--text-3</code>.
-				비활성일 때 hover·press 가 발동하지 않는다.
+				기본 버튼은 포인터를 올렸을 때 <code>--accent-hover</code>, 눌렀을 때 <code>--accent-press</code>를 사용합니다.
+				키보드 초점은 링으로 표시하며, 비활성 버튼은 <code>--surface-2</code> 배경과 <code>--text-3</code> 글자색을 유지합니다.
 			</dd>
 		</div>
 		<div>
 			<dt>높이</dt>
 			<dd>
-				기본 <code>--tap</code>(44px). 시스템은 접근 가능한 타깃을 기본값으로 둔다.
-				기본 라벨은 <code>ui-body</code>(15px, 600), <code>--sm</code>은 32px 높이와 <code>caption</code>(13.5px, 600)을 쓴다.
+				기본 버튼은 최소 높이 <code>--tap</code>(44px)과 <code>ui-body</code>(15px, 600) 라벨을 사용합니다.
+				<code>--sm</code>은 최소 높이 32px에 <code>caption</code>(13.5px, 600)을 적용합니다.
 			</dd>
 		</div>
 		<div>
 			<dt>접근성</dt>
 			<dd>
-				아이콘 단독 버튼에 <code>aria-label</code> 필수. 아이콘에는 <code>aria-hidden</code>.
-				<code>[aria-disabled="true"]</code>도 같은 색을 쓴다. 실제 클릭·키보드 실행 차단은 제품이 처리한다. 네이티브 버튼에는 <code>disabled</code>를 우선 쓴다.
+				아이콘만 있는 버튼에는 <code>aria-label</code>로 이름을 지정하고 아이콘은 <code>aria-hidden</code>으로 숨깁니다.
+				HTML 버튼에는 <code>disabled</code>를 우선 사용합니다. <code>aria-disabled="true"</code>를 적용하면 같은 비활성 색을 사용하며, 클릭과 키보드 실행은 프로젝트에서 직접 차단해야 합니다.
 			</dd>
 		</div>
 		<div>
-			<dt>하지 말 것</dt>
+			<dt>사용 규칙</dt>
 			<dd>
-				한 화면에 주 행위를 둘 이상 두지 않는다. <code>--sm</code> 을 주 터치 행위에 쓰지 않는다.
+				한 화면에서 가장 중요한 작업 하나에만 주 버튼을 사용합니다. 터치로 실행하는 주 작업에는 기본 크기를 사용해 주세요.
 			</dd>
 		</div>
 	</dl>
@@ -98,44 +100,43 @@
 	<h2>link</h2>
 	<div class="demo demo--stack">
 		<p class="ny-article-body">
-			본문 안의 <a class="ny-link" href="/tokens/">토큰 문서</a> 로 가는 링크. 밑줄은 색만으로 링크를
-			알리지 않기 위한 것이므로 지우지 않는다.
+			색상과 간격 값은 <a class="ny-link" href="{base}/tokens/">토큰 문서</a>에서 확인할 수 있어요.
 		</p>
 		<p class="ny-ui-body">
-			UI 안의 조용한 링크: <a class="ny-link ny-link--quiet" href="/conventions/">규약 보기</a>
+			UI 안의 조용한 링크: <a class="ny-link ny-link--quiet" href="{base}/conventions/">규약 보기</a>
 		</p>
 		<p><a id="demo-link-disabled" class="ny-link" role="link" aria-disabled="true">접근 권한이 없는 문서</a></p>
 	</div>
 	<dl class="dl">
 		<div>
-			<dt>anatomy</dt>
+			<dt>구성</dt>
 			<dd>
-				<code>--accent-text</code> + 밑줄. 밑줄 색은 <code>currentColor</code> 에서 섞어 만들므로
-				<code>--accent-text</code> 변경을 따라온다. 텍스트용 accent 매핑은 채움용 <code>--accent</code>와 독립적이므로 함께 지정한다.
+				링크는 <code>--accent-text</code>와 밑줄을 사용합니다. 밑줄은 <code>currentColor</code>에 따라 함께 바뀝니다.
+				테마에서 강조색을 재정의할 때는 텍스트용 <code>--accent-text</code>와 채움용 <code>--accent</code>를 각각 지정합니다.
 			</dd>
 		</div>
 		<div>
 			<dt>상태</dt>
 			<dd>
-				hover 밑줄이 진해진다 · active <code>--accent-text-press</code> · focus-visible 링 ·
-				<code>[aria-disabled]</code> 는 <code>--text-3</code> + 밑줄 제거.
+				포인터를 올리면 밑줄이 진해지고, 누르면 <code>--accent-text-press</code>를 적용합니다.
+				키보드 초점은 링으로 표시하고, <code>[aria-disabled]</code> 링크는 <code>--text-3</code>을 사용하며 밑줄을 제거합니다.
 			</dd>
 		</div>
 		<div>
-			<dt>하지 말 것</dt>
-			<dd>밑줄을 지우고 색만 남기지 않는다.</dd>
+			<dt>사용 규칙</dt>
+			<dd>본문에서는 색 외에도 링크를 알아볼 수 있도록 밑줄을 유지합니다.</dd>
 		</div>
 	</dl>
 </section>
 
 <section class="section">
 	<h2>field</h2>
-	<p class="note"><code>.ny-input</code>·<code>.ny-textarea</code>는 컨트롤 자체에 붙인다. <code>.ny-select</code>는 래퍼이며 내부 native select와 표시자 아이콘이 필요하다. 래퍼가 화살표를 그려 주지는 않는다.</p>
+	<p class="note"><code>.ny-input</code>과 <code>.ny-textarea</code>는 입력 요소에 직접 적용합니다. 선택 필드는 <code>.ny-select</code> 래퍼 안에 HTML <code>select</code>와 펼침 아이콘을 함께 배치합니다.</p>
 	<div class="demo demo--stack">
 		<div class="ny-field" style="width: min(100%, 320px)">
 			<label class="ny-field__label" for="demo-name">표시 이름</label>
-			<input class="ny-input" id="demo-name" type="text" placeholder="입력하세요" aria-describedby="demo-name-hint" />
-			<p class="ny-field__hint" id="demo-name-hint">피드에 보이는 이름이다.</p>
+			<input class="ny-input" id="demo-name" type="text" placeholder="이름 입력" aria-describedby="demo-name-hint" />
+			<p class="ny-field__hint" id="demo-name-hint">피드에 표시할 이름을 입력해 주세요.</p>
 		</div>
 
 		<div class="ny-field" style="width: min(100%, 320px)">
@@ -148,7 +149,7 @@
 				aria-invalid="true"
 				aria-describedby="demo-key-error"
 			/>
-			<p class="ny-field__error" id="demo-key-error">형식이 올바르지 않다.</p>
+			<p class="ny-field__error" id="demo-key-error">API 키 형식을 확인해 주세요.</p>
 		</div>
 
 		<div class="ny-field" style="width: min(100%, 320px)">
@@ -189,51 +190,51 @@
 		</div>
 		<div class="ny-field" style="width: min(100%, 320px)">
 			<label class="ny-field__label" for="demo-note-disabled">닫힌 기록의 메모</label>
-			<textarea class="ny-textarea" id="demo-note-disabled" disabled>검토를 마친 기록이다.</textarea>
+			<textarea class="ny-textarea" id="demo-note-disabled" disabled>검토를 마쳤어요.</textarea>
 		</div>
 		<div class="ny-field" style="width: min(100%, 320px)">
 			<label class="ny-field__label" for="demo-readonly">기록 ID · 읽기 전용</label>
 			<input class="ny-input ny-input--mono" id="demo-readonly" value="record-001" readonly aria-describedby="demo-readonly-hint" />
-			<p class="ny-field__hint" id="demo-readonly-hint">수정할 수 없지만 초점을 옮겨 복사할 수 있다.</p>
+			<p class="ny-field__hint" id="demo-readonly-hint">기록 ID를 선택해서 복사할 수 있어요.</p>
 		</div>
 		<div class="ny-field" style="width: min(100%, 320px)">
 			<label class="ny-field__label" for="demo-native-range">글자 크기 · native range 복원 예시</label>
 			<input id="demo-native-range" type="range" min="80" max="200" step="10" bind:value={fontScale} style="appearance: auto; min-height: var(--tap); width: 100%" aria-describedby="demo-native-range-hint" />
 			<output for="demo-native-range">{fontScale}%</output>
-			<p class="ny-field__hint" id="demo-native-range-hint">이 컨트롤에만 appearance: auto를 지정했다. 방향키·Home·End로 값을 바꿀 수 있다. 페이지의 글자 크기를 바꾸지는 않는다.</p>
+			<p class="ny-field__hint" id="demo-native-range-hint">방향키나 Home·End 키로 예제의 값을 바꿔 보세요.</p>
 		</div>
 	</div>
 	<dl class="dl">
 		<div>
-			<dt>anatomy</dt>
+			<dt>구성</dt>
 			<dd>
-				<code>.ny-field</code>가 라벨·컨트롤·힌트를 묶는다. <code>.ny-input</code>·<code>.ny-textarea</code>는 컨트롤에 직접 붙이고 <code>.ny-select</code>는 native select를 감싸는 래퍼다. ny-field 없이 사용해도 select 래퍼와 라벨 연결은 유지한다.
+				<code>.ny-field</code>는 라벨, 컨트롤, 도움말이나 오류 메시지를 묶습니다. <code>.ny-field</code> 없이 배치하는 경우에도 <code>select</code> 래퍼와 라벨 연결은 유지합니다.
 			</dd>
 		</div>
 		<div>
 			<dt>상태</dt>
 			<dd>
-				hover 경계가 <code>--accent</code> 로 · focus-visible 경계 + 3px 번짐 ·
-				<code>[aria-invalid="true"]</code> 는 <code>--danger</code> · disabled 는
-				<code>--surface-2</code> + <code>not-allowed</code>.
+				포인터를 올리면 경계에 <code>--accent</code>를 적용하고, 초점은 경계와 3px 링으로 표시합니다.
+				<code>aria-invalid="true"</code> 상태에서는 경계에 <code>--danger</code>를 사용합니다.
+				비활성 상태는 <code>--surface-2</code> 배경과 <code>not-allowed</code> 커서로 표시합니다.
 			</dd>
 		</div>
 		<div>
 			<dt>select</dt>
 			<dd>
-				시스템은 아이콘을 그리지 않는다. <code>.ny-select</code> 래퍼가 자리를 만들고 제품이 lucide
-				<code>chevron-down</code> 을 넣는다.
+				<code>.ny-select</code>는 아이콘 자리를 제공합니다. 펼침 표시는 각 프로젝트에서 Lucide의 <code>chevron-down</code>을 넣어 구성합니다.
 			</dd>
 		</div>
 		<div>
 			<dt>접근성</dt>
 			<dd>
-				<code>label</code> 의 <code>for</code> 를 반드시 잇는다. 힌트·오류 문안은 <code>aria-describedby</code>로 연결한다. 오류는 힌트를 대체하고 입력값을 보존한다. 검증은 blur 또는 제출 시 실행한다.
+				<code>label</code>의 <code>for</code>를 컨트롤 ID에 연결합니다. 도움말과 오류 메시지는 <code>aria-describedby</code>로 연결해 주세요.
+				초점이 필드를 벗어나거나 폼을 제출할 때 입력값을 검사할 수 있습니다. 오류가 있으면 입력값을 유지하고 도움말 자리에 오류 메시지를 표시합니다.
 			</dd>
 		</div>
 		<div>
-			<dt>하지 말 것</dt>
-			<dd>플레이스홀더를 라벨 대신 쓰지 않는다.</dd>
+			<dt>사용 규칙</dt>
+			<dd>값을 입력한 뒤에도 필드 이름을 확인할 수 있도록 라벨을 항상 표시합니다.</dd>
 		</div>
 	</dl>
 </section>
@@ -252,28 +253,26 @@
 	</div>
 	<dl class="dl">
 		<div>
-			<dt>anatomy</dt>
-			<dd>라벨 + 선택적 카운터. 알약 모양(<code>--radius-pill</code>).</dd>
+			<dt>구성</dt>
+			<dd>칩은 <code>--radius-pill</code>로 모서리를 둥글게 표시합니다. 라벨 옆에 항목 수를 추가할 수 있습니다.</dd>
 		</div>
 		<div>
 			<dt>상태</dt>
 			<dd>
-				선택은 <code>aria-pressed="true"</code>(또는 링크일 때
-				<code>aria-current="page"</code>) · 미선택도 불투명도 1이다. 선택 후 hover·press에서도 선택색을 유지한다.
-				hover 경계 <code>--accent</code> · focus-visible 링 · 비활성만 <code>opacity .5</code>.
+				버튼 칩의 선택 상태는 <code>aria-pressed="true"</code>, 링크 칩의 현재 위치는 <code>aria-current="page"</code>로 표시합니다.
+				선택한 칩은 포인터를 올리거나 눌러도 선택색을 유지합니다. 포인터를 올리면 경계에 <code>--accent</code>를 적용하고 키보드 초점에는 링을 표시합니다. 불투명도는 비활성일 때만 0.5를 적용합니다.
 			</dd>
 		</div>
 		<div>
 			<dt>접근성</dt>
 			<dd>
-				선택 상태는 체크 모양과 <code>aria-pressed</code>로 함께 알린다. 카운터 색은
-				<code>--text-2</code> 다(<code>--text-3</code> 은 <code>--surface-3</code> 위에서 4.24:1 로
-				미달).
+				체크 표시와 <code>aria-pressed</code>로 선택 상태를 함께 알립니다. 항목 수에는 <code>--text-2</code>를 사용합니다.
+				<code>--text-3</code>은 <code>--surface-3</code> 위에서 대비가 4.24:1이므로 본문 텍스트 기준에 미치지 못합니다.
 			</dd>
 		</div>
 		<div>
-			<dt>하지 말 것</dt>
-			<dd>켜짐만 있고 꺼짐이 없는 목록에 <code>aria-pressed="false"</code> 를 쓰지 않는다.</dd>
+			<dt>사용 규칙</dt>
+			<dd><code>aria-pressed</code>는 사용자가 켜거나 끌 수 있는 버튼에만 사용합니다.</dd>
 		</div>
 	</dl>
 </section>
@@ -289,20 +288,20 @@
 	</div>
 	<dl class="dl">
 		<div>
-			<dt>anatomy</dt>
-			<dd>선택적 점 + 글자. <code>caption</code>(13.5px sans, 600)과 <code>--radius-img</code>(4px)를 쓴다.</dd>
+			<dt>구성</dt>
+			<dd>배지는 <code>caption</code>(13.5px, 600)과 <code>--radius-img</code>(4px)를 사용합니다. 라벨 앞에 상태를 보조하는 점을 추가할 수 있습니다.</dd>
 		</div>
 		<div>
 			<dt>용도</dt>
-			<dd>상태·분류를 읽는 라벨이다. 칩은 선택 조작에 쓴다. 모노·대문자는 메타데이터에 남긴다.</dd>
+			<dd>배지는 상태나 분류를 표시하고, 칩은 사용자가 선택할 수 있는 항목에 사용합니다. 고정폭 서체와 영문 대문자 스타일은 메타데이터에 사용합니다.</dd>
 		</div>
 		<div>
 			<dt>접근성</dt>
-			<dd>대화형이 아니다 — <code>span</code> 이다. 점은 글자를 대신하지 않고 거든다.</dd>
+			<dd>배지는 조작이 필요 없는 정보를 전달하므로 <code>span</code>으로 표시합니다. 점을 추가해도 상태 이름은 글자로 함께 표시합니다.</dd>
 		</div>
 		<div>
-			<dt>하지 말 것</dt>
-			<dd>점만 두고 글자를 빼지 않는다. 색만으로 상태를 알리는 것이 된다.</dd>
+			<dt>사용 규칙</dt>
+			<dd>색을 구분하기 어려운 사용자도 알 수 있도록 상태를 설명하는 이름을 사용합니다.</dd>
 		</div>
 	</dl>
 </section>
@@ -311,20 +310,20 @@
 	<h2>focus-ring</h2>
 	<div class="demo">
 		<span class="ny-focus-ring" tabindex="0" role="button"
-			>시스템 밖 컨트롤 (탭으로 초점을 옮겨 볼 것)</span
+			>별도 컨트롤 · Tab 키로 초점 확인</span
 		>
 	</div>
 	<dl class="dl">
 		<div>
 			<dt>용도</dt>
 			<dd>
-				시스템이 다루지 않는 대화형 요소에 링만 붙일 때. SCSS 소비자는
-				<code>focus-ring</code> / <code>focus-ring-soft</code> 믹스인으로 같은 레시피를 쓴다.
+				프로젝트에서 직접 만든 컨트롤에 초점 링을 추가할 때 사용합니다. SCSS에서는
+				<code>focus-ring</code> 또는 <code>focus-ring-soft</code> 믹스인으로 같은 스타일을 적용할 수 있습니다.
 			</dd>
 		</div>
 		<div>
-			<dt>하지 말 것</dt>
-			<dd>초점 링을 지우고 대체하지 않는 것은 없다.</dd>
+			<dt>사용 규칙</dt>
+			<dd>초점 링을 제거할 때는 키보드 초점이 어디에 있는지 알 수 있는 표시를 제공해 주세요.</dd>
 		</div>
 	</dl>
 </section>
@@ -344,37 +343,36 @@
 		<div>
 			<dt>접근성</dt>
 			<dd>
-				의미 있는 구분이면 <code>hr</code>, 순수 장식이면 <code>div</code> 에
-				<code>aria-hidden</code>.
+				내용이 바뀌는 위치에는 <code>hr</code>를 사용합니다. 장식용 구분선은 <code>div</code>로 만들고 <code>aria-hidden</code>을 지정합니다.
 			</dd>
 		</div>
 	</dl>
 </section>
 
 <section class="section">
-	<h2>경계</h2>
+	<h2>시스템과 프로젝트의 역할</h2>
 	<div class="table-scroll">
 		<table>
 			<thead>
-				<tr><th></th><th>시스템이 소유</th><th>제품이 소유</th></tr>
+				<tr><th></th><th>neyuki에서 제공</th><th>프로젝트에서 구현</th></tr>
 			</thead>
 			<tbody>
 				<tr>
 					<td>성격</td>
-					<td>도메인 지식 없는 반복 사용 기본 UI</td>
-					<td>도메인을 인코딩</td>
+					<td>여러 화면에서 재사용하는 기본 UI</td>
+					<td>제품에 필요한 화면과 동작</td>
 				</tr>
 				<tr>
 					<td>예</td>
 					<td>button, field, chip, badge, focus</td>
-					<td>장비 카드, 작업 항목, 연결 패널</td>
+					<td>상품 카드, 활동 목록, 상세 패널</td>
 				</tr>
 			</tbody>
 		</table>
 	</div>
 	<p class="note">
-		<a class="ny-link" href="/patterns/">Patterns</a>에서 dialog·폼·목록 동작을,
-		<a class="ny-link" href="/navigation/">Navigation</a>에서 tabs·menu·sheet·tooltip·pagination을 확인한다.
+		대화상자, 폼, 목록의 동작은 <a class="ny-link" href="{base}/patterns/">Patterns</a>에서 확인할 수 있습니다.
+		탭, 메뉴, 시트, 툴팁, 페이지 탐색은 <a class="ny-link" href="{base}/navigation/">Navigation</a>에서 다룹니다.
 	</p>
 </section>
 
@@ -394,7 +392,8 @@
 		<label class="ny-choice"><input class="ny-switch" type="checkbox" role="switch" /> 자동 저장</label>
 		<label class="ny-choice"><input class="ny-switch" type="checkbox" role="switch" checked disabled /> 자동 저장 · 비활성</label>
 	</div>
-	<p class="note">라벨 전체가 최소 44px 터치 대상이다. checkbox는 복수 선택, radio는 같은 name 안의 단일 선택, switch는 즉시 켜고 끄는 설정에 쓴다. 일부 선택은 DOM의 indeterminate 속성으로 지정한다. 그룹에는 fieldset·legend를 쓰고 오류는 aria-describedby로 연결한다.</p>
+	<p class="note">라벨 전체에 최소 44px의 터치 영역을 제공합니다. 여러 항목을 선택할 때는 체크박스, 같은 <code>name</code> 안에서 하나만 고를 때는 라디오, 설정을 즉시 켜거나 끌 때는 스위치를 사용합니다.</p>
+	<p class="note">일부 선택 상태는 DOM의 <code>indeterminate</code> 속성으로 지정합니다. 여러 항목을 묶을 때는 <code>fieldset</code>과 <code>legend</code>를 사용하고, 오류 메시지는 <code>aria-describedby</code>로 연결합니다.</p>
 </section>
 
 <section class="section" id="feedback">
@@ -405,15 +404,19 @@
 	</div>
 	<div class="ny-stack">
 		<div aria-hidden="true" class="ny-stack"><span class="ny-skeleton" style="width: 60%"></span><span class="ny-skeleton"></span><span class="ny-skeleton" style="width: 80%"></span></div>
-		<div class="ny-alert"><div><strong>안내</strong><p>변경 내용은 저장한 뒤 적용된다.</p></div></div>
-		<div class="ny-alert ny-alert--ok"><div><strong>저장 완료</strong><p>설정을 저장했다.</p></div></div>
+		<div class="ny-alert"><div><strong>안내</strong><p>변경 내용을 저장하면 적용돼요.</p></div></div>
+		<div class="ny-alert ny-alert--ok"><div><strong>저장 완료</strong><p>설정을 저장했어요.</p></div></div>
 		<div class="ny-alert ny-alert--warn"><div><strong>저장하지 않은 변경</strong><p>페이지를 떠나기 전에 변경 내용을 확인해 주세요.</p></div></div>
-		<div class="ny-alert ny-alert--danger"><div><strong>저장하지 못했어요</strong><p>입력값을 유지하고 다시 시도할 수 있다.</p></div></div>
+		<div class="ny-alert ny-alert--danger"><div><strong>저장하지 못했어요</strong><p>입력값은 그대로 남아 있어요. 다시 저장해 주세요.</p></div></div>
 		<div class="ny-toast"><div>변경 내용을 저장했어요.</div><button type="button" class="ny-button ny-button--subtle">닫기</button></div>
-		<div class="ny-empty"><h3>아직 항목이 없어요</h3><p>첫 항목을 추가하면 이곳에 표시된다.</p><button class="ny-button" type="button">항목 추가</button></div>
+		<div class="ny-empty"><h3>아직 항목이 없어요</h3><p>첫 항목을 추가해 보세요.</p><button class="ny-button" type="button">항목 추가</button></div>
 	</div>
-	<p class="note">위 표본은 시각 상태를 비교한다. 실제 저장·닫기·재시도 동작은 <a class="ny-link" href="/patterns/">Patterns</a>에서 확인한다. 로딩 버튼은 기존 라벨을 유지해 폭이 바뀌지 않게 하고 disabled로 중복 실행을 차단한다. spinner·skeleton은 장식이며 설명 문구를 별도로 제공한다.</p>
-	<p class="note">비동기 결과는 처음부터 존재하는 role="status" 영역에서 알린다. 즉시 확인해야 하는 오류에만 role="alert"를 쓴다. toast는 초점을 뺏지 않고 사용자가 닫을 때까지 유지한다. 필수 복구 안내는 toast 대신 화면 안에 남긴다. 감소 모션에서는 회전·깜빡임을 멈춘다.</p>
+	<p class="note">위 예제는 상태별 외형을 보여 줍니다. 저장, 닫기, 다시 시도는 <a class="ny-link" href="{base}/patterns/">Patterns</a>에서 직접 확인할 수 있습니다.</p>
+	<ul class="list note">
+		<li>처리 중인 버튼은 기존 라벨을 표시해 너비를 유지하고, <code>disabled</code>로 중복 실행을 막습니다. 스피너와 스켈레톤에는 별도의 상태 문구를 제공하며, 동작 줄이기 설정에서는 회전과 깜빡임을 멈춥니다.</li>
+		<li>비동기 작업의 결과는 처음부터 렌더링된 <code>role="status"</code> 영역에서 알립니다. 즉시 확인해야 하는 오류에만 <code>role="alert"</code>를 사용합니다.</li>
+		<li>토스트가 열려도 현재 작업에 초점을 유지하며 사용자가 닫을 수 있게 합니다. 다시 시도하는 데 필요한 안내는 해당 화면에 남겨 주세요.</li>
+	</ul>
 </section>
 
 <section class="section">
@@ -426,10 +429,10 @@
    <button class="ny-button ny-button--icon" type="button" aria-label="검색어 지우기" disabled={!search} onclick={() => { search = ''; searchInput.focus() }}><X class="ny-icon" aria-hidden="true" /></button>
    <span class="ny-field__addon" aria-hidden="true"><Check class="ny-icon" /></span>
   </div>
-  <p class="ny-field__hint" id="addon-hint">이름으로 검색한다. 앞뒤 아이콘은 장식이며 지우기 버튼에는 이름과 독립된 터치 영역이 있다.</p>
+  <p class="ny-field__hint" id="addon-hint">문서 이름으로 검색할 수 있어요.</p>
  </div>
  <div class="ny-actions" style="margin-top: var(--space-4); max-width: 240px">
-  <button class="ny-button" type="button">아주 긴 작업 이름도 좁은 화면에서 여러 줄로 읽을 수 있다</button>
-  <button class="ny-chip" type="button" aria-pressed="true">긴 필터 이름 LongUnbrokenFilterNameForNarrowScreens</button>
+  <button class="ny-button" type="button">선택한 변경 사항을 모든 환경에 배포</button>
+  <button class="ny-chip" type="button" aria-pressed="true">release/2026.12-accessibility-audit-candidate</button>
  </div>
 </section>

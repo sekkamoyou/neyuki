@@ -16,7 +16,12 @@
 	async function openLongOverlay(kind: typeof longOverlayKind) {
 		longOverlayKind = kind
 		await tick()
+		const body = longOverlay.querySelector<HTMLElement>('.ny-overlay-body')!
+		longOverlay.scrollTop = 0
+		body.scrollTop = 0
 		longOverlay.showModal()
+		longOverlay.scrollTop = 0
+		body.scrollTop = 0
 	}
 	let query = $state('')
 	let archived = $state(false)
@@ -96,7 +101,7 @@
 
 	function afterClose() {
 		selected = null
-		// 삭제로 호출 버튼이 사라졌으므로 목록 제목으로 복귀한다.
+		// 삭제한 항목의 버튼이 사라지면 목록 제목으로 초점을 옮깁니다.
 		if (dialog.returnValue === 'deleted') listTitle.focus()
 	}
 </script>
@@ -104,8 +109,8 @@
 <section class="section">
 	<p class="eyebrow">Patterns</p>
 	<h1>화면 조합과 동작</h1>
-	<p class="lede">설정 폼, 목록·필터, 삭제 확인을 같은 요소로 구성한다.</p>
-	<p class="note">로컬 데모다. 저장·조회 결과는 화면 상태만 바꾸며 서버에 전송하지 않는다. 오류와 복구 경로도 직접 확인할 수 있다.</p>
+	<p class="lede">기본 요소를 조합해 설정 폼, 목록 필터, 삭제 확인 화면을 구성하는 예제입니다.</p>
+	<p class="note">저장이나 조회에 실패했을 때 입력값과 검색 조건을 유지하고 다시 시도할 수 있습니다.</p>
 </section>
 
 <section class="section" id="wrapping-actions">
@@ -114,8 +119,9 @@
 		<button class="ny-button" class:ny-button--secondary={detailedView} type="button" aria-pressed={!detailedView} onclick={() => detailedView = false}><span>간단한 목록으로 보기</span></button>
 		<button class="ny-button" class:ny-button--secondary={!detailedView} type="button" aria-pressed={detailedView} onclick={() => detailedView = true}><span>상세 정보와 함께 보기</span></button>
 	</div>
-	<p role="status">{detailedView ? '상세 정보 보기' : '간단한 목록 보기'}를 선택했어요. 이 예제는 보기 선택 상태만 바꿔요.</p>
-	<p class="note">탭 패널이 아닌 보기 선택은 일반 버튼과 aria-pressed를 사용한다. ny-actions는 줄바꿈을 허용하고 버튼은 라벨 안에서도 줄바꿈한다. 제품이 flex·white-space를 덮으면 작은 폭과 글자 확대에서 다시 검사한다. 페이지 가로 넘침뿐 아니라 글자와 이웃 버튼의 실제 경계도 확인한다.</p>
+	<p role="status">{detailedView ? '상세 정보 보기' : '간단한 목록 보기'}를 선택했어요.</p>
+	<p class="note">같은 목록에서 보기 방식만 바꿀 때는 일반 버튼을 사용하고 <code>aria-pressed</code>로 선택 상태를 알립니다. <code>ny-actions</code>는 공간이 부족하면 버튼을 다음 줄에 배치하고, 긴 버튼 라벨도 줄바꿈할 수 있습니다.</p>
+	<p class="note"><code>flex</code>나 <code>white-space</code>를 재정의했다면 좁은 화면과 글자 확대 상태에서 페이지가 가로로 넘치거나 글자가 옆 버튼에 겹치는지 확인해 주세요.</p>
 </section>
 
 <section class="section" id="settings">
@@ -125,7 +131,7 @@
 			<div class="ny-field">
 				<label class="ny-field__label" for="pattern-name">표시 이름 · 필수</label>
 				<input class="ny-input" id="pattern-name" bind:this={nameInput} bind:value={name} required maxlength="80" aria-invalid={nameError ? 'true' : undefined} aria-describedby={nameError ? 'pattern-name-error' : 'pattern-name-hint'} />
-				{#if nameError}<p class="ny-field__error" id="pattern-name-error">{nameError}</p>{:else}<p class="ny-field__hint" id="pattern-name-hint">다른 사람에게 표시되는 이름이다.</p>{/if}
+				{#if nameError}<p class="ny-field__error" id="pattern-name-error">{nameError}</p>{:else}<p class="ny-field__hint" id="pattern-name-hint">다른 사람에게 보이는 이름이에요.</p>{/if}
 			</div>
 			<div class="ny-field">
 				<label class="ny-field__label" for="pattern-visibility">공개 범위</label>
@@ -141,17 +147,24 @@
 		</div>
 	</form>
 	<label class="ny-choice"><input class="ny-checkbox" type="checkbox" bind:checked={failSave} /> 저장 실패 상태 보기</label>
-	<p class="note">저장 버튼으로 적용하는 설정은 checkbox를 쓴다. switch는 변경 즉시 적용하는 설정에만 쓴다. 필수 값 오류는 해당 필드에 연결하고 초점을 옮긴다. 제출 실패는 입력값을 유지한 채 폼 안에 남긴다. 좁은 화면에서는 필드를 한 열로 배치한다.</p>
+	<ul class="list note">
+		<li>저장 버튼을 눌러 적용하는 설정에는 체크박스를, 변경 즉시 적용하는 설정에는 스위치를 사용합니다.</li>
+		<li>필수 값이 비어 있으면 오류 메시지를 해당 필드에 연결하고 초점을 옮깁니다. 제출에 실패하면 입력값을 유지한 채 폼 안에서 다시 저장할 수 있도록 안내합니다.</li>
+		<li>필드에 힌트나 오류가 표시되어도 같은 행의 입력창은 상단에 맞춥니다. 좁은 화면에서는 필드를 한 열로 배치합니다.</li>
+	</ul>
 </section>
 
 <section class="section" id="list">
 	<h2 bind:this={listTitle} id="pattern-list-title" tabindex="-1">목록과 필터</h2>
-	<div class="ny-actions">
-		<div class="ny-field" style="flex: 1; min-width: min(100%, 240px)"><label class="ny-field__label" for="pattern-search">항목 검색</label><input class="ny-input" type="search" id="pattern-search" bind:value={query} /></div>
-		<button class="ny-chip" type="button" aria-pressed={archived} onclick={() => archived = !archived}>보관만 보기</button>
-		<button class="ny-button ny-button--secondary" type="button" disabled={listState === 'loading'} onclick={reloadList}>목록 새로고침</button>
+	<div class="ny-field">
+		<label class="ny-field__label" for="pattern-search">항목 검색</label>
+		<div class="ny-actions">
+			<input class="ny-input" type="search" id="pattern-search" style="flex: 1; min-width: min(100%, 240px)" bind:value={query} />
+			<button class="ny-chip" type="button" aria-pressed={archived} onclick={() => archived = !archived}>보관만 보기</button>
+			<button class="ny-button ny-button--secondary" type="button" disabled={listState === 'loading'} onclick={reloadList}>목록 새로고침</button>
+		</div>
+		<p class="ny-field__hint" role="status">{listStatus}</p>
 	</div>
-	<p class="ny-field__hint" role="status">{listStatus}</p>
 	<div aria-busy={listState === 'loading'}>
 		{#if listState === 'loading'}
 			<div class="ny-stack" aria-hidden="true"><span class="ny-skeleton" style="height: 64px"></span><span class="ny-skeleton" style="height: 64px"></span></div>
@@ -166,12 +179,14 @@
 		{/if}
 	</div>
 	<div class="ny-actions"><button class="ny-button ny-button--secondary" type="button" onclick={() => { listState = 'error'; listStatus = '목록을 불러오지 못했어요.' }}>조회 오류 상태 보기</button><button class="ny-button ny-button--secondary" type="button" onclick={() => { resetItems(); query = ''; archived = false; listState = 'ready'; listStatus = '' }}>예시 초기화</button></div>
-	<p class="note">필터는 선택 상태를 유지한다. 로딩·검색 결과 없음·데이터 없음·조회 오류를 구분하고, 복구 행위를 해당 상태 안에 둔다. 삭제 후에는 남은 목록으로 초점을 돌린다.</p>
+	<p class="note">라벨과 상태 안내는 입력창과 버튼을 묶는 <code>ny-actions</code>의 바깥에 둡니다. 안내가 추가되어도 같은 줄에 있는 컨트롤은 정렬을 유지하고, 좁은 화면에서는 버튼이 다음 줄로 이동할 수 있습니다.</p>
+	<p class="note">목록을 다시 불러올 때는 선택한 필터를 유지합니다. 불러오는 중, 검색 결과 없음, 항목 없음, 조회 오류를 구분하고 상태에 맞는 작업을 제공합니다. 항목을 삭제하면 목록 제목으로 초점을 옮깁니다.</p>
 </section>
 
 <section class="section">
 	<h2>삭제 확인</h2>
-	<p class="note">목록의 삭제 버튼으로 연다. native dialog의 showModal()을 사용해 배경을 비활성화한다. 취소에 초기 초점을 두며 Tab은 안에서 이동하고 Escape·취소 시 호출 버튼으로 돌아간다. 제목·설명은 aria-labelledby·aria-describedby로 연결한다.</p>
+	<p class="note">목록의 삭제 버튼을 누르면 <code>dialog.showModal()</code>로 확인 창이 열리고 배경은 비활성화됩니다. 처음에는 취소 버튼에 초점을 두며, Tab은 창 안에서 이동합니다. Escape나 취소로 닫으면 삭제 버튼으로 초점이 돌아갑니다.</p>
+	<p class="note">대화상자의 제목은 <code>aria-labelledby</code>, 설명은 <code>aria-describedby</code>로 연결합니다.</p>
 </section>
 
 <dialog class="ny-dialog" role="alertdialog" bind:this={dialog} aria-labelledby="delete-title" aria-describedby="delete-description" onclose={afterClose}>
@@ -182,7 +197,7 @@
 	</form>
 </dialog>
 
-<!-- 라이브 영역은 내용이 바뀌기 전에 존재한다. 초점은 현재 작업에 남긴다. -->
+<!-- 문구가 갱신되기 전에 라이브 영역을 렌더링하고 초점은 현재 작업에 유지합니다. -->
 <div class="ny-toast-region">
 	<div class:ny-toast={Boolean(toast)}>
 		<div role="status">{toast}</div>
@@ -192,7 +207,7 @@
 
 <section class="section">
 	<h2>긴 폼의 본문 스크롤</h2>
-	<p class="note">공간이 충분하면 본문만 스크롤한다. 낮은 창에서는 제목부터 마지막 행위까지 함께 스크롤한다.</p>
+	<p class="note">높이가 충분하면 제목과 버튼을 고정하고 본문만 스크롤합니다. 창이 낮으면 제목부터 마지막 버튼까지 함께 스크롤할 수 있습니다.</p>
 	<div class="ny-actions">
 		<button id="long-dialog-trigger" class="ny-button ny-button--outline" type="button" onclick={() => openLongOverlay('dialog')}>긴 대화상자 열기</button>
 		<button id="long-sheet-trigger" class="ny-button ny-button--outline" type="button" onclick={() => openLongOverlay('sheet')}>긴 시트 열기</button>
@@ -203,11 +218,11 @@
 	<form method="dialog" class="ny-stack">
 		<h2 id="long-overlay-title">알림 규칙 확인</h2>
 		<div class="ny-overlay-body ny-stack">
-			<p>항목별 알림 이름을 편집한다. 마지막 행위까지 키보드로 이동할 수 있다.</p>
+			<p>알림을 받는 항목의 이름을 바꿀 수 있어요.</p>
 			{#each ['작업 기록', '팀 공지', '정기 보고', '공유 폴더', '검토 요청', '마감 일정', '변경 내역', '보관 알림'] as label, index}
 				<label class="ny-field">
 					<span class="ny-field__label">{label}</span>
-					<!-- svelte-ignore a11y_autofocus (showModal()의 초기 초점을 첫 입력으로 지정한다.) -->
+					<!-- svelte-ignore a11y_autofocus (showModal()의 초기 초점을 첫 입력으로 지정합니다.) -->
 					<input class="ny-input" value={label} autofocus={index === 0} />
 				</label>
 			{/each}
@@ -232,5 +247,5 @@
    <tbody>{#each sortedRows as item (item.id)}<tr aria-selected={selectedRows.includes(item.id)}><td><label class="ny-choice"><input class="ny-checkbox" type="checkbox" aria-label={`${item.title} 선택`} checked={selectedRows.includes(item.id)} onchange={() => toggleRow(item.id)} /></label></td><th scope="row">{item.title}</th><td>{item.archived ? '보관됨' : '진행 중'}</td></tr>{/each}</tbody>
   </table>
  </div>
- <p class="note">표는 native table과 checkbox를 유지한다. 헤더 버튼은 실제 순서를 바꾸고 aria-sort로 방향을 알린다. 좁은 화면에서는 표 영역만 가로 스크롤한다.</p>
+ <p class="note">표와 행 선택에는 HTML의 <code>table</code>과 체크박스를 사용합니다. 열 제목의 버튼으로 행 순서를 바꾸며, <code>aria-sort</code>로 정렬 방향을 알립니다. 좁은 화면에서는 표 영역 안에서 가로로 스크롤할 수 있습니다.</p>
 </section>

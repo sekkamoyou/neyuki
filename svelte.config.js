@@ -10,7 +10,7 @@ const config = {
 			lib: 'docs/src/lib',
 			routes: 'docs/src/routes'
 		},
-		paths: { relative: true }
+		paths: { base: process.env.BASE_PATH ?? '', relative: true }
 	}
 };
 

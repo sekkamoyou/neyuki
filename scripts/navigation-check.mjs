@@ -76,7 +76,7 @@ for (const mode of ['light', 'dark']) {
 	assert.equal(await active(), 'tab-0')
 
 	for (const placement of ['side', 'bottom']) {
-		await page.selectOption('main > section:nth-of-type(3) select', placement)
+		await page.selectOption('.demo:has(> #sheet-trigger) select', placement)
 		await page.click('#sheet-trigger')
 		await page.waitForFunction(() => document.querySelector('dialog').open)
 		await page.waitForFunction(() => document.querySelector('dialog').getAnimations().length === 0)
@@ -136,7 +136,7 @@ for (const mode of ['light', 'dark']) {
 	await page.click('#menu-trigger')
 	assert.ok(await page.evaluate(() => { const r = document.querySelector('.ny-menu--end').getBoundingClientRect(), a = document.querySelector('#menu-trigger').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && Math.abs(r.right - a.right) < 2 }))
 	await page.keyboard.press('Escape')
-	await page.selectOption('main > section:nth-of-type(3) select', 'bottom')
+	await page.selectOption('.demo:has(> #sheet-trigger) select', 'bottom')
 	await page.click('#sheet-trigger')
 	await page.waitForFunction(() => document.querySelector('dialog').getAnimations().length === 0)
 	assert.ok(await page.evaluate(() => { const r = document.querySelector('dialog').getBoundingClientRect(); return r.width <= innerWidth && r.bottom <= innerHeight + 1 && r.height <= innerHeight }))
@@ -148,6 +148,23 @@ for (const mode of ['light', 'dark']) {
 	await page.screenshot({ path: `/tmp/neyuki-navigation-${mode}.png`, fullPage: true })
 	await page.cdp('Emulation.clearDeviceMetricsOverride')
 }
+await page.cdp('Emulation.setDeviceMetricsOverride', { width: 375, height: 660, deviceScaleFactor: 1, mobile: false })
+await page.evaluate(() => {
+	const trigger = document.querySelector('#menu-trigger')
+	window.scrollBy(0, trigger.getBoundingClientRect().bottom - (innerHeight - 16))
+})
+await page.click('#menu-trigger')
+await page.waitForFunction(() => document.querySelector('#actions-menu').getAnimations().length === 0)
+assert.ok(await page.evaluate(() => {
+	const trigger = document.querySelector('#menu-trigger').getBoundingClientRect()
+	const menu = document.querySelector('#actions-menu').getBoundingClientRect()
+	const last = document.querySelector('#actions-menu button:last-child')
+	const item = last.getBoundingClientRect()
+	return menu.top >= 0 && menu.bottom < trigger.top && last.textContent.trim() === '삭제'
+		&& last.contains(document.elementFromPoint(item.x + item.width / 2, item.y + item.height / 2))
+}), '375px 화면 아래쪽에서 메뉴가 위로 열리고 마지막 작업까지 보인다')
+await page.keyboard.press('Escape')
+await page.cdp('Emulation.clearDeviceMetricsOverride')
 // 터치 입력도 hover에 의존하지 않고 도움말을 연다.
 await page.focus('#sheet-trigger')
 await page.hover('#sheet-trigger')

@@ -41,7 +41,7 @@ export function controlStates(get, mode) {
 		const base = get(surface)
 		const hover = over(get('control-hover'), base)
 		const press = over(get('control-press'), base)
-		// 방향이 뒤집힌 상태도 1 미만으로 실패한다.
+		// 대비의 방향이 뒤집히면 값이 1 미만이 됩니다.
 		const step = (/** @type {Rgba} */ from, /** @type {Rgba} */ to) => {
 			const [a, b] = [luminance(from) + 0.05, luminance(to) + 0.05]
 			return mode === 'light' ? a / b : b / a

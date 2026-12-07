@@ -5,9 +5,17 @@ const page = task.page('p1')
 console.log({ spaceId: task.spaceId })
 const routes = ['Overview', 'Tokens', 'Materials', 'Type', 'Primitives', 'Patterns', 'Layout', 'Content', 'Navigation', 'Icons', 'Conventions', 'Figma', 'Smoke']
 for (const label of routes) {
- await page.goto(`http://localhost:5173/${label === 'Overview' ? '' : label.toLowerCase() + '/'}`)
+ const url = `http://localhost:5173/${label === 'Overview' ? '' : label.toLowerCase() + '/'}`
+ await page.goto(url)
  await page.waitForFunction(label => document.title === `${label} · neyuki`, label)
  assert.equal(await page.evaluate(() => document.head.querySelectorAll('title').length), 1)
+ assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.site-nav a[aria-current="page"]')].map(link => link.href)), [url])
+ const heading = await page.evaluate(() => {
+  const { display, rowGap } = getComputedStyle(document.querySelector('main h1').parentElement)
+  return { display, rowGap }
+ })
+ assert.equal(heading.display, 'grid', `${label} 제목 영역 배치`)
+ assert.ok(parseFloat(heading.rowGap) >= 12, `${label} 제목 영역 간격 ${heading.rowGap}`)
  await page.cdp('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, deviceScaleFactor: 1, mobile: false })
  for (const theme of ['light', 'dark']) {
   await page.evaluate(theme => {
@@ -24,7 +32,7 @@ for (const label of routes) {
  await page.cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false })
 }
 await page.goto('http://localhost:5173/materials/')
-await page.click('.site-nav a[href="/tokens/"]')
+await page.click('.site-nav a[href$="/tokens/"]')
 await page.waitForFunction(() => document.title === 'Tokens · neyuki')
 assert.ok(await page.evaluate(() => !document.querySelector('main').textContent.includes('분류되지 않은 시맨틱 토큰')))
 const ratios = await page.evaluate(() => {
@@ -43,14 +51,24 @@ for (const width of [320, 375]) {
  await page.cdp('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false })
  await page.goto('http://localhost:5173/tokens/')
  await page.waitForSelector('.docs-nav-toggle')
+ assert.ok(await page.evaluate(() => {
+  const links = [...document.querySelectorAll('.tokens-toc a')]
+  const table = document.querySelector('.contrast-table'), row = table.tBodies[0].rows[0]
+  return links.length === 8 && links.every(link => document.getElementById(link.hash.slice(1)))
+   && getComputedStyle(row.cells[0]).whiteSpace === 'normal'
+   && row.cells[0].getBoundingClientRect().width < table.clientWidth / 2
+   && table.parentElement.scrollWidth <= table.parentElement.clientWidth
+   && row.cells[3].getBoundingClientRect().right <= innerWidth
+ }), `${width}px 토큰 목차와 대비표`)
  assert.ok(await page.evaluate(() => document.querySelector('.site-header').getBoundingClientRect().height < 150))
  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.site-nav')).display), 'none')
  await page.click('.docs-nav-toggle')
  assert.ok(await page.evaluate(() => document.querySelector('.docs-nav-toggle').getAttribute('aria-expanded') === 'true' && [...document.querySelectorAll('.site-nav a')].every(n => n.getBoundingClientRect().height >= 44)))
+ assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.site-nav-group')].map(group => group.querySelectorAll('a').length)), [4, 3, 3, 3])
  await page.press('.docs-nav-toggle', 'Escape')
  assert.ok(await page.evaluate(() => document.activeElement.classList.contains('docs-nav-toggle') && getComputedStyle(document.querySelector('.site-nav')).display === 'none'))
  await page.click('.docs-nav-toggle')
- await page.click('.site-nav a[href="/materials/"]')
+ await page.click('.site-nav a[href$="/materials/"]')
  await page.waitForFunction(() => document.title === 'Materials · neyuki' && document.querySelector('.docs-nav-toggle').getAttribute('aria-expanded') === 'false')
  await page.click('.docs-nav-toggle')
  await page.press('.docs-nav-toggle', 'Escape')
@@ -66,6 +84,29 @@ await page.cdp('Emulation.setEmulatedMedia', { features: [] })
 await page.evaluate(() => document.documentElement.dataset.material = 'solid')
 assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.site-header')).backdropFilter), 'none')
 await page.evaluate(() => delete document.documentElement.dataset.material)
+
+await page.goto('http://localhost:5173/patterns/')
+await page.waitForSelector('#list .ny-field .ny-actions .ny-button')
+const alignment = await page.evaluate(() => {
+ const rect = selector => {
+  const { top, height, bottom } = document.querySelector(selector).getBoundingClientRect()
+  return { top, height, bottom, center: top + height / 2 }
+ }
+ return {
+  name: rect('#settings .ny-form-grid #pattern-name'),
+  visibility: rect('#settings .ny-form-grid #pattern-visibility'),
+  search: rect('#list #pattern-search'),
+  chip: rect('#list .ny-actions .ny-chip'),
+  refresh: rect('#list .ny-field .ny-actions .ny-button')
+ }
+})
+assert.equal(alignment.name.height, 44, '표시 이름 입력창 높이')
+assert.equal(alignment.visibility.height, 44, '공개 범위 셀렉트 높이')
+assert.ok(Math.abs(alignment.name.top - alignment.visibility.top) <= 1, '설정 폼 컨트롤 상단선')
+for (const [label, control] of [['보관만 보기', alignment.chip], ['목록 새로고침', alignment.refresh]]) {
+ assert.ok(Math.abs(control.center - alignment.search.center) <= 1, `항목 검색과 ${label}의 수직 중앙`)
+ assert.ok(Math.abs(control.bottom - alignment.search.bottom) <= 1, `항목 검색과 ${label}의 하단선`)
+}
 
 await page.goto('http://localhost:5173/navigation/')
 await page.focus('#menu-trigger')
@@ -103,4 +144,4 @@ assert.ok(await page.evaluate(() => {
 }), '320px Smoke 표본 가로 넘침')
 await page.cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false })
 if (typeof neyukiKeepSpace === 'undefined' || !neyukiKeepSpace) await task.finish({ keep: [] })
-console.log(`docs-check: ${routes.length}개 제목·SPA 제목·${ratios.length}개 램프 대비·토큰 분류·320/375px 메뉴·헤더 가림·재질 폴백·표시한 독립 CSS/테마 동기화 통과`)
+console.log(`docs-check: ${routes.length}개 문서 탐색과 제목 배치, 토큰 표와 램프 대비, 재질 폴백, 폼과 필터 정렬, 독립 CSS 통과`)

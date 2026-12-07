@@ -1,5 +1,4 @@
-// 대비는 tokens.json 값에서 계산한다. 문서에 숫자를 적어 두지 않는다 —
-// 토큰이 바뀌면 표가 따라 바뀌어야 한다.
+// 토큰을 바꾸면 대비 표에도 반영되도록 tokens.json에서 값을 읽습니다.
 
 import { semanticValue, type Mode } from './tokens'
 
@@ -8,9 +7,9 @@ import { controlStates, controlStep, controlSurfaces, over, parse, ratio } from 
 export type Pair = {
 	fg: string
 	bg: string
-	/** bg 가 반투명할 때 그 아래에 놓이는 표면. */
+	/** 반투명한 bg 아래에 합성할 표면입니다. */
 	base?: string
-	/** 글자가 아닌 짝은 3:1 기준으로 본다. */
+	/** 비텍스트 요소의 대비 기준은 3:1입니다. */
 	nonText?: boolean
 }
 
@@ -22,7 +21,10 @@ const fixedPairs: Pair[] = [
 	{ fg: '--text-2', bg: '--surface-2' },
 	{ fg: '--text-2', bg: '--surface-3' },
 	{ fg: '--accent-hover', bg: '--surface' },
+	{ fg: '--accent-text-press', bg: '--bg' },
 	{ fg: '--accent-text-press', bg: '--surface' },
+	{ fg: '--accent-text-press', bg: '--surface-2' },
+	{ fg: '--accent-text-press', bg: '--surface-3' },
 	{ fg: '--accent-text', bg: '--accent-soft-hover', base: '--surface' },
 	{ fg: '--accent-text', bg: '--accent-soft-press', base: '--surface' },
 	{ fg: '--text-3', bg: '--bg' },

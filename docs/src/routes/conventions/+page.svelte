@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { base } from '$app/paths'
 	import productTheme from '$lib/product-theme.css?raw'
 </script>
 
@@ -6,44 +7,42 @@
 	<p class="eyebrow">Conventions</p>
 	<h1>규약</h1>
 	<p class="lede">
-		시스템이 강제할 수 있는 것은 코드에 넣었다. 여기 남은 것은 사람이 기억해야 하는 것들이다.
+		프로젝트에 neyuki를 적용할 때 지켜야 할 규칙입니다. 토큰을 변경하거나 직접 화면을 구성할 때 참고해 주세요.
 	</p>
 </section>
 
 <section class="section" id="hazards">
-	<h2>사고 유발 항목</h2>
+	<h2>기본 설정</h2>
 	<ol class="list">
 		<li>
-			<strong><code>html &#123; font-size: 62.5% &#125;</code> 를 쓰지 않는다.</strong> 1rem = 16px
-			브라우저 기본값이다. 이 선언이 과거 사고의 원인이었다 — 모든 치수가 의도의 62.5% 가 됐다.
-			치수는 px 로 쓰고, rem 은 사용자 글자 크기 설정을 따라야 하는 곳에만 쓴다.
+			<strong>루트 글자 크기는 브라우저 기본값으로 유지합니다.</strong> 기본 설정에서 1rem은 16px입니다.
+			<code>html &#123; font-size: 62.5% &#125;</code>처럼 루트 크기를 낮추면 외부 컴포넌트의 치수도 함께 작아질 수 있습니다.
+			일반 치수는 px로 지정하고, 사용자 글자 크기 설정을 따라야 하는 곳에 rem을 사용합니다.
 		</li>
 		<li>
-			<strong>12컬럼 그리드에 <code>repeat(12, minmax(0, 1fr))</code> 필수.</strong> 맨
-			<code>1fr</code> 은 자식의 min-content 를 존중하므로, 긴 단어 하나가 컬럼을 밀어내고 그리드가
-			넘친다.
+			<strong>12열 그리드에는 <code>repeat(12, minmax(0, 1fr))</code>를 사용합니다.</strong>
+			<code>1fr</code>로만 지정하면 콘텐츠의 최소 너비(<code>min-content</code>) 때문에 긴 단어가 열을 밀어낼 수 있습니다.
 		</li>
 		<li>
-			<strong>균일 행 높이는 <code>grid-auto-rows</code> + 자식 <code>height: 100%</code>.</strong>
-			<code>aspect-ratio</code> 로는 폭이 다른 항목의 높이가 맞지 않는다.
+			<strong>행 높이를 맞추려면 <code>grid-auto-rows: 1fr</code>과 자식의 <code>height: 100%</code>를 사용합니다.</strong>
+			항목 너비가 서로 다르면 <code>aspect-ratio</code>로 계산한 높이도 달라집니다.
 		</li>
 		<li>
-			<strong>스케일 토큰 <code>--ny-*</code> 는 내부용.</strong> 제품은 시맨틱 토큰만 참조한다. 램프를
-			직접 참조하면 모드 전환이 따라오지 않는다.
+			<strong>제품 UI에서는 시맨틱 토큰을 참조합니다.</strong> 내부 스케일 토큰 <code>--ny-*</code>를 직접 참조하면
+			라이트·다크 테마를 전환해도 같은 색이 표시됩니다.
 		</li>
 		<li>
-			<strong><code>tokens.json</code> 과 <code>css/</code> 는 생성물이다.</strong> 손으로 고치지 않는다.
-			원천은 <code>src/</code> 의 SCSS 다.
+			<strong><code>tokens.json</code>과 <code>css/</code>는 빌드로 갱신합니다.</strong>
+			변경이 필요하면 <code>src/</code>의 SCSS를 수정해 주세요.
 		</li>
 	</ol>
 </section>
 
 <section class="section" id="override">
-	<h2>오버라이드 계약</h2>
+	<h2>프로젝트에서 변경할 수 있는 토큰</h2>
 	<p class="note">
-		제품마다 톤이 다르다. 무엇을 바꿔도 되는지 시스템이 정해야 제품이 시스템을 깨지 않는다.
-		오버라이드는 <strong>프로젝트의 테마 파일 한 곳에서</strong> 관리한다(<code>theme.css</code> 또는 SCSS 테마 모듈). 여러 파일에
-		흩어지면 어떤 제품이 무엇을 바꿨는지 알 수 없게 된다.
+		제품에 맞게 토큰을 변경할 때는 아래 범위를 따릅니다. 변경한 값을 한 곳에서 확인할 수 있도록
+		프로젝트의 <code>theme.css</code> 또는 SCSS 테마 모듈에서 관리해 주세요.
 	</p>
 	<div class="table-scroll">
 		<table>
@@ -58,12 +57,12 @@
 						<code>--font-mono</code>, <code>--radius</code> 계열, <code>--page-max</code> /
 						<code>--measure</code> / <code>--gutter</code>
 					</td>
-					<td>제품 정체성</td>
+					<td>브랜드 색상, 서체, 모서리, 페이지 너비에 사용합니다.</td>
 				</tr>
 				<tr>
 					<td>주의</td>
 					<td><code>--bg</code> / <code>--surface*</code> / <code>--text*</code></td>
-					<td><strong>짝으로만</strong> 바꿀 것. 하나만 바꾸면 대비가 깨진다</td>
+					<td>배경색과 그 위의 글자색을 함께 바꿔 대비를 유지합니다.</td>
 				</tr>
 				<tr>
 					<td>금지</td>
@@ -71,36 +70,36 @@
 						<code>--ny-*</code>(스케일 램프), <code>--space-*</code>, <code>--dur-*</code> /
 						<code>--ease-*</code>
 					</td>
-					<td>시스템 일관성의 근거. 바꾸면 제품 간 리듬이 어긋난다</td>
+					<td>제품 간 간격과 전환 속도를 일정하게 유지하는 공통 값입니다.</td>
 				</tr>
 			</tbody>
 		</table>
 	</div>
 	<p class="note">
-		<code>--accent</code> 를 밝은 색으로 덮으면 <code>--text-on-fill</code> 도 함께 덮어야 한다. 흰
-		글자가 밝은 면 위에 남으면 대비가 깨진다. 덮은 뒤에는
-		<a class="ny-link" href="/tokens/">대비 표</a> 의 짝들을 다시 재어 볼 것.
+		<code>--accent</code>를 밝은 색으로 바꿀 때는 <code>--text-on-fill</code>도 함께 조정합니다.
+		밝은 배경 위의 흰 글자는 읽기 어려울 수 있으므로, 변경 후 <a class="ny-link" href="{base}/tokens/">대비 표</a>에 있는 색 조합을 다시 측정해 주세요.
 	</p>
-	<p class="note">아래는 neyuki CSS 뒤에 로드하는 제품 theme.css의 전체 예제다. 기본·명시적 라이트·시스템 다크·명시적 다크를 모두 지정한다. :root만 덮으면 시스템의 더 구체적인 light 선택자가 우선할 수 있다. 강조색의 soft·hover·pressed·전경색을 함께 지정하고 danger 전경색은 독립적으로 유지한다. 이 페이지 자체의 테마를 바꾸지는 않는다.</p>
+	<p class="note">아래는 neyuki CSS 뒤에 불러오는 프로젝트 <code>theme.css</code> 예제입니다. <code>:root</code>만 수정하면 neyuki의 더 구체적인 라이트 선택자가 우선할 수 있어, 기본값과 명시적 라이트, 시스템 다크와 명시적 다크를 모두 지정합니다.</p>
+	<p class="note">강조색을 변경할 때는 soft·hover·pressed와 전경색도 함께 지정합니다. 위험 상태의 전경색은 별도로 유지합니다. 아래 코드는 적용 방법을 보여 주는 예제입니다.</p>
 	<pre id="product-theme-example" class="card" style="overflow-x: auto"><code>{productTheme}</code></pre>
-	<p class="note">앱이 다크여도 흰 종이를 유지하는 PDF에는 그 흰 면에 맞는 light 팔레트로 주석 대비를 검사한다. iframe의 바탕·링크·폰트는 별도 문서에 연결해야 한다. 패키징과 실제 로딩을 구분하고 WebView 자산 허용 목록에는 필요한 로컬 파일만 추가한다.</p>
+	<p class="note">다크 모드에서도 PDF 배경이 흰색이라면 라이트 팔레트로 주석 대비를 확인합니다. iframe에는 바탕색, 링크 스타일, 폰트를 별도로 연결합니다. WebView에서 필요한 로컬 파일만 허용하고, 파일이 패키지에 포함됐는지와 화면에서 실제로 불러오는지를 각각 확인해 주세요.</p>
 </section>
 
 <section class="section" id="typo">
-	<h2>국문 타이포</h2>
+	<h2>한국어 타이포그래피</h2>
 	<ul class="list">
-		<li><code>word-break: keep-all</code> — 어절 단위로 끊는다. 타입 스케일에 내장되어 있다.</li>
-		<li>제목은 <code>text-wrap: balance</code>.</li>
-		<li>긴 URL 은 리셋의 <code>overflow-wrap: break-word</code> 가 받는다.</li>
-		<li>읽기 measure 는 <code>--measure</code>(540px). 장문을 가운데 정렬하지 않는다.</li>
+		<li>타입 스케일은 <code>word-break: keep-all</code>을 사용해 한국어를 어절 단위로 줄바꿈합니다.</li>
+		<li>제목은 <code>text-wrap: balance</code>로 여러 줄의 길이를 고르게 맞춥니다.</li>
+		<li>긴 URL이 영역을 넘지 않도록 리셋에 <code>overflow-wrap: break-word</code>를 적용합니다.</li>
+		<li>긴 본문에는 읽기 폭 <code>--measure</code>(540px)를 적용하고, 텍스트는 왼쪽에 정렬합니다.</li>
 	</ul>
 </section>
 
 <section class="section" id="dark">
-	<h2>다크모드</h2>
+	<h2>다크 모드</h2>
 	<p class="note">
-		토큰 레벨에서만 전환한다. <strong>컴포넌트 안에서 모드 분기 금지.</strong> 컴포넌트는 시맨틱
-		토큰을 소비하고 <code>[data-theme]</code> 를 상속받는다.
+		테마는 토큰에서 전환합니다. 컴포넌트에는 공통 스타일을 작성하고,
+		<code>[data-theme]</code>이 적용된 상위 요소에서 시맨틱 토큰을 상속받습니다.
 	</p>
 	<pre class="card" style="overflow-x: auto"><code
 			>{`:root { … }                                       /* 라이트가 기본 */
@@ -111,23 +110,22 @@
 :root[data-theme="light"] { … }`}</code
 		></pre>
 	<p class="note">
-		<code>:not([data-theme="light"])</code> 가 있어야 미디어쿼리가 명시적 라이트 지정과 싸우지 않는다.
+		시스템 다크 모드의 선택자에 <code>:not([data-theme="light"])</code>를 추가하면 사용자가 직접 선택한 라이트 모드를 유지할 수 있습니다.
 	</p>
 </section>
 
 <section class="section" id="interaction">
 	<h2>인터랙션</h2>
 	<ul class="list">
-		<li>기본 전환은 <code>--dur-fast</code>(140ms).</li>
+		<li>기본 전환에는 <code>--dur-fast</code>(140ms)를 사용합니다.</li>
 		<li>
-			hover·pressed는 배경·경계·텍스트 색으로 응답하고 버튼의 위치는 유지한다.
+			포인터를 올리거나 버튼을 누르면 배경, 경계, 글자색으로 반응을 표시합니다. 버튼 위치는 유지하고 포인터를 올렸을 때 전경색과 배경색을 뒤집지 않습니다.
 		</li>
-		<li><strong>색 반전 금지.</strong> 호버에서 전경/배경을 뒤집지 않는다.</li>
 		<li>
-			<code>prefers-reduced-motion</code> 필수 — 시스템이 처리하므로 토큰만 쓰면 된다. duration 토큰
-			자체가 0ms 가 되고, 토큰을 쓰지 않는 코드까지 덮는 안전망이 리셋에 있다.
+			모션에는 지속 시간 토큰을 사용합니다. 사용자가 동작 줄이기를 설정하면
+			<code>prefers-reduced-motion</code>에 따라 지속 시간 토큰이 0ms로 바뀌며, 리셋도 토큰 사용 여부와 관계없이 전환 시간을 줄입니다.
 		</li>
-		<li><strong>focus-visible 가시 상태 필수.</strong> 초점 링을 지우고 대체하지 않는 것은 없다.</li>
+		<li>키보드로 이동하는 위치를 알 수 있도록 <code>:focus-visible</code>의 초점 표시를 유지합니다. 링을 제거할 때는 대체 표시를 제공해 주세요.</li>
 	</ul>
 </section>
 
@@ -135,13 +133,12 @@
 	<h2>색 사용</h2>
 	<ul class="list">
 		<li>
-			<code>--accent</code> 는 링크 · 인용선 · 활성 라벨 · 태그 · 프리미티브 상태에만.
-			<strong>넓은 색면 금지.</strong>
+			<code>--accent</code>는 링크, 인용선, 활성 라벨, 태그와 기본 요소의 상태에 사용합니다. 넓은 배경에는 표면 토큰을 사용해 주세요.
 		</li>
-		<li>대문자는 <code>meta-label</code> 에만.</li>
+		<li>영문 대문자 스타일은 <code>meta-label</code>에만 사용합니다.</li>
 		<li>
-			<strong>상태를 색만으로 알리지 않는다.</strong> 배지에는 글자가 함께 있고, 칩의 선택 상태는
-			체크 모양과 <code>aria-pressed</code>로 함께 알린다.
+			색을 구분하기 어려운 사용자도 상태를 알 수 있도록 배지에는 상태 이름을 표시합니다. 칩의 선택 상태는
+			체크 표시와 <code>aria-pressed</code>로 함께 알립니다.
 		</li>
 	</ul>
 </section>
@@ -149,13 +146,12 @@
 <section class="section" id="images">
 	<h2>이미지</h2>
 	<ul class="list">
-		<li><code>object-fit: cover</code> + <code>object-position</code> 으로 초점을 제어한다.</li>
+		<li><code>object-fit: cover</code>로 영역을 채우고, <code>object-position</code>으로 이미지에서 보여 줄 위치를 정합니다.</li>
 		<li>
-			첫 이미지는 <code>loading="eager"</code> <code>fetchpriority="high"</code>, 이후는
-			<code>lazy</code>.
+			첫 이미지에는 <code>loading="eager"</code>와 <code>fetchpriority="high"</code>를 지정합니다. 이후 이미지는 <code>loading="lazy"</code>로 불러옵니다.
 		</li>
-		<li><code>width</code>/<code>height</code> 를 명시한다(레이아웃 이동 방지).</li>
-		<li>콘텐츠 이미지에 빈 <code>alt</code> 금지. 장식 이미지에만 <code>alt=""</code>.</li>
+		<li>이미지를 불러오는 동안 배치가 바뀌지 않도록 <code>width</code>와 <code>height</code>를 지정합니다.</li>
+		<li>정보를 전달하는 이미지에는 대체 텍스트를 작성합니다. 장식 이미지에만 <code>alt=""</code>를 사용합니다.</li>
 	</ul>
 </section>
 
@@ -163,36 +159,36 @@
 	<h2>접근성</h2>
 	<ul class="list">
 		<li>
-			본문 텍스트 대비 <strong>4.5:1 이상</strong>, 큰 텍스트 · 컨트롤 경계 <strong>3:1 이상</strong>.
-			라이트 · 다크 양쪽에서. 실측값은 <a class="ny-link" href="/tokens/">Tokens</a> 에 있다.
+			라이트와 다크 테마에서 본문 텍스트는 <strong>4.5:1 이상</strong>, 큰 텍스트와 컨트롤 경계는 <strong>3:1 이상</strong>의 대비를 유지합니다.
+			실측값은 <a class="ny-link" href="{base}/tokens/">Tokens</a>에서 확인할 수 있습니다.
 		</li>
-		<li>터치 대상 44px(<code>--tap</code>).</li>
-		<li>아이콘 단독 컨트롤에 접근 가능한 이름.</li>
+		<li>터치 영역은 최소 44px(<code>--tap</code>)을 확보합니다.</li>
+		<li>아이콘만 있는 컨트롤에는 접근 가능한 이름을 지정합니다.</li>
 		<li>
-			비활성 상태를 보조기술에서 감추지 않는다(<code>aria-disabled</code> 또는
-			<code>:disabled</code>).
+			비활성 상태는 <code>disabled</code> 또는 <code>aria-disabled</code>로 보조 기술에 알립니다.
 		</li>
 	</ul>
 </section>
 
 <section class="section" id="not">
-	<h2>만들지 않는 것</h2>
+	<h2>제공 범위</h2>
 	<p class="note">
-		아토믹 CSS 엔진 · 프레임워크별 런타임 variants API · Figma 자동 동기화 · 런타임 테마 생성기 · 자체 토큰 DSL. 아이콘을
-		직접 그리지 않는다. 도메인 의미를 가진 피처는 제품이 소유한다. 반복 사용할 기본 UI는 한 제품에서 먼저 필요해져도 시스템에 추가할 수 있다.
+		neyuki는 토큰과 공통 UI 스타일을 제공합니다. 아토믹 CSS 엔진, 프레임워크별 런타임 variants API,
+		Figma 자동 동기화, 런타임 테마 생성기와 자체 토큰 DSL은 제공 범위에 포함되지 않습니다.
+		아이콘은 Lucide에서 가져오고, 제품별 기능은 각 프로젝트에서 구현합니다. 여러 곳에서 쓸 수 있는 기본 UI는 한 제품에서 먼저 필요해져도 시스템에 추가할 수 있습니다.
 	</p>
 </section>
 
 <section class="section" id="native">
-	<h2>네이티브 소비와 검증</h2>
-	<p class="note">tokens:native로 생성한 시맨틱 색·간격·크기·타입을 플랫폼 어댑터에서 연결한다. 값의 변환과 실제 UI 적용은 별도 단계다. OS 기본 컨트롤의 형태·상태·재질·크기 설정을 보존한다.</p>
+	<h2>네이티브 앱에 적용하기</h2>
+	<p class="note"><code>tokens:native</code>로 생성한 시맨틱 색상, 간격, 크기, 타입을 플랫폼 어댑터에서 연결합니다. 토큰 값을 변환한 뒤 실제 UI에 적용할 때는 OS 기본 컨트롤의 형태, 상태, 재질, 크기 설정을 유지합니다.</p>
 	<ul class="list">
-		<li>CSS px의 수치는 논리 point/dp, 글자는 기본 point/sp에 대응한다. 물리 px 변환이 아니다. 웹의 44px을 Android 터치 영역에 그대로 강제하지 않으며 플랫폼의 최소 48dp를 보존한다.</li>
-		<li>앱이 폰트 파일·OFL·등록을 담당한다. 생성 타입의 크기·굵기·자간·행간을 실제 글꼴 메트릭과 연결한다. SwiftUI lineSpacing은 전체 행 높이가 아니므로 한 줄·두 줄 실제 높이 차를 확인한다. OS 글자 확대를 제거하지 않는다.</li>
-		<li>검색·주소·태그는 단일 행, 메모는 여러 줄로 구분한다. 실제 Tab·Shift+Tab·Enter와 IME 동작을 확인한다. 비밀번호는 표시뿐 아니라 플랫폼 입력 역할도 연결한다.</li>
-		<li>작은 창·가로 창·OS 글자 확대·키보드가 함께 있는 상태에서 입력란, 내용 마지막 부분과 저장·닫기를 확인한다. OS 방향과 현재 가용 창 크기, CSS px·물리 px·dp, IME 접근성 창 경계와 실제 inset을 구분한다.</li>
-		<li>WebView·iframe은 테마·루트 바탕·링크와 오프라인 폰트의 실제 로딩을 확인한다. 폰트·크기 변경 이후 읽기 위치와 주석 위치는 콘텐츠 엔진에서 검사한다. Android 시스템 표시줄 아이콘 대비도 앱 내부 색과 별도로 연결한다.</li>
-		<li>진행 플래그뿐 아니라 실제 처리 중 프레임과 상태 문구가 갱신되는지 확인한다. 자동 배경 작업 실패가 기존 콘텐츠 접근을 막지 않게 하고 직접 요청한 작업의 오류와 구분한다.</li>
-		<li>접근성 이름·disabled·전체 클릭 영역·텍스트 보존을 확인한다. 접근성 속성 검사는 실제 TalkBack·VoiceOver의 읽기와 제스처 검증을 대신하지 않는다. 검사 데이터와 소비자 설정을 격리하거나 복원한다.</li>
+		<li>CSS px에 적힌 숫자는 논리 단위인 point나 dp에 대응하며, 글자 크기에는 point나 sp를 사용합니다. Android에서는 플랫폼 최소 터치 영역인 48dp를 유지합니다.</li>
+		<li>앱에서 폰트 파일과 OFL 라이선스를 관리하고 폰트를 등록합니다. 크기, 굵기, 자간, 행간은 실제 글꼴 메트릭에 맞춰 적용합니다. SwiftUI의 <code>lineSpacing</code>은 줄 사이 간격이므로, 한 줄과 두 줄의 실제 높이를 비교하고 OS 글자 확대가 적용되는지 확인해 주세요.</li>
+		<li>검색어, 주소, 태그는 한 줄 입력으로, 메모는 여러 줄 입력으로 구성합니다. 실제 키보드에서 Tab·Shift+Tab·Enter와 IME 동작을 확인하고, 비밀번호에는 플랫폼의 비밀번호 입력 역할도 지정합니다.</li>
+		<li>작거나 가로로 긴 창에서 글자 확대와 화면 키보드를 함께 사용해도 입력란, 본문 끝, 저장·닫기 버튼에 접근할 수 있는지 확인합니다. 기기 방향과 실제 창 크기, CSS px와 물리 px 및 dp, IME 접근성 창 경계와 실제 여백(inset)을 구분해 측정합니다.</li>
+		<li>WebView와 iframe에서 테마, 루트 배경색, 링크 스타일을 확인하고 폰트를 오프라인에서도 불러오는지 확인합니다. 서체나 크기를 바꾼 뒤 읽기 위치와 주석 위치는 콘텐츠 엔진에서 검사합니다. Android 시스템 표시줄 아이콘 대비는 앱 내부 색상과 별도로 설정합니다.</li>
+		<li>작업이 진행되는 동안 화면과 상태 문구가 실제로 갱신되는지 확인합니다. 백그라운드 작업이 실패해도 기존 콘텐츠에 접근할 수 있게 하고, 사용자가 직접 요청한 작업의 오류와 구분해 안내합니다.</li>
+		<li>접근 가능한 이름, 비활성 상태, 전체 클릭 영역, 입력값 보존을 확인합니다. 접근성 속성과 함께 실제 TalkBack·VoiceOver의 읽기와 제스처도 검사해 주세요. 검사 데이터는 사용자 설정과 분리하거나 검사 후 복원합니다.</li>
 	</ul>
 </section>

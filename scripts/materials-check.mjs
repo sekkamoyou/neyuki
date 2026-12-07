@@ -75,4 +75,4 @@ await page.evaluate(()=>{
 assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'재질 표본 320px 글자 간격 가로 넘침')
 await page.cdp('Emulation.clearDeviceMetricsOverride')
 if(typeof neyukiKeepSpace==='undefined'||!neyukiKeepSpace)await task.finish({keep:[]})
-console.log('materials-check: 전후 비교·4개 관찰 예제·열기/닫기·Escape·라이트·다크·불투명 전환·같은 노드/루트·투명도 줄이기·강제 색상·320px 검증 통과')
+console.log('materials-check: 재질 비교, 메뉴 동작, 모드와 폴백, 320px 배치 통과')

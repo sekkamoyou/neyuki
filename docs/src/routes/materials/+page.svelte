@@ -3,10 +3,10 @@
 	let open = $state(true)
 	let trigger: HTMLButtonElement
 	const probes = [
-		{ id: 'original', title: '원본 배경', detail: '색 띠·가는 선·글자의 원래 모습' },
-		{ id: 'opacity', title: '불투명도만', detail: 'Veil과 같은 표면색, 흐림 없음' },
-		{ id: 'blur', title: '흐림만 · 설명용', detail: '투명한 면에 12px 흐림. 제품 재질이 아니다.' },
-		{ id: 'veil', title: '실제 neyuki Veil', detail: '라이트 96% · 다크 94% 표면색 + 12px 흐림' }
+		{ id: 'original', title: '원본 배경', detail: '색 띠, 가는 선, 글자가 있는 비교 기준입니다.' },
+		{ id: 'opacity', title: '불투명도만', detail: 'Veil과 같은 표면색을 사용하고 흐림은 적용하지 않습니다.' },
+		{ id: 'blur', title: '흐림만 · 비교용', detail: '효과를 비교할 수 있도록 투명한 면에 12px 흐림만 적용합니다.' },
+		{ id: 'veil', title: 'neyuki Veil', detail: '표면 불투명도는 라이트 96%, 다크 94%이며 12px 흐림을 함께 적용합니다.' }
 	]
 	function closeOnEscape(event: KeyboardEvent) {
 		if (event.key === 'Escape' && open && event.target instanceof Node && trigger?.closest('section')?.contains(event.target)) {
@@ -21,24 +21,24 @@
 
 <section class="section">
 	<p class="eyebrow">Materials</p>
-	<h1>차분한 표면의 깊이</h1>
-	<p class="lede">neyuki의 차가운 중성색과 옅은 색 번짐으로 바탕·콘텐츠·일시적 표면을 구분한다. 바탕과 콘텐츠는 읽기 대비를 유지하고, 잠깐 떠 있는 면에는 높은 불투명도와 배경 흐림을 함께 쓴다.</p>
+	<h1>표면 재질</h1>
+	<p class="lede">색과 불투명도로 작업 공간의 바탕, 콘텐츠, 오버레이를 구분합니다. 바탕과 콘텐츠는 텍스트를 읽을 수 있는 대비를 유지하고, 메뉴처럼 잠시 열리는 면에는 높은 불투명도와 배경 흐림을 함께 적용합니다.</p>
 </section>
 
 <section class="section ny-stack" data-material={solid ? 'solid' : undefined}>
 	<h2>같은 작업 화면, 다른 표면</h2>
-	<p>적용 전은 불투명한 면, 적용 후는 Ground·Layer·Veil을 사용한다. 문서 옵션을 열어 콘텐츠 위에 겹치는 표면을 비교한다.</p>
+	<p>적용 전 화면은 불투명한 면을, 적용 후 화면은 Ground·Layer·Veil을 사용합니다. 문서 옵션을 열면 콘텐츠 위에 겹치는 두 표면을 비교할 수 있습니다.</p>
 	<label class="solid-control ny-choice"><input id="materials-solid" class="ny-checkbox" type="checkbox" bind:checked={solid} /> 불투명 표면으로 비교</label>
 	<button id="materials-toggle" class="ny-button ny-button--secondary" bind:this={trigger} aria-expanded={open} aria-controls="materials-before-overlay materials-after-overlay" onclick={() => open = !open}>{open ? '문서 옵션 예시 닫기' : '문서 옵션 예시 열기'}</button>
 	<div class="scene-grid">
 		{#each ['before', 'after'] as version}
 			<article id={`materials-${version}`} class="workspace" class:ny-material--ground={version === 'after'}>
 				<p class="eyebrow">{version === 'before' ? 'Before · 적용 전' : 'After · 적용 후'}</p>
-				<header class="workspace-header"><h3>이번 주의 기록</h3><span class="ny-badge">3개 문서</span></header>
+				<header class="workspace-header"><h3>12월 배포 점검</h3><span class="ny-badge">3개 문서</span></header>
 				<div id={`materials-${version}-layer`} class="workspace-content" class:ny-material--layer={version === 'after'}>
 					<p class="eyebrow">{version === 'after' ? 'Layer · 콘텐츠' : '불투명 콘텐츠'}</p>
-					<h4>작업 노트</h4>
-					<p class="intro">작은 결정을 모아 다음 작업의 바탕으로 남긴다.</p>
+					<h4>검토할 항목</h4>
+					<p class="intro">배포 전에 확인할 디자인 변경 사항을 모았어요.</p>
 					<ul class="notes"><li><strong>화면의 기본 구조</strong><span>오늘 · 초안 정리</span></li><li><strong>표면과 경계</strong><span>어제 · 검토 완료</span></li><li><strong>다음 작업</strong><span>월요일 · 기록 중</span></li></ul>
 					<aside id={`materials-${version}-overlay`} class="veil-sample" class:ny-material--veil={version === 'after'} hidden={!open} aria-label={`${version === 'before' ? '적용 전' : '적용 후'} 문서 옵션 외형 예시`}>
 						<p class="eyebrow">{version === 'after' ? 'Veil' : '불투명 표면'} · 외형 예시</p>
@@ -49,9 +49,9 @@
 			</article>
 		{/each}
 	</div>
-	<p class="ny-field__hint">옵션 목록은 외형을 보여 주는 예시다. 열기·닫기 버튼으로 비교하고 Escape로 닫을 수 있다.</p>
-	<h2>무엇이 배경을 부드럽게 만드는가</h2>
-	<p>네 칸은 같은 배경을 사용한다. 불투명도만 적용하면 선의 윤곽이 남고, 흐림은 윤곽을 퍼뜨린다. 실제 Veil은 둘을 함께 사용하며 앞의 글자는 선명하게 유지한다.</p>
+	<p class="ny-field__hint">문서 옵션을 열어 뒤쪽 표면이 비치는 정도를 비교해 보세요. Escape로 닫을 수 있어요.</p>
+	<h2>불투명도와 흐림 비교</h2>
+	<p>네 표본은 같은 배경을 사용합니다. 불투명도를 높이면 배경색이 옅게 비치고 선의 윤곽은 남습니다. 흐림을 함께 적용하는 Veil은 배경의 윤곽을 흐리게 하고 표면 위 글자는 선명하게 유지합니다.</p>
 	<div class="probe-grid">
 		{#each probes as probe}
 			<figure id={`probe-${probe.id}`}>
@@ -70,18 +70,18 @@
 <section class="section ny-prose">
 	<h2>필요한 면에만 적용</h2>
 	<ul>
-		<li><code>ny-material--ground</code>: 불투명한 작업 공간 바탕에 넓고 고정된 색 번짐을 더한다.</li>
-		<li><code>ny-material--layer</code>: Ground 위의 콘텐츠 면에만 쓴다. 배경 흐림 없이 바탕색을 옅게 통과시킨다.</li>
-		<li><code>ny-material--veil</code>: 메뉴 같은 작은 오버레이에 쓴다. 높은 불투명도와 12px 흐림으로 뒤의 형태를 누른다.</li>
+		<li><code>ny-material--ground</code>는 작업 공간의 불투명한 바탕에 은은한 그라데이션을 더합니다.</li>
+		<li><code>ny-material--layer</code>는 Ground 위의 콘텐츠 면에 적용합니다. 배경은 흐리지 않고 바탕색이 약하게 비칩니다.</li>
+		<li><code>ny-material--veil</code>은 메뉴처럼 작은 오버레이에 적용합니다. 높은 불투명도와 12px 흐림으로 뒤쪽 요소를 덜 두드러지게 표시합니다.</li>
 	</ul>
 	<pre><code>{`<div class="ny-material--ground">
   <main class="ny-material--layer">콘텐츠</main>
   <div class="ny-menu ny-material--veil">팝오버</div>
 </div>`}</code></pre>
-	<p>기존 컴포넌트는 기본 불투명 표면을 유지한다. 이 클래스는 재질만 바꾸므로 배치, 여백, 테두리와 팝오버 동작은 소비자가 정한다.</p>
+	<p>기본 컴포넌트에는 불투명한 표면을 사용합니다. 재질 클래스는 표면 효과만 바꾸므로 배치, 여백, 테두리와 팝오버 동작은 프로젝트에서 정합니다.</p>
 	<h2>불투명 표면으로 전환</h2>
-	<p>흐림을 지원하지 않는 브라우저에서 Veil은 불투명한 표면을 사용한다. 투명도 줄이기 설정과 강제 색상 모드에서는 모든 재질의 색 번짐과 흐림을 없앤다. 강제 색상 모드는 시스템의 Canvas·CanvasText 색을 따른다.</p>
-	<p>제품 설정에서는 <code>data-material="solid"</code>를 문서 루트, 조상 또는 재질 요소 자체에 붙인다. Ground는 바탕색, Layer와 Veil은 불투명한 표면색으로 바뀐다.</p>
+	<p>브라우저가 흐림을 지원하지 않으면 Veil은 불투명한 표면으로 표시됩니다. 투명도 줄이기를 켜거나 강제 색상 모드를 사용하면 색 번짐과 흐림을 없애고, 강제 색상 모드에서는 시스템의 Canvas와 CanvasText 색을 사용합니다.</p>
+	<p>프로젝트에서 불투명한 표면을 지정하려면 문서 루트, 상위 요소 또는 재질 요소에 <code>data-material="solid"</code>를 추가합니다. Ground는 기본 바탕색으로, Layer와 Veil은 불투명한 표면색으로 표시됩니다.</p>
 </section>
 
 <style>

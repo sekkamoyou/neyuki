@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte'
 
-	// data-theme 을 명시로 박는다. 시스템 설정과 싸우지 않게 하는 것은
-	// 토큰 쪽 :not([data-theme='light']) 가 담당한다.
+	// 토큰 선택자는 data-theme을 시스템 색상 설정보다 우선합니다.
 	let theme = $state<'light' | 'dark'>('light')
 
 	function apply(next: 'light' | 'dark') {

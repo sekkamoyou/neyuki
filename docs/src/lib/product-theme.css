@@ -1,4 +1,4 @@
-/* 소비 예제. neyuki CSS 뒤에 로드한다. */
+/* 프로젝트 테마는 neyuki CSS 뒤에 불러옵니다. */
 :root, :root[data-theme='light'] {
   --accent: #2948b1;
   --accent-hover: #223e9e;

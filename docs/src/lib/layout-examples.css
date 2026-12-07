@@ -1,4 +1,4 @@
-/* 이 예제의 보조 영역 너비와 앱 바 치수는 제품 값이다. */
+/* 보조 영역 너비와 앱 바 치수는 이 예제에서 지정합니다. */
 .ny-layout-example .example-surface { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
 .ny-layout-example .example-aside { width: min(100%, 264px); }
 .ny-layout-example .example-guide-aside { width: min(100%, 200px); }

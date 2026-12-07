@@ -1,64 +1,65 @@
+<script lang="ts">
+	import { base } from '$app/paths'
+</script>
+
 <section class="section">
 	<p class="eyebrow">Figma</p>
 	<h1>디자인 파일과 토큰</h1>
 	<p class="lede">
-		<code>neyuki.fig</code>에서 토큰·재사용 컴포넌트·화면 패턴을 함께 확인한다.
-		별도 Figma 파일로 토큰을 가져올 때는 빌드가 생성한 <code>tokens.dtcg.json</code>을 사용한다.
+		<code>neyuki.fig</code>에서 토큰, 재사용 컴포넌트, 화면 패턴을 확인할 수 있습니다.
+		별도 Figma 파일에 토큰을 가져올 때는 빌드에서 생성한 <code>tokens.dtcg.json</code>을 사용합니다.
 	</p>
 	<p class="note">
-		<code>tokens.json</code> 은 <strong>생성물이다. 손으로 고치지 말 것.</strong> 원천은
-		<code>src/</code> 의 SCSS 이고, 스크립트는 SCSS 를 따로 파싱하지 않고
-		<code>css/</code> 산출물을 읽는다 — 그래야 원천이 두 개가 되지 않는다.
+		<code>tokens.json</code>은 배포 CSS에서 생성합니다. 토큰을 변경할 때는 원본인 <code>src/</code>의 SCSS를 수정하고 다시 빌드해 주세요.
 	</p>
 </section>
 
 <section class="section">
 	<h2>OpenPencil 라이브러리</h2>
-	<p class="note"><code>neyuki.fig</code>의 <strong>neyuki</strong> 페이지는 토큰 표본, <strong>Components</strong>는 26개 컴포넌트 세트와 333개 변형, <strong>Patterns</strong>는 라이트·다크 인스턴스 패턴·배치·확장 도판과 360px 모바일 폼이다. <strong>Materials</strong>는 재질 적용 전/후와 투명도·흐림 분해 표본이다.</p>
-	<p class="note">컴포넌트의 Tone·Size·State 등을 선택하고 Label·Value·Description을 편집한다. 실제 화면은 다른 프레임에 인스턴스로 구성한다. Semantic 모드는 상위 프레임에서 지정해 상속한다. 아이콘은 Lucide 원본이다.</p>
-	<p class="note">표본을 다시 만들려면 앱의 미저장 변경을 먼저 저장하고 <code>npm run fig:specimen -- --offline</code>을 실행한다. 사용자 인스턴스의 원본과 속성 ID를 유지하면서 기존 라이브러리를 갱신한다. CSS 값의 원천은 SCSS이며, 캔버스 모양 편집이 CSS로 자동 반영되지는 않는다.</p>
-	<p class="note">실제 키보드·비동기·초점 동작은 <a class="ny-link" href="/patterns/">Patterns</a>과 <a class="ny-link" href="/navigation/">Navigation</a>에서 확인한다.</p>
+	<ul class="list">
+		<li><strong>neyuki</strong>에서 토큰 표본을, <strong>Components</strong>에서 26개 컴포넌트 세트와 333개 변형을 확인할 수 있습니다.</li>
+		<li><strong>Patterns</strong>는 라이트·다크 화면 조합과 배치, 확장 도판, 360px 모바일 폼을 제공합니다.</li>
+		<li><strong>Materials</strong>에서는 재질 적용 전후를 비교하고 불투명도와 흐림 효과를 각각 볼 수 있습니다.</li>
+	</ul>
+	<p class="note">화면을 구성할 프레임에 컴포넌트 인스턴스를 배치한 뒤 Tone, Size, State를 선택하고 Label, Value, Description을 편집합니다. Semantic 모드는 상위 프레임에서 지정하며, 아이콘은 Lucide 원본을 사용합니다.</p>
+	<p class="note">표본을 다시 만들려면 앱에서 변경 내용을 저장한 뒤 <code>npm run fig:specimen -- --offline</code>을 실행해 주세요. 기존 인스턴스의 원본 연결과 속성 ID를 유지한 채 라이브러리를 갱신합니다. 캔버스에서 바꾼 스타일을 CSS에도 적용하려면 SCSS를 수정합니다.</p>
+	<p class="note">키보드 이동, 비동기 상태, 초점 동작은 <a class="ny-link" href="{base}/patterns/">Patterns</a>와 <a class="ny-link" href="{base}/navigation/">Navigation</a>에서 확인할 수 있습니다.</p>
 </section>
 
 <section class="section">
 	<h2>구조</h2>
 	<p class="note">
-		기존 tokens.json 문자열 계약은 유지하고, 외부 교환은 DTCG 2025.10의 tokens.dtcg.json을 사용한다. 최상위 키가 컬렉션에, <code>semantic</code> 아래의
-		<code>light</code>/<code>dark</code> 가 모드에 대응한다.
+		<code>tokens.json</code>은 기존 문자열 형식을 유지합니다. 다른 도구와 토큰을 교환할 때는 DTCG 2025.10 형식의 <code>tokens.dtcg.json</code>을 사용합니다.
+		최상위 키는 컬렉션에 대응하고, <code>semantic</code> 아래의 <code>light</code>와 <code>dark</code>는 모드에 대응합니다.
 	</p>
 	<pre class="card" style="overflow-x: auto"><code
 			>{`tokens.json
-├── semantic     ← light · dark 두 모드. 제품이 쓰는 것
-├── scale        ← 램프. 내부용 별도 컬렉션
+├── semantic     ← 프로젝트에서 참조하는 light·dark 모드
+├── scale        ← 시스템 내부 색상 램프
 ├── space  radius  size  duration  easing  font  layout
 └── typography   ← 텍스트 스타일`}</code
 		></pre>
 </section>
 
 <section class="section">
-	<h2>절차</h2>
+	<h2>Figma로 가져오기</h2>
 	<ol class="list">
-		<li><code>npm run build</code> 로 <code>tokens.json</code> 을 새로 만든다.</li>
-		<li>Figma 에서 DTCG 를 읽는 변수 임포트 플러그인을 연다.</li>
+		<li><code>npm run build</code>로 <code>tokens.json</code>과 <code>tokens.dtcg.json</code>을 갱신합니다.</li>
+		<li>Figma에서 DTCG를 지원하는 변수 가져오기 플러그인을 열고 <code>tokens.dtcg.json</code>을 선택합니다.</li>
 		<li>
-			컬렉션 <strong>Semantic</strong> — <code>semantic</code> 을 임포트하고 모드를
-			<code>light</code>/<code>dark</code> 두 개로 만든다. 제품 파일이 참조하는 것은 이 컬렉션뿐이다.
+			<code>semantic</code>을 <strong>Semantic</strong> 컬렉션으로 가져와 <code>light</code>와 <code>dark</code> 모드를 만듭니다. 제품 파일에서는 <strong>Semantic</strong>만 참조합니다.
 		</li>
 		<li>
-			컬렉션 <strong>Scale</strong> — <code>scale</code> 을 단일 모드로 임포트한다. 라이브러리에서
-			숨긴다(내부용).
+			<code>scale</code>은 단일 모드의 <strong>Scale</strong> 컬렉션으로 가져옵니다. 내부에서만 사용하므로 라이브러리에서 숨겨 주세요.
 		</li>
 		<li>
-			컬렉션 <strong>Metrics</strong> — <code>space</code> <code>radius</code> <code>size</code>
-			<code>layout</code> 을 단일 모드로 임포트한다.
+			<code>space</code>, <code>radius</code>, <code>size</code>, <code>layout</code>은 단일 모드의 <strong>Metrics</strong> 컬렉션으로 가져옵니다.
 		</li>
 		<li>
-			<code>typography</code> 는 변수가 아니라 <strong>텍스트 스타일</strong>로 만든다. 이름은
-			<code>ny/article-body</code> 형태를 권한다.
+			<code>typography</code>는 <strong>텍스트 스타일</strong>로 만듭니다. 이름은 <code>ny/article-body</code> 형식을 권장합니다.
 		</li>
 		<li>
-			<code>duration</code> · <code>easing</code> 은 대응하는 Figma 변수 타입이 없다. 프로토타이핑
-			값으로 손으로 넣거나 참고용으로만 둔다.
+			<code>duration</code>과 <code>easing</code>에 대응하는 Figma 변수 타입은 없습니다. 필요하면 프로토타입에 직접 입력하거나 참고 값으로 사용합니다.
 		</li>
 	</ol>
 </section>
@@ -115,16 +116,15 @@
 		</table>
 	</div>
 	<p class="note">
-		시맨틱→스케일 별칭은 <code>$extensions.neyuki.alias</code> 에 남아 있다(<code
+		시맨틱 토큰이 가리키는 스케일 별칭은 <code>$extensions.neyuki.alias</code>에 저장합니다(<code
 			>&#123;scale.slate.25&#125;</code
-		>). 플러그인이 별칭을 지원하면 그것으로 잇고, 아니면 <code>$value</code> 의 리터럴 색을 쓴다.
-		양쪽 다 되도록 리터럴과 별칭을 함께 넣어 두었다.
+		>). 별칭을 지원하는 플러그인에서는 두 토큰을 연결할 수 있습니다. 지원하지 않으면 <code>$value</code>에 저장된 색상 값을 사용합니다.
 	</p>
 </section>
 
 <section class="section">
-	<h2>담기지 않는 것</h2>
-	<p class="note">빌드가 건너뛴 것을 로그로 알린다. 조용히 빠지지 않는다.</p>
+	<h2>변수로 가져올 수 없는 값</h2>
+	<p class="note">빌드에서 제외한 값과 그 이유는 빌드 로그에서 확인할 수 있습니다.</p>
 	<div class="table-scroll">
 		<table>
 			<thead>
@@ -133,20 +133,23 @@
 			<tbody>
 				<tr>
 					<td><code>--gutter</code></td>
-					<td><code>clamp()</code> — Figma 변수가 반응형 값을 담지 못한다</td>
+					<td>Figma 변수는 <code>clamp()</code>와 같은 반응형 값을 지원하지 않습니다.</td>
 				</tr>
 				<tr>
 					<td><code>--shadow-*</code></td>
-					<td>변수로 왕복하지 않는다. 생성 라이브러리는 tokens.json.shadow에서 이펙트를 적용한다.</td>
+					<td>라이브러리를 생성할 때 <code>tokens.json.shadow</code>의 값을 효과에 적용합니다.</td>
 				</tr>
 			</tbody>
 		</table>
 	</div>
 	<p class="note">
-		<code>clamp()</code> 인 타입 크기(<code>display-lede</code>, <code>page-title</code>)는
-		최대값(데스크톱 값)을 <code>$value</code> 로 쓰고 원식을
-		<code>$extensions.neyuki.responsive</code> 에 남긴다.
+		<code>clamp()</code>를 사용하는 타입 크기(<code>display-lede</code>, <code>page-title</code>)는
+		데스크톱 기준 최댓값을 <code>$value</code>에, 원래 수식을 <code>$extensions.neyuki.responsive</code>에 저장합니다.
 	</p>
 </section>
 
-<section class="section"><h2>편집 후 갱신과 검사</h2><p class="note">앱에서 라벨·모드를 편집한 뒤 저장하고 <code>npm run fig:refresh</code>를 실행한다. 현재 OpenPencil의 텍스트 캐시·알파·효과를 원본 연결과 속성을 유지하며 갱신한다. 저장 결과를 다시 열어 확인한다. <code>npm run fig:check</code>는 긴 문구·신규 다크·중첩 원본·타입 스타일도 검사한다.</p></section>
+<section class="section">
+	<h2>편집 후 갱신과 검사</h2>
+	<p class="note">앱에서 라벨이나 모드를 편집한 뒤 저장하고 <code>npm run fig:refresh</code>를 실행합니다. 원본 연결과 속성을 유지하면서 OpenPencil의 텍스트 캐시, 투명도, 효과를 갱신합니다.</p>
+	<p class="note">저장한 파일을 다시 열어 확인해 주세요. <code>npm run fig:check</code>로 긴 문구, 새 다크 모드, 중첩된 원본 연결, 타입 스타일도 검사할 수 있습니다.</p>
+</section>
