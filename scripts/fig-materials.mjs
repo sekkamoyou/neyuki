@@ -1,6 +1,6 @@
 import { hexToRgba } from './fig-vars.mjs'
 
-// Canvas에는 재질의 외관을 기록한다. 동적 배경·폴백은 CSS가 소유한다.
+// Canvas에는 재질의 외관을 기록한다. 동적 배경·폴백은 CSS가 담당한다.
 export function applyMaterial(graph, api, node, tokens, mode, runtime) {
 	let source = node.type === 'INSTANCE' ? node.mainComponent : node
 	while(source?.type === 'INSTANCE') source=source.mainComponent

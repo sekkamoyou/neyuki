@@ -61,7 +61,7 @@ export function buildMaterialExamples(graph, api, runtime, tokens) {
 				text(scene,`record-title-${i}`,['화면의 기본 구조','표면과 경계','다음 작업'][i],48+i*304,316,288,18,'text',mode,600)
 				text(scene,`record-meta-${i}`,'오늘 · 검토 중',48+i*304,350,288,15,'text-2',mode)
 			}
-			instance(scene,'Menu',{Kind:'actions',Material:enabled?'veil':'solid'},704,164,null,null,mode)
+			instance(scene,'Menu',{Kind:'actions',Material:enabled?'veil':'solid'},704,124,null,null,mode)
 		}
 		text(board,'reading-note','위: 색 번짐과 콘텐츠 층의 차이. 메뉴 뒤의 표지색과 가는 선이 비치는 정도를 비교한다.',24,578,2040,17,'text-2',mode)
 		text(board,'probe-heading','03  베일의 구성 · 동일한 관찰용 배경 위에서 비교',24,638,2040,24,'text',mode,600)
@@ -77,7 +77,8 @@ export function buildMaterialExamples(graph, api, runtime, tokens) {
 			text(probe,'probe-background-word','NEYUKI',20,66,440,64,'text-on-fill',mode,600)
 			if(i===1)make(probe,'tint-only',16,40,448,168,'material-veil',mode,12)
 			if(i===2) {
-				const blur=make(probe,'blur-only',16,40,448,168,'#00000000',mode,12)
+				// Figma는 채움이 완전히 투명하면 배경 흐림을 그리지 않는다.
+				const blur=make(probe,'blur-only',16,40,448,168,'#ffffff03',mode,12)
 				graph.updateNode(blur.id,{effects:[{type:'BACKGROUND_BLUR',radius:parseFloat(tokens.size['material-blur'].$value),color:{r:0,g:0,b:0,a:0},offset:{x:0,y:0},spread:0,visible:true}]})
 			}
 			if(i===3) {
@@ -98,10 +99,21 @@ export function checkMaterialExamples(api) {
 	for(const mode of ['light','dark']) {
 		const board=root.children.find(n=>n.name===`examples/${mode}`)
 		assert.ok(board)
-		assert.ok(board.children.find(n=>n.name==='material-before'))
-		assert.ok(board.children.find(n=>n.name==='material-after'))
+		for (const name of ['material-before', 'material-after']) {
+			const scene = board.children.find(n => n.name === name)
+			assert.ok(scene)
+			const menu = scene.children.find(n => n.name === 'example/Menu/actions')
+			const title = scene.children.find(n => n.name === 'record-title-2')
+			const cover = scene.children.find(n => n.name === 'record-cover-2')
+			const stripe = cover.children.find(n => n.name === 'cover-stripe-2')
+			assert.ok(menu.y + menu.height <= title.y, `${mode}/${name} 메뉴가 기록 제목을 가린다`)
+			assert.ok(menu.x < cover.x + stripe.x + stripe.width && menu.x + menu.width > cover.x + stripe.x && menu.y < cover.y + stripe.y + stripe.height && menu.y + menu.height > cover.y + stripe.y, `${mode}/${name} 메뉴가 표지의 줄무늬와 겹치지 않는다`)
+		}
 		assert.equal(board.children.filter(n=>n.name.startsWith('material-probe-')).length,4)
-		assert.ok(board.findAll(n=>n.name==='blur-only').some(n=>n.effects.some(e=>e.type==='BACKGROUND_BLUR'&&e.radius===12)))
+		const blur = board.findAll(n => n.name === 'blur-only')
+		assert.equal(blur.length, 1, `${mode} 흐림 표본 수 불일치`)
+		assert.ok(blur[0].effects.some(e => e.type === 'BACKGROUND_BLUR' && e.radius === 12 && e.visible), `${mode} 배경 흐림 유실`)
+		assert.ok(api.graph.getNode(blur[0].id).fills.some(p => p.visible && p.opacity >= .01), `${mode} 배경 흐림에 필요한 채움 유실`)
 	}
 	for(const node of root.findAll(()=>true))if(!node.name.startsWith('ring/')&&node.name!=='outline-ring')assert.ok(node.x>=0&&node.y>=0&&node.x+node.width<=node.parent.width+1&&node.y+node.height<=node.parent.height+1,`재질 예시 범위 넘침: ${node.name}`)
 }

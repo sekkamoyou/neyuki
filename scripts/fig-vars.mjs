@@ -11,7 +11,7 @@
 //      램프를 별칭으로 가리키지 않고 해석된 리터럴을 싣는다. 램프와의 관계는
 //      SCSS 가 계속 소유한다.
 //   2. FLOAT 는 float32 로 저장된다(1.78 → 1.7799999713897705). 읽을 때 반올림.
-//   3. 변수 ID 는 저장/로드마다 바뀐다. 이름으로만 주소지정한다.
+//   3. 변수 ID는 저장한 파일을 다시 열 때 바뀌므로 이름으로 찾는다.
 //   4. addMode 에 넘긴 modeId 도 재매핑된다. 모드는 이름으로 조회한다.
 
 export const MODE_VALUE = 'Value'
@@ -53,7 +53,7 @@ export function cleanNumber(value) {
  * Metrics    — 간격·형태·치수·모션·타입 수치. 단일 모드.
  *
  * 각 변수에 origin(어느 SCSS 맵의 어느 잎에서 왔는지)과 tier 를 붙인다.
- * tier A = 기계적으로 되돌린다. B = 사람 판단. C = 왕복 대상 아님.
+ * 등급 A는 자동으로 반영하고, B는 사람이 검토한다. C는 가져오기에서 제외한다.
  */
 export function buildCollections(tokens) {
 	const skipped = []

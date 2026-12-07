@@ -2,6 +2,8 @@
 export function updateLibraryInPlace(graph, api, runtime, previous, generated) {
 	const ids = new Map(), properties = new Map(), pairs = []
 	function key(node) {
+		// 아이콘 슬롯의 일련번호는 생성 순서에 따라 바뀐다.
+		if (node.name.startsWith('icon/')) return `${node.type}:${node.name.replace(/\/\d+$/, '')}`
 		if (node.type !== 'COMPONENT') return `${node.type}:${node.name}`
 		const values = { ...graph.getNode(node.id).componentPropertyValues }
 		if(values.Theme==='light')delete values.Theme
@@ -28,7 +30,7 @@ export function updateLibraryInPlace(graph, api, runtime, previous, generated) {
 		for (const child of [...target.children]) if (!retained.has(child.id)) {
 			// 공개된 변형이 사라지면 원본을 제거하지 않는다. 새 규약으로 이행할 때 명시적으로 정리한다.
 			if (child.type==='COMPONENT' && graph.getInstances(child.id).length) continue
-			child.remove()
+			graph.deleteNode(child.id)
 		}
 	}
 	plan(generated,previous)
@@ -42,7 +44,11 @@ export function updateLibraryInPlace(graph, api, runtime, previous, generated) {
 		data.componentPropertyAssignments = Object.fromEntries(Object.entries(data.componentPropertyAssignments).map(([id,value])=>[properties.get(id)??id,ids.get(value)??value]))
 		data.variantPropSpecs = data.variantPropSpecs.map(d=>({...d,id:properties.get(d.id)??d.id}))
 		graph.updateNode(target.id,data)
-		for (const [index,child] of source.children.entries()) graph.reorderChild(ids.get(child.id),target.id,index)
+	}
+	// 제목과 변형 세트는 새 표본의 순서대로 배치한다.
+	for (const [source,target] of pairs) for (const [index,child] of source.children.entries()) {
+		const id = ids.get(child.id)
+		if (graph.getNode(target.id).childIds[index] !== id) graph.reorderChild(id,target.id,index)
 	}
 	// Patterns도 신규 원본 대신 보존한 원본을 사용한다.
 	for (const node of [...graph.getAllNodes()]) if (node.type==='INSTANCE' && ids.has(node.componentId)) {

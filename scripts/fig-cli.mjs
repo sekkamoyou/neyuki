@@ -1,43 +1,79 @@
-// @open-pencil/cli 실행 헬퍼.
-//
-// 설치는 공식 문서대로 `bun add -g @open-pencil/cli`.
-//
-// 다만 패키지의 bin shim 이 `#!/usr/bin/env node` 로 시작하는데 내부에서
-// Bun.file() 을 쓴다. 그래서 그냥 `openpencil` 로 부르면 문서를 읽는 순간
-// "Bun is not defined" 로 죽는다(상류 문제, 0.13.2 기준). bun 의 --bun
-// 플래그가 shebang 을 무시하고 bun 런타임으로 강제하므로 그것을 쓴다.
+// OpenPencil CLI 실행과 .fig 파일 편집을 지원한다.
+// CLI의 실행 파일은 Node를 지정하지만 Bun API를 사용하는 버전이 있어 `--bun`으로 실행한다.
 
 import { execFileSync } from 'node:child_process'
 import { realpathSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
-import { createRequire } from 'node:module'
+import { createRequire, register } from 'node:module'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 
+let outlineLoaderRegistered = false
+
+function firstTtcFace(bytes) {
+	if (bytes.toString('ascii', 0, 4) !== 'ttcf') return bytes
+	// Menlo.ttc의 첫 번째 서체는 Regular다. 컬렉션을 읽지 못하는 윤곽 추출기에 단일 서체로 전달한다.
+	const directory = bytes.readUInt32BE(12)
+	const size = 12 + 16 * bytes.readUInt16BE(directory + 4)
+	const face = Buffer.concat([bytes.subarray(directory, directory + size), bytes])
+	for (let record = 12; record < size; record += 16) {
+		const table = face.readUInt32BE(record + 8) + size
+		face.writeUInt32BE(table, record + 8)
+		if (face.toString('ascii', record, record + 4) !== 'cmap') continue
+		// Unicode 매핑을 남기고 OpenType.js가 읽지 못하는 구형 Mac 형식을 건너뛴다.
+		const count = face.readUInt16BE(table + 2)
+		let kept = 0
+		for (let i = 0; i < count; i++) {
+			const entry = table + 4 + 8 * i
+			if (face.readUInt16BE(table + face.readUInt32BE(entry + 4)) === 6) continue
+			face.copy(face, table + 4 + 8 * kept++, entry, entry + 8)
+		}
+		face.writeUInt16BE(kept, table + 2)
+	}
+	return face
+}
+
 /** 설치된 MCP와 같은 버전의 공식 파일·JSX 저작 API를 쓴다. */
 export async function figRuntime() {
+	if (!outlineLoaderRegistered) {
+		register(new URL('./fig-opentype-loader.mjs', import.meta.url))
+		outlineLoaderRegistered = true
+	}
 	const require = createRequire(realpathSync(execFileSync('which', ['openpencil-mcp'], { encoding: 'utf8' }).trim()))
 	const modules = await Promise.all(['io', 'design-jsx', 'figma-api', 'layout', 'canvas', 'text'].map(
 		(name) => import(require.resolve(`@open-pencil/core/${name}`))
 	))
 	const runtime = Object.assign({}, ...modules)
 	Object.assign(runtime, await import(require.resolve('@open-pencil/scene-graph')))
+	const { withFigExportRuntime } = await import(require.resolve('@open-pencil/core'))
+	runtime.withFigExportRuntime = withFigExportRuntime
 
 	const assets = join(dirname(require.resolve('@open-pencil/core/package.json')), 'assets')
-	// macOS 설치 서체 경로만 지원한다. 다른 OS에서 생성할 때 host loader를 확장한다.
+	// macOS에 설치된 서체를 찾는다.
 	runtime.fontManager.setOnlineFontProviders({ google: false, fontsource: false })
 	runtime.fontManager.setHostFontLoader(async (family, style) => {
 		const name = `${family.replaceAll(' ', '')}-${style.replaceAll(' ', '')}`
 		for (const file of [join(homedir(), 'Library', 'Fonts', `${name}.ttf`), join(homedir(), 'Library', 'Fonts', `${name}.otf`), join('/System/Library/Fonts', `${family}.ttc`), join(assets, `${family}-${style}.ttf`)]) {
-			try { return new Uint8Array(await readFile(file)).buffer } catch (e) { if (e.code !== 'ENOENT') throw e }
+			try { return new Uint8Array(firstTtcFace(await readFile(file))).buffer } catch (e) { if (e.code !== 'ENOENT') throw e }
 		}
 		return null
 	})
 	return runtime
 }
 
-// 읽은 .fig의 raw GUID를 새 GUID와 섞지 않도록 공식 저작 업데이트로
-// 컴포넌트 속성 메타데이터의 재직렬화를 요청한다(0.15.1).
+export async function prepareFigLayout(runtime, renderer, graph, pageId) {
+	// 내보내기 준비가 끝난 뒤에도 글자 크기를 측정할 수 있게 한다.
+	return (await renderer.prepareForExport(graph, pageId, []))
+		?? runtime.installTextMeasurer((node, width) => renderer.measureTextNode(node, width))
+}
+
+export function authoredLineHeight(node) {
+	// 불러올 때 반올림될 수 있으므로 파일에 기록된 행간을 우선한다.
+	const height = node.source?.fig?.rawNodeFields?.lineHeight
+	return height?.units === 'PIXELS' ? height.value : node.lineHeight
+}
+
+// 불러온 GUID와 새 GUID가 섞이지 않도록 컴포넌트 속성을 다시 저장한다.
 export function normalizeComponentMetadata(graph, nodes) {
 	for (const node of nodes) for (const field of ['componentPropertyDefinitions', 'componentPropertyReferences', 'componentPropertyAssignments', 'variantPropSpecs']) {
 		const value = structuredClone(graph.getNode(node.id)[field])

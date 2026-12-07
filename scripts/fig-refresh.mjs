@@ -1,9 +1,9 @@
-// 저장된 사용자 인스턴스의 문구·배치·모드별 paint를 갱신한다. 원본 연결은 유지한다.
+// 저장된 인스턴스의 원본 연결을 유지하면서 문구, 배치, 모드별 색을 갱신한다.
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync, renameSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { figRuntime, normalizeComponentMetadata } from './fig-cli.mjs'
+import { figRuntime, normalizeComponentMetadata, prepareFigLayout } from './fig-cli.mjs'
 import { applyMaterial } from './fig-materials.mjs'
 
 export function syncTextReferences(graph,api,runtime) {
@@ -34,7 +34,7 @@ export function reapplyProperties(graph,api,runtime) {
 			for(const target of instance.findAll(n=>graph.getNode(n.id).componentPropertyReferences.some(r=>r.propertyId===id&&r.field===field))) {
 				const key=field==='TEXT'?'text':'visible',value=field==='TEXT'?String(property.value):property.value
 				graph.updateNode(target.id,{[key]:value});runtime.recordInstanceOverride(graph,target.id,[key])
-				// 外側に公開した文言と内側の同じ文言を同じ値に保つ。
+				// 바깥에 공개한 문구와 중첩 인스턴스의 문구를 같은 값으로 맞춘다.
 				if(field==='TEXT')for(let owner=target.parent;owner;owner=owner.parent)if(owner.type==='INSTANCE') {
 					const refs=graph.getNode(target.id).componentPropertyReferences.filter(r=>r.field==='TEXT')
 					const ids=new Set(Object.keys(owner.componentProperties).filter(k=>owner.componentProperties[k].type==='TEXT').map(k=>k.slice(k.indexOf('#')+1)))
@@ -50,6 +50,7 @@ export function reapplyProperties(graph,api,runtime) {
 export function refreshNodes(graph, api, runtime, tokens, root = api.root, settle = true) {
 	const nodes = root.type === 'DOCUMENT' ? api.root.children.flatMap(p => p.findAll(() => true)) : [root, ...root.findAll(() => true)]
 	const semantic = api.getLocalVariableCollections().find(c => c.name === 'Semantic')
+	const darkMode = semantic.modes.find(m => m.name === 'Dark').modeId
 	const roles = { Menu: 'popup', Tooltip: 'popup', Toast: 'popup', Sheet: 'overlay', Dialog: 'modal', menu: 'popup', tooltip: 'popup', toast: 'popup', sheet: 'overlay', dialog: 'modal' }
 	const change = (node, fields) => {
 		const data=graph.getNode(node.id)
@@ -59,7 +60,7 @@ export function refreshNodes(graph, api, runtime, tokens, root = api.root, settl
 	}
 	for (const node of nodes) {
 		let data = graph.getNode(node.id)
-		// core의 중첩 복사는 source INSTANCE를 componentId로 쓴다. 실제 원본과 복사 매핑을 분리한다.
+		// 복사한 중첩 인스턴스의 대응 관계와 실제 컴포넌트 참조를 분리한다.
 		if (node.type === 'INSTANCE') {
 			let main = graph.getNode(data.componentId)
 			const visited = new Set()
@@ -76,10 +77,19 @@ export function refreshNodes(graph, api, runtime, tokens, root = api.root, settl
 				data = graph.getNode(node.id)
 			}
 			if(main?.type==='COMPONENT') {
+				// 원본에 지정한 미리보기 모드가 인스턴스의 상속을 막지 않게 한다.
+				if (main.componentPropertyValues.Theme && data.variableModes[semantic.id] && !runtime.hasInstanceOverride(graph, node.id, 'variableModes')) {
+					const variableModes = { ...data.variableModes }
+					delete variableModes[semantic.id]
+					graph.updateNode(node.id, { variableModes })
+				}
 				const definitions=graph.getNode(main.parentId)?.componentPropertyDefinitions??[]
 				const assignments={...data.componentPropertyAssignments,...Object.fromEntries(definitions.filter(d=>d.type==='VARIANT').map(d=>[d.id,main.componentPropertyValues[d.name]]))}
 				if(JSON.stringify(assignments)!==JSON.stringify(data.componentPropertyAssignments)) graph.updateNode(node.id,{componentPropertyAssignments:assignments})
 			}
+		}
+		if (node.type === 'COMPONENT' && node.parent?.parent?.name === `library/${node.parent.name}` && data.componentPropertyValues.Theme === 'dark' && data.variableModes[semantic.id] !== darkMode) {
+			graph.updateNode(node.id, { variableModes: { ...data.variableModes, [semantic.id]: darkMode } })
 		}
 		const modeId = graph.getNodeVariableModeId(node.id, semantic.id)
 		const mode = semantic.modes.find(m => m.modeId === modeId).name.toLowerCase()
@@ -98,17 +108,6 @@ export function refreshNodes(graph, api, runtime, tokens, root = api.root, settl
 				return refreshNodes(graph,api,runtime,tokens,root,settle)
 			}
 		}
-		for (const paint of ['fills', 'strokes']) {
-			let changed = false
-			const value = data[paint].map((p, i) => {
-				const id = data.boundVariables[`${paint}/${i}/color`]
-				const resolved = id && graph.resolveColorVariableForNode(node.id, id)
-				if (!resolved || Math.abs(p.opacity - resolved.a) < .00001) return p
-				changed = true
-				return { ...p, opacity: resolved.a }
-			})
-			if (changed) change(node, { [paint]: value })
-		}
 		const family = node.type === 'INSTANCE' ? node.mainComponent?.parent?.name : node.name
 		const role = roles[family]
 		if (role) change(node, { effects: [...data.effects.filter(e => e.type !== 'DROP_SHADOW'), ...tokens.shadow[mode][role].$value.map(e => {
@@ -116,6 +115,16 @@ export function refreshNodes(graph, api, runtime, tokens, root = api.root, settl
 			return { type: 'DROP_SHADOW', color: { r: ch(0), g: ch(2), b: ch(4), a: ch(6) }, offset: { x: parseFloat(e.offsetX), y: parseFloat(e.offsetY) }, radius: parseFloat(e.blur), spread: parseFloat(e.spread), visible: true, blendMode: 'NORMAL' }
 		})] })
 		applyMaterial(graph,api,node,tokens,mode,runtime)
+		for (const paint of ['fills', 'strokes']) {
+			const value = data[paint].map((p, i) => {
+				const id = data.boundVariables[`${paint}/${i}/color`]
+				const resolved = id && graph.resolveColorVariableForNode(node.id, id)
+				if (p.type !== 'SOLID' || !resolved) return p
+				const { a: opacity, ...rgb } = resolved
+				return { ...p, color: { ...rgb, a: 1 }, opacity }
+			})
+			if (JSON.stringify(data[paint]) !== JSON.stringify(value)) change(node, { [paint]: value })
+		}
 		if (node.type !== 'TEXT' || data.sharedStyleType) continue
 		const measured = data.text ? runtime.getTextMeasurer()(data, data.textAutoResize === 'WIDTH_AND_HEIGHT' ? 1e6 : Math.max(1, data.width)) : { width:0,height:0 }
 		assert.ok(measured, `텍스트 서체를 측정하지 못했다: ${node.name}/${data.fontFamily}/${data.fontWeight}`)
@@ -123,7 +132,7 @@ export function refreshNodes(graph, api, runtime, tokens, root = api.root, settl
 		const height = data.textAutoResize === 'NONE' ? data.height : measured.height
 		if (Math.abs(width - data.width) > .01 || Math.abs(height - data.height) > .01) change(node, { width, height, derivedLayout: { ...data.derivedLayout, width, height } })
 	}
-	// imported derivedLayout가 편집한 라벨을 이전 폭으로 고정하지 않게 갱신한다.
+	// 불러온 배치 크기가 편집한 라벨을 이전 폭에 가두지 않도록 갱신한다.
 	for (const node of [...nodes].reverse().filter(n => ['HORIZONTAL', 'VERTICAL'].includes(n.layoutMode))) {
 		const d = graph.getNode(node.id), horizontal = d.layoutMode === 'HORIZONTAL'
 		const children = graph.getChildren(node.id).filter(n => n.visible && n.layoutPositioning !== 'ABSOLUTE')
@@ -142,7 +151,7 @@ export function refreshNodes(graph, api, runtime, tokens, root = api.root, settl
 			graph.updateNode(node.id,{pluginData})
 		}
 		runtime.computeLayout(graph, node.id)
-		// imported FRAME끼리는 core가 과거 x/y를 유지한다. 편집된 내용으로 flow 위치도 갱신한다.
+		// 불러온 프레임의 자식 위치도 편집된 내용에 맞춰 다시 계산한다.
 		const current=graph.getNode(node.id), main=horizontal?'width':'height',cross=horizontal?'height':'width'
 		const start=horizontal?current.paddingLeft:current.paddingTop,end=horizontal?current.paddingRight:current.paddingBottom
 		const crossStart=horizontal?current.paddingTop:current.paddingLeft,crossEnd=horizontal?current.paddingBottom:current.paddingRight
@@ -160,14 +169,17 @@ export function refreshNodes(graph, api, runtime, tokens, root = api.root, settl
 	}
 	for (const node of nodes.filter(n => ['underline', 'tab-indicator', 'loading-spinner', 'outline-ring'].includes(n.name) || n.name.startsWith('ring/'))) {
 		const p = node.parent
-		if (node.name === 'underline') { node.resize(p.children.find(n => n.type === 'TEXT').width, 1); node.constraints = { horizontal: 'STRETCH', vertical: 'MAX' } }
-		else if (node.name === 'tab-indicator') { node.x = 16; node.resize(Math.max(1, p.width - 32), 2) }
-		else if (node.name === 'loading-spinner') { node.x = (p.width - node.width) / 2; node.y = (p.height - node.height) / 2 }
-		else { const outset = node.name.startsWith('ring/fld/') ? 3 : 4; node.x = -outset; node.y = -outset; node.resize(p.width + outset * 2, p.height + outset * 2) }
-		runtime.recordInstanceOverride(graph, node.id, ['x','y','width','height'])
+		// 부모의 배치 크기에 맞춰 표시선, 스피너, 초점 링의 위치를 갱신한다.
+		if (node.name === 'underline') change(node, { width: p.children.find(n => n.type === 'TEXT').width, height: 1 })
+		else if (node.name === 'tab-indicator') change(node, { x: 16, width: Math.max(1, p.width - 32), height: 2 })
+		else if (node.name === 'loading-spinner') change(node, { x: (p.width - node.width) / 2, y: (p.height - node.height) / 2 })
+		else {
+			const outset = node.name.startsWith('ring/fld/') ? 3 : 4
+			change(node, { x: -outset, y: -outset, width: p.width + outset * 2, height: p.height + outset * 2 })
+		}
 	}
 	runtime.computeAllLayouts(graph)
-	// core는 imported generated text의 실제 높이를 레이아웃 패스 끝에서 반영한다.
+	// 불러온 표본의 실제 글자 높이는 첫 배치 계산이 끝난 뒤에 반영된다.
 	if(settle) { syncTextReferences(graph,api,runtime); reapplyProperties(graph,api,runtime); refreshNodes(graph,api,runtime,tokens,root,false) }
 }
 
@@ -179,7 +191,7 @@ export async function refreshFile(file = resolve('neyuki.fig')) {
 	const ck = await runtime.initCanvasKit(), renderer = new runtime.SkiaRenderer(ck, ck.MakeSurface(1,1))
 	await renderer.loadFonts()
 	for (const [family, styles] of [['Pretendard JP', ['Regular','Medium','SemiBold']], ['Menlo',['Regular']]]) for (const style of styles) assert.ok(await runtime.fontManager.loadFont(family, style))
-	const restore = await renderer.prepareForExport(graph, graph.getPages()[0].id, [])
+	const restore = await prepareFigLayout(runtime, renderer, graph, graph.getPages()[0].id)
 	const allInstances=api.root.children.flatMap(p=>p.findAll(n=>n.type==='INSTANCE'))
 	const preserved=n=>Object.fromEntries(Object.entries(n.componentProperties).filter(([key,p])=>p.type!=='VARIANT'||key!=='Theme'))
 	const before = allInstances.filter(n=>graph.getNode(n.id).source.id).map(n => ({ id:n.id, family:n.mainComponent?.parent?.name, props:preserved(n) }))
@@ -189,6 +201,8 @@ export async function refreshFile(file = resolve('neyuki.fig')) {
 	const { data } = await new runtime.IORegistry(runtime.BUILTIN_IO_FORMATS).writeDocument('fig',graph)
 	const checked = new runtime.FigmaAPI(await runtime.parseFigFile(data,{populate:'all'}))
 	assert.equal(checked.root.children.flatMap(p=>p.findAll(n=>n.type==='INSTANCE')).length,allInstances.length)
+	const styles = doc => runtime.getSharedStyles(doc, 'text').map(({ id, name }) => [id, name])
+	assert.deepEqual(styles(checked.graph), styles(graph), '텍스트 스타일 또는 ID가 바뀌었다')
 	writeFileSync(`${file}.next`,data); renameSync(`${file}.next`,file); restore()
 	console.log('fig-refresh: 인스턴스 원본·속성을 유지하며 텍스트·배치·모드별 표현 저장')
 }

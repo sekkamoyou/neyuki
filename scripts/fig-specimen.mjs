@@ -6,13 +6,12 @@
 //
 // ── 값을 변수에 묶는다 ──────────────────────────────────────
 //
-// 노드의 fill·stroke·cornerRadius·width·fontSize 등을 변수에 바인딩한다
-// 바인딩은 .fig 저장을 견딘다. 표본의 기하를 갱신하려면 다시 생성한다.
+// 노드의 채움, 테두리, 모서리 반경, 너비, 글자 크기 등을 변수에 연결한다.
+// 연결은 .fig에 저장된다. 표본의 크기와 배치를 갱신하려면 다시 생성한다.
 //
 // JSX 리터럴과 변수 바인딩을 함께 기록하고 저장 후 다시 읽어 검증한다.
 //
-// 별칭(VARIABLE_ALIAS)은 다르다 — 그건 저장을 견디지 못하므로 Semantic 은
-// Primitives 를 가리키지 않고 리터럴 값을 갖는다(DESIGN.md).
+// 저장 과정에서 변수 별칭이 유실되므로 Semantic에는 실제 값을 기록한다(DESIGN.md).
 //
 // Semantic 컬렉션에 Light/Dark 모드가 있으므로 한 패널만으로도 모드 전환이
 // 되지만, 두 모드를 나란히 보는 편이 비교에 낫다.
@@ -23,7 +22,8 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
 import { withSession, call, callJson } from './fig-mcp.mjs'
-import { figRuntime, normalizeComponentMetadata } from './fig-cli.mjs'
+import { authoredLineHeight, figRuntime, normalizeComponentMetadata, prepareFigLayout } from './fig-cli.mjs'
+import { patchFigCompatibility } from './fig-compat.mjs'
 import { checkSpecimen } from './fig-specimen-check.mjs'
 import { buildLibrary } from './fig-library.mjs'
 import { buildMaterialExamples } from './fig-material-examples.mjs'
@@ -110,8 +110,7 @@ const PANEL_W = SECTION_W + 2 * space('12')
 const esc = (s) => String(s).replace(/[{}<>]/g, '')
 
 // ── 바인딩 수집 ─────────────────────────────────────────────
-// 노드에 고유한 이름을 주고 (이름, 필드, 변수) 를 모아 둔다. render 뒤에
-// node_tree 로 이름→id 를 한 번에 받아 bind_variable 을 건다.
+// 노드 이름, 필드, 변수를 모아 두고 렌더링이 끝나면 이름으로 노드를 찾아 연결한다.
 
 let bindings = []
 
@@ -124,7 +123,7 @@ function bound(name, fields) {
 }
 
 const label = (text, c, t = 'caption', v = null, id = null, width = null, weight = type(t).weight) =>
-	`<Text ${id ? `name="${bound(id, { fill: v, fontSize: `type-${t}-size` })}" ` : ''}${width ? `w={${width}} textAutoResize="height"` : 'textAutoResize="width"'} size={${type(t).size}} weight={${weight}} color="${c}"${typeAttrs(t)}>${esc(t === 'meta-label' ? text.toUpperCase() : text)}</Text>`
+	`<Text ${id ? `name="${bound(id, { fill: v, fontSize: `type-${t}-size` })}" ` : ''}${width ? `w={${width}} textAutoResize="height"` : 'textAutoResize="width"'} size={${type(t).size}} weight={${weight}} color="${c}"${typeAttrs(t)}>{${JSON.stringify(esc(t === 'meta-label' ? text.toUpperCase() : text))}}</Text>`
 
 function swatch(name, value, t) {
 	const chip = bound(`sw/${name}`, {
@@ -170,15 +169,17 @@ const SAMPLES = {
 	'feed-title': '램프를 직접 참조하지 않는 이유',
 	'card-title': '오버라이드 계약 (Override contract)',
 	'article-body': '根雪는 겨울을 지나 남아 다음 눈을 받치는 바닥층이다. 같은 디자인 언어가 다양한 프로젝트의 바탕이 된다.\nThe base that outlasts winter supports the next layer of snow.\n根雪は冬を越えて残り、次に積もる雪を支える。',
-	'ui-body': '컨트롤과 UI 문안의 기본 크기. Default interface copy.\n名前を入力して、変更を保存する。',
+	'ui-body': '컨트롤과 UI 문구의 기본 크기. Default interface copy.\n名前を入力して、変更を保存する。',
 	caption: '보조 설명과 캡션. Notes and captions.',
 	'meta-label': 'UPDATED · YYYY-MM-DD',
 	'data-value': '1,120 / 540'
 }
 
 function button(key, text, t, vars, state = 'default', small = false) {
+	const base = vars.base ?? vars.bg
 	const box = bound(`btn/${key}`, {
-		fill: vars.bg,
+		fill: base,
+		'fills/1/color': vars.base ? vars.bg : null,
 		stroke: vars.stroke,
 		cornerRadius: 'radius-sm',
 		height: small ? 'space-8' : 'tap',
@@ -187,7 +188,7 @@ function button(key, text, t, vars, state = 'default', small = false) {
 	const lbl = bound(`btnt/${key}`, { fill: vars.fg, fontSize: small ? 'type-caption-size' : 'type-ui-body-size' })
 	// CSS 는 padding: 0 var(--space-4) — 세로 padding 이 없고 높이는 --tap 이
 	// 만든다. 균일 p 를 쓰면 세로가 과제약되어 여백이 어긋난다.
-	return `<Frame name="${box}" w="hug" h={${small ? space('8') : num(tokens.size.tap.$value)}} flex="row" items="center" justify="center" gap={${space('1-5')}} px={${space(small ? '3' : '4')}} ${vars.bg ? `bg="${t[vars.bg]}"` : ''} rounded={${radius('sm')}} ${vars.stroke ? `stroke="${t[vars.stroke]}"` : ''}>
+	return `<Frame name="${box}" w="hug" h={${small ? space('8') : num(tokens.size.tap.$value)}} flex="row" items="center" justify="center" gap={${space('1-5')}} px={${space(small ? '3' : '4')}} ${base ? `bg="${t[base]}"` : ''} rounded={${radius('sm')}} ${vars.stroke ? `stroke="${t[vars.stroke]}"` : ''}>
   <Text name="${lbl}" size={${type(small ? 'caption' : 'ui-body').size}} weight={600} color="${t[vars.fg]}"${typeAttrs(small ? 'caption' : 'ui-body')}>${esc(text)}</Text>
 </Frame>`
 }
@@ -253,7 +254,7 @@ function buttonStates(t) {
 				: variant === 'primary'
 				? { bg: state === 'hover' ? 'accent-hover' : state === 'pressed' ? 'accent-press' : 'accent', fg: 'text-on-fill', stroke: null }
 				: variant === 'secondary'
-					? { bg: state === 'pressed' ? 'control-press' : state === 'hover' ? 'control-hover' : 'surface', fg: active ? 'text' : 'text-2', stroke: 'border' }
+					? { bg: state === 'pressed' ? 'control-press' : state === 'hover' ? 'control-hover' : 'surface', base: active ? 'surface' : null, fg: 'text', stroke: 'border' }
 					: { bg: active ? 'danger' : 'danger-soft', fg: active ? 'danger-on-fill' : 'danger', stroke: null }
 			const control = button(`${variant}/${state}`, '변경 저장', t, vars, state)
 			return col(label(state, t['text-2']) + (state === 'focus' ? focusRing(control) : control))
@@ -289,7 +290,7 @@ function field(state, t, key = state, control = 'input') {
   ${label(state, t['text-2'])}
   ${label('표시 이름', t['text-2'], 'caption', 'text-2', `${id}/label`, null, 600)}
   ${focus ? focusRing(input) : input}
-  ${label(invalid ? '이름을 입력해 주세요.' : '피드에 보이는 이름이다.', t[invalid ? 'danger' : 'text-3'], 'caption', invalid ? 'danger' : 'text-3', `${id}/hint`)}
+  ${label(invalid ? '이름을 입력해 주세요.' : '피드에 표시할 이름을 입력해 주세요.', t[invalid ? 'danger' : 'text-3'], 'caption', invalid ? 'danger' : 'text-3', `${id}/hint`)}
 </Frame>`
 }
 
@@ -366,7 +367,7 @@ function panel(mode) {
 				label('button', t['text-3'], 'meta-label') +
 					row(
 						button('primary', '주 행위', t, { bg: 'accent', fg: 'text-on-fill', stroke: null }) +
-							button('secondary', '보조', t, { bg: 'surface', fg: 'text-2', stroke: 'border' }) +
+							button('secondary', '보조', t, { bg: 'surface', fg: 'text', stroke: 'border' }) +
 							button('danger', '삭제', t, { bg: 'danger-soft', fg: 'danger', stroke: null }) +
 							button('small', '밀집 · sm', t, { bg: 'accent', fg: 'text-on-fill', stroke: null }, 'default', true),
 						space('2'),
@@ -407,7 +408,7 @@ function panel(mode) {
 		'크기: 기본 터치 대상은 44px이다. 버튼은 15px, sm 버튼과 배지는 caption 13.5px이다. 11px mono는 메타데이터에 쓴다.',
 		'상태: 미선택 칩은 흐리지 않는다. 선택한 칩은 hover·press에도 선택색을 유지한다. 비활성 버튼은 중립색이다.',
 		'타입: 제목은 반응형 최대 크기를 표시한다. 본문은 읽기 폭 540px에서 한국어·영어·일본어 줄바꿈을 비교한다.',
-		'편집: 변수 편집 후 파일을 저장한다. npm run fig:pull && npm run build && npm run fig:specimen. 상태 표본은 CSS 레시피를 설명하며 동작은 CSS가 소유한다.'
+		'편집: 변수 편집 후 파일을 저장한다. npm run fig:pull && npm run build && npm run fig:specimen. 상태 표본은 CSS 레시피를 설명하며 동작은 CSS가 담당한다.'
 	].map((text) => label(text, t['text-2'], 'ui-body', null, null, SECTION_W - 2 * space('8'))).join(''))
 
 	const rootId = bound(`neyuki/${mode}`, { fill: 'bg', itemSpacing: 'space-8' })
@@ -455,7 +456,7 @@ async function generate() {
 			if (!await fontManager.loadFont(family, style)) throw new Error(`서체 파일을 읽지 못했다: ${family} ${style}`)
 		}
 	}
-	const restoreTextMeasurer = await renderer.prepareForExport(graph, page.id, [])
+	const restoreTextMeasurer = await prepareFigLayout(runtime, renderer, graph, page.id)
 	let count = 0
 	async function finishRoot(root, mode) {
 		const modeId = semantic.modes.find((m) => m.name.toLowerCase() === mode).modeId
@@ -478,11 +479,16 @@ async function generate() {
 			const field = b.field === 'fill' ? 'fills/0/color' : b.field === 'stroke' ? 'strokes/0/color' : b.field
 			const id = nodes.get(b.name), variable = variables.get(b.variable)
 			if (!id || !variable) throw new Error(`바인딩 대상이 없다: ${b.name}.${field} → ${b.variable}`)
+			if (field === 'fills/1/color') {
+				const [base] = graph.getNode(id).fills
+				graph.updateNode(id, { fills: [base, { ...base }] })
+			}
 			figma.bindVariable(id, field, variable)
-			if (/-(soft(?:-hover|-press)?|ring)$/.test(b.variable)) {
-				const alpha = figma.getVariableById(variable).valuesByMode[modeId].a
-				const key = b.field === 'stroke' ? 'strokes' : 'fills'
-				graph.updateNode(id, { [key]: graph.getNode(id)[key].map((paint) => ({ ...paint, opacity: alpha })) })
+			const paint = /^(fills|strokes)\/(\d+)\/color$/.exec(field)
+			if (paint) {
+				const [, key, index] = paint
+				const alpha = figma.getVariableById(variable).valuesByMode[modeId]?.a ?? 1
+				graph.updateNode(id, { [key]: graph.getNode(id)[key].map((value, i) => i === Number(index) ? { ...value, opacity: alpha } : value) })
 			}
 			count += 1
 		}
@@ -502,8 +508,22 @@ async function generate() {
 	for(const [name,token] of Object.entries(tokens.typography)) {
 		const v=token.$value
 		let node=[...graph.getAllNodes()].find(n=>n.sharedStyleType==='TEXT'&&n.name===`ny/${name}`)
-		if(!node) node=graph.createNode('TEXT',stylePage.id,{name:`ny/${name}`,sharedStyleType:'TEXT',internalOnly:true})
-		graph.updateNode(node.id,{fontFamily:v.fontFamily.includes('ui-monospace')?MONO:FONT,fontSize:num(v.fontSize),fontWeight:type(name).weight,lineHeight:num(v.fontSize)*v.lineHeight,letterSpacing:num(v.letterSpacing??'0')*num(v.fontSize)})
+		const size = num(v.fontSize)
+		const values = {
+			fontFamily: v.fontFamily.includes('ui-monospace') ? MONO : FONT,
+			fontSize: size,
+			fontWeight: type(name).weight,
+			lineHeight: Math.fround(size * v.lineHeight),
+			letterSpacing: Math.fround(num(v.letterSpacing ?? '0') * size)
+		}
+		if (!node) node = graph.createNode('TEXT', stylePage.id, { name: `ny/${name}`, sharedStyleType: 'TEXT', internalOnly: true })
+		if (!node.source.id) graph.updateNode(node.id, { source: { ...node.source, id: `style:${node.id}` } })
+		if (Object.entries(values).some(([key, value]) => node[key] !== value)) graph.updateNode(node.id, values)
+	}
+	const styles = runtime.getSharedStyles(graph,'text')
+	for(const node of graph.getAllNodes()) if(node.type==='TEXT' && !node.sharedStyleType) {
+		const style=styles.find(s=>{const d=graph.getNode(s.nodeId);return d.fontFamily===node.fontFamily&&d.fontWeight===node.fontWeight&&d.fontSize===node.fontSize&&Math.abs(authoredLineHeight(d)-authoredLineHeight(node))<.01&&Math.abs(d.letterSpacing-node.letterSpacing)<.01})
+		if(style && node.textStyleId!==style.id) graph.updateNode(node.id,{textStyleId:style.id})
 	}
 	computeAllLayouts(graph)
 	computeAllLayouts(graph) // 인스턴스 텍스트를 측정한 뒤 부모 영역도 다시 배치한다.
@@ -514,7 +534,7 @@ async function generate() {
 	const first = await io.writeDocument('fig', graph)
 	const loaded = await parseFigFile(first.data, { populate: 'all' })
 	const loadedAPI = new FigmaAPI(loaded)
-	// core가 첫 파일에 fixed 크기를 물질화해도 저작한 hug/fill 규칙은 보존한다.
+	// 첫 저장에서 크기가 고정값으로 기록될 수 있으므로 원래 자동 크기 규칙을 복구한다.
 	function restoreLayout(source,target) {
 		const data=graph.getNode(source.id)
 		if(data.layoutMode!=='NONE') loaded.updateNode(target.id,{primaryAxisSizing:data.primaryAxisSizing,counterAxisSizing:data.counterAxisSizing,layoutGrow:data.layoutGrow,layoutAlignSelf:data.layoutAlignSelf})
@@ -523,13 +543,7 @@ async function generate() {
 		for(const child of source.children){const match=children.get(`${child.type}:${child.name}`)?.shift();if(match)restoreLayout(child,match)}
 	}
 	for(const p of figma.root.children){const target=loadedAPI.root.children.find(n=>n.name===p.name);if(target)restoreLayout(p,target)}
-	const styles = runtime.getSharedStyles(loaded,'text')
-	for(const node of loaded.getAllNodes()) if(node.type==='TEXT' && !node.sharedStyleType) {
-		const style=styles.find(s=>{const d=loaded.getNode(s.nodeId);return d.fontFamily===node.fontFamily&&d.fontWeight===node.fontWeight&&d.fontSize===node.fontSize&&Math.abs(d.lineHeight-node.lineHeight)<.01&&Math.abs(d.letterSpacing-node.letterSpacing)<.01})
-		if(style) loaded.updateNode(node.id,{textStyleId:style.id})
-	}
-	// 0.15.1은 새 auto-layout 텍스트를 HEIGHT로 저장한다. 실제 .fig 원천이
-	// 생긴 뒤 원래 resize를 복구하면 인스턴스 라벨 편집도 폭에 맞게 재배치된다.
+	// 인스턴스의 문구를 편집할 때 크기가 자동으로 바뀌도록 원래 설정을 복구한다.
 	const library = figma.root.children.find(p => p.name === 'Components').children.find(n => n.name === 'neyuki/library')
 	const original = new Map(library.findAll(n => n.type === 'COMPONENT').map(n => [`${n.parent.name}/${n.name}`, n]))
 	const loadedLibrary = loadedAPI.root.children.find(p => p.name === 'Components').children.find(n => n.name === 'neyuki/library')
@@ -567,21 +581,33 @@ async function generate() {
 		instance.setProperties(Object.fromEntries(Object.entries(instance.componentProperties).filter(([, p]) => ['TEXT','BOOLEAN'].includes(p.type)).map(([name, p]) => [name, p.value])))
 		computeLayout(loaded, instance.id)
 	}
-	// 인스턴스 sync가 원본의 이펙트를 복사하므로 모드별 오버라이드를 복구한다.
+	// 인스턴스를 동기화할 때 원본의 효과를 복사하므로 모드별 효과를 다시 적용한다.
 	for (const frame of patternRoots) applyLibraryShadows(frame, frame.name.endsWith('/dark') ? 'dark' : 'light')
 	refreshNodes(loaded,loadedAPI,runtime,tokens)
+	// 원본 아이콘의 기본색이 중첩 인스턴스의 상태 색을 덮지 않도록 따로 기록한다.
+	const iconColors = new Map(loadedAPI.getLocalVariables().map(v => [v.name, v.id]))
+	for (const root of [loadedLibrary, ...patternRoots]) for (const glyph of root.findAll(n => n.type === 'INSTANCE' && n.mainComponent?.parent?.name === 'Icon')) {
+		if (!glyph.parent.name.startsWith('icon/')) continue
+		const color = iconColors.get(glyph.parent.name.split('/')[2])
+		for (const shape of glyph.findAll(n => n.strokes.length)) {
+			loadedAPI.bindVariable(shape.id, 'strokes/0/color', color)
+			runtime.recordInstanceOverride(loaded, shape.id, ['boundVariables'])
+		}
+	}
+	refreshNodes(loaded,loadedAPI,runtime,tokens,loadedAPI.root,false)
 	computeAllLayouts(loaded)
 	checkSpecimen(loadedAPI, tokens)
 	// 재저장 시 원본의 raw 속성 GUID와 새 GUID가 섞이지 않게 공식 저작
 	// 업데이트로 컴포넌트 메타데이터를 다시 직렬화하도록 표시한다.
 	normalizeComponentMetadata(loaded, [loadedLibrary, ...patternRoots].flatMap(frame => frame.findAll(() => true)))
 	const result = await io.writeDocument('fig', loaded)
-	writeFileSync(staged, result.data)
-	const saved = await parseFigFile(result.data, { populate: 'all' })
+	const compatible = await patchFigCompatibility(result.data)
+	const saved = await parseFigFile(compatible, { populate: 'all' })
 	for (const instance of new FigmaAPI(saved).root.children.find(p => p.name === 'Patterns').findAll(n => n.type === 'INSTANCE')) computeLayout(saved, instance.id)
 	computeAllLayouts(saved)
 	checkSpecimen(new FigmaAPI(saved), tokens)
 	restoreTextMeasurer()
+	writeFileSync(staged, compatible)
 	renameSync(staged, figPath)
 
 	console.log(`fig-specimen: 라이트·다크 표본 저장. ${FONT} / ${MONO}, 바인딩 ${count}건. 저장 후 재검증 완료.`)
