@@ -15,14 +15,13 @@
 </section>
 
 <section class="section">
-	<h2>OpenPencil 라이브러리</h2>
+	<h2>neyuki.fig 구성</h2>
 	<ul class="list">
 		<li><strong>neyuki</strong>에서 토큰 표본을, <strong>Components</strong>에서 26개 컴포넌트 세트와 333개 변형을 확인할 수 있습니다.</li>
 		<li><strong>Patterns</strong>는 라이트·다크 화면 조합과 배치, 확장 도판, 360px 모바일 폼을 제공합니다.</li>
 		<li><strong>Materials</strong>에서는 재질 적용 전후를 비교하고 불투명도와 흐림 효과를 각각 볼 수 있습니다.</li>
 	</ul>
-	<p class="note">화면을 구성할 프레임에 컴포넌트 인스턴스를 배치한 뒤 Tone, Size, State를 선택하고 Label, Value, Description을 편집합니다. Semantic 모드는 상위 프레임에서 지정하며, 아이콘은 Lucide 원본을 사용합니다.</p>
-	<p class="note">표본을 다시 만들려면 앱에서 변경 내용을 저장한 뒤 <code>npm run fig:specimen -- --offline</code>을 실행해 주세요. 기존 인스턴스의 원본 연결과 속성 ID를 유지한 채 라이브러리를 갱신합니다. 캔버스에서 바꾼 스타일을 CSS에도 적용하려면 SCSS를 수정합니다.</p>
+	<p class="note">Figma나 OpenPencil에서 <code>neyuki.fig</code>를 열어 바로 사용할 수 있습니다. 화면 프레임에 컴포넌트 인스턴스를 배치한 뒤 Tone, Size, State를 선택하고 Label, Value, Description을 편집해 주세요. Semantic 모드는 상위 프레임에서 지정하며, 아이콘은 Lucide 원본을 사용합니다.</p>
 	<p class="note">키보드 이동, 비동기 상태, 초점 동작은 <a class="ny-link" href="{base}/patterns/">Patterns</a>와 <a class="ny-link" href="{base}/navigation/">Navigation</a>에서 확인할 수 있습니다.</p>
 </section>
 
@@ -146,10 +145,4 @@
 		<code>clamp()</code>를 사용하는 타입 크기(<code>display-lede</code>, <code>page-title</code>)는
 		데스크톱 기준 최댓값을 <code>$value</code>에, 원래 수식을 <code>$extensions.neyuki.responsive</code>에 저장합니다.
 	</p>
-</section>
-
-<section class="section">
-	<h2>편집 후 갱신과 검사</h2>
-	<p class="note">앱에서 라벨이나 모드를 편집한 뒤 저장하고 <code>npm run fig:refresh</code>를 실행합니다. 원본 연결과 속성을 유지하면서 OpenPencil의 텍스트 캐시, 투명도, 효과를 갱신합니다.</p>
-	<p class="note">저장한 파일을 다시 열어 확인해 주세요. <code>npm run fig:check</code>로 긴 문구, 새 다크 모드, 중첩된 원본 연결, 타입 스타일도 검사할 수 있습니다.</p>
 </section>

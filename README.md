@@ -21,7 +21,7 @@ tokens.json     Figma·도구 연동용 토큰 산출물
 tokens.dtcg.json  W3C DTCG 2025.10 교환용 토큰
 neyuki.fig      Figma 호환 디자인 파일 (컴포넌트 라이브러리 및 표본)
 docs/           neyuki를 적용한 SvelteKit 문서와 데모 사이트
-scripts/        빌드, 대비·공개 표면·DTCG·네이티브·디자인 파일 검사
+scripts/        빌드, 대비·공개 표면·DTCG·네이티브 토큰 검사
 DESIGN.md       토큰, 프리미티브, 레이아웃, 접근성, 토큰 재정의 규칙
 ```
 
@@ -103,8 +103,6 @@ npm run build         # CSS 및 tokens.json / tokens.dtcg.json 생성
 npm run check         # 빌드, 공개 표면·대비·DTCG·네이티브·문서 빌드 검사
 npm run docs:dev      # 로컬 문서 사이트 실행
 ```
-
-`npm run fig:*`로 디자인 파일을 관리하려면 OpenPencil과 서체를 설치합니다. `npm run check:browser`는 `npm run docs:dev`로 문서 사이트를 실행한 상태에서 로컬 `ego-browser`를 사용합니다. 배포 CSS나 Sass만 사용한다면 유지보수 도구를 별도로 설치할 필요가 없습니다.
 
 ## 문서
 

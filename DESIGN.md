@@ -744,44 +744,9 @@ tokens.json
 
 ---
 
-## .fig 디자인 파일 왕복
+## .fig 디자인 파일
 
-`neyuki.fig`는 Figma 호환 디자인 파일입니다. 토큰 값을 디자인 파일에서 편집하고 지원하는 변경을 SCSS에 반영할 수 있습니다. 스크립트는 [OpenPencil](https://openpencil.dev)의 core API로 파일을 읽고 씁니다.
-
-```bash
-npm run fig:push      # tokens.json 값을 neyuki.fig 변수에 기록 (멱등, 앱 불필요)
-npm run fig:diff      # 편집분 확인 (쓰지 않음, 앱 불필요)
-npm run fig:pull      # 등급 A를 SCSS에 반영 (앱 불필요)
-npm run fig:specimen  # 캔버스 표본 갱신 (--offline이면 앱 불필요)
-```
-
-토큰 값을 내보내거나 가져오는 작업은 파일 기반이므로 앱을 실행하지 않아도 됩니다. 표본도 `--offline` 옵션으로 앱 없이 생성할 수 있으며, 앱을 연결하면 저장 결과를 확인할 수 있습니다.
-
-### 준비
-
-공식 문서의 설치 절차는 Bun을 사용합니다.
-
-```bash
-bun add -g @open-pencil/cli
-bun add -g @open-pencil/mcp
-```
-
-스크립트는 설치된 `openpencil-mcp`의 core를 사용합니다. 파일 기반 생성과 검사는 OpenPencil 0.16.0에서 확인했습니다. 앱 모드에서는 앱과 MCP 버전을 맞춰 주세요. OpenPencil을 업데이트했다면 `npm run fig:specimen -- --offline`과 `npm run fig:check`를 실행해 저장한 파일을 다시 읽을 수 있는지 확인합니다.
-
-CLI는 `bunx --bun openpencil`로 실행합니다. OpenPencil 0.13.2의 실행 스크립트는 `#!/usr/bin/env node`를 선언하지만 내부에서 `Bun.file()`을 호출합니다. `--bun`을 지정하면 shebang과 관계없이 Bun 런타임으로 실행됩니다. `scripts/fig-cli.mjs`에서도 `--bun`을 사용합니다.
-
-### 앱 모드
-
-`@open-pencil/mcp`를 전역에 설치하면 앱을 시작할 때 `openpencil-mcp-http`가 실행됩니다. CLI에서 파일 인자를 생략하면 앱에 열린 문서를 사용합니다.
-
-```bash
-curl -s http://127.0.0.1:7600/health     # {"status":"ok", …}이면 연결됨
-bunx --bun openpencil variables --json   # 파일 인자를 생략해 앱 모드로 실행
-```
-
-`status`가 `no_app`이면 패키지 설치 후 앱을 다시 시작해 주세요. 앱이 시작될 때만 브리지를 찾습니다.
-
-앱 모드는 캔버스에 표본을 그리는 `render` 작업에 사용합니다. 파일로 토큰 값을 내보내거나 가져올 때는 앱 모드가 필요하지 않습니다.
+`neyuki.fig`는 Figma와 OpenPencil에서 바로 열어 사용할 수 있는 디자인 파일입니다. 변수 컬렉션, 26개 컴포넌트 세트, 라이트·다크 패턴과 재질 표본을 포함합니다.
 
 ### 컬렉션 구조
 
@@ -791,112 +756,22 @@ bunx --bun openpencil variables --json   # 파일 인자를 생략해 앱 모드
 | `Semantic` | **Light · Dark** | 프로젝트에서 참조하는 토큰 34개 |
 | `Metrics` | Value | 간격·형태·치수·모션·타입 수치 63개 |
 
-### 등급 — 무엇이 되돌아오는가
+`Primitives`, `Semantic`, `Metrics`는 neyuki에서 제공하는 기본 컬렉션입니다. 제품 화면에서는 `Semantic` 변수를 참조하고, 프로젝트 전용 변수는 별도 컬렉션에 추가해 주세요.
 
-| 등급 | 대상 | 처리 |
-| --- | --- | --- |
-| **A** | 램프 기준점, `--space-*`, `--dur-*`, radius·size·layout, 타입 line/weight와 clamp를 사용하지 않는 size | `fig:pull`로 SCSS 맵의 해당 값을 바꿉니다. |
-| **B** | 시맨틱 색, `clamp()`를 사용하는 타입 크기 | 변경 내용을 보고합니다. |
-| **C** | easing, 서체 스택, 그림자 | 변수로 내보내지 않습니다. |
+### 페이지와 컴포넌트 라이브러리
 
-`.fig`의 시맨틱 변수에는 램프에서 가져온 색상 값이 기록됩니다. 라이트 모드의 `surface`가 바뀌어도, `slate-0`의 값을 바꾸려는 것인지 `surface`가 참조하는 기준점을 바꾸려는 것인지 파일만으로는 알 수 없습니다. `slate-0`을 바꾸면 같은 기준점을 사용하는 토큰도 함께 바뀝니다. 어느 경우든 적용한 뒤 대비를 다시 측정해야 하므로 시맨틱 색은 변경 내용만 보고합니다.
+- **`neyuki`**: 라이트·다크 패널을 나란히 두고 시맨틱 스와치, 램프, 간격, 타입, 프리미티브와 상태·사용 규칙을 비교하는 표본 페이지입니다.
+- **`Components`**: Button·Field·Chip·Badge·Choice·Link·NavLink·Icon·Divider·Progress·Alert·Toast·Empty·Dialog·Tab·MenuItem·Menu·Sheet·Tooltip·Pagination·Disclosure·ListRow·Breadcrumb·ButtonGroup·TableCell·Material의 **26개 컴포넌트 세트와 333개 변형**을 제공합니다.
+  - `Tone`, `Size`, `State`, `Selected`, `Control` 등으로 변형을 선택하고 `Label`, `Value`, `Description`으로 문구를 편집할 수 있습니다.
+  - 아이콘은 Lucide(ISC) 원본 경로를 사용합니다.
+- **`Patterns`**: 원본에 연결된 중첩 인스턴스로 라이트·다크 설정 폼, 목록 필터, 로딩·빈 결과·다시 시도, 삭제 확인, 360px 모바일 폼, 탭·메뉴·툴팁·시트·페이지 이동을 조합한 예시입니다. 색상은 상위 프레임의 Semantic 모드를 상속받습니다.
+- **`Materials`**: 라이트·다크 환경에서 재질 적용 전후와 베일(Veil)의 불투명도·배경 흐림 효과를 비교하는 페이지입니다.
 
-램프 기준점을 직접 편집하면 변경한 값을 알 수 있으므로 등급 A로 처리합니다. `fig:diff`에서 영향을 받는 토큰도 확인할 수 있습니다. `ny-blue-600`을 바꾸면 `accent`, `accent-soft`, `accent-ring`이 등급 B에 함께 표시됩니다.
+### 디자인 파일 사용 시 참고 사항
 
-### 변수 API
-
-변수 처리는 공식 CLI 스크립팅 문서가 지원하는 다음 `figma.*` API를 사용합니다. [CLI scripting](https://openpencil.dev/programmable/cli/scripting.md)
-
-```
-figma.createVariableCollection(name)          figma.getLocalVariableCollections()
-figma.createVariable(name, type, colId, val)  figma.getLocalVariables(type?)
-figma.setVariableValue(varId, modeId, value)  figma.getVariableCollectionById(id)
-figma.deleteVariable(id)                      figma.bindVariable(nodeId, field, varId)
-```
-
-공식 문서는 모드 추가와 이름 변경을 앱 UI에서 하는 방법만 안내합니다. 라이트·다크 모드를 자동으로 만들기 위해 두 작업에는 각각 내부 API인 `figma.graph.addMode`와 `figma.graph.renameMode`를 사용하며, 코드 주석에 사용 위치를 표시했습니다. 내부 API는 버전에 따라 달라질 수 있습니다.
-
-### 실측으로 확인한 제약
-
-| 제약 | 대응 |
-| --- | --- |
-| `.fig`에 쓴 `VARIABLE_ALIAS`를 다시 읽으면 `null`이 됩니다. | Semantic에는 색상 값을 기록하고 램프와의 관계는 SCSS에서 관리합니다. |
-| MCP `set_variable`의 `value`는 문자열만 받습니다. | 이 경로에서는 별칭을 전달할 수 없으므로 색상은 hex 문자열로 지정합니다. |
-| FLOAT는 32비트입니다(`1.78` → `1.7799999713897705`). | 행간은 퍼센트 정수(이 예에서는 `178`)로 저장하고, 나머지 값은 읽을 때 반올림합니다. |
-| 변수 ID와 modeId는 파일을 저장하고 다시 읽을 때 바뀝니다. | 컬렉션, 변수, 모드는 이름으로 찾습니다. |
-
-`figma.setVariableValue`에 `{type:'VARIABLE_ALIAS', id}`를 전달하면 파일을 저장한 뒤 다시 읽을 때 `null`이 됩니다. 그래서 파일의 Semantic에는 실제 색상 값을 쓰고, 시맨틱 토큰이 참조하는 램프 기준점은 SCSS에서 관리합니다.
-
-노드 바인딩은 변수 값에 저장되는 별칭과 달리 노드 속성에 기록되므로 저장 후에도 유지됩니다. CLI eval 샌드박스에서는 `node.setBoundVariable`을 사용할 수 없어, core 파일 API나 앱 모델로 확인합니다.
-
-`.fig`의 32비트 FLOAT에 무단위 행간 `1.78`을 저장하면 변수 패널에 `1.7799999713897705`로 보입니다. 그래서 `type-*-line-pct`에는 디자인 도구의 행간 단위에 맞춘 퍼센트 정수를 저장합니다. `fig:pull`은 퍼센트 값을 100으로 나눠 SCSS의 배수로 변환합니다.
-
-`Primitives`, `Semantic`, `Metrics`는 neyuki에서 생성하고 관리합니다. `fig:push`는 문서화된 `figma.deleteVariable` API로 해당 컬렉션에서 명세에 없는 변수만 삭제합니다. 프로젝트에서 직접 만드는 변수는 별도 컬렉션에 배치해 주세요. 다른 컬렉션은 갱신 대상에서 제외됩니다.
-
-별칭과 렌더링 제약 중 0.13.x 실측값은 해당 버전의 확인 결과입니다. 현재 버전의 지원 여부는 별도로 확인합니다.
-
-`null`로 읽힌 변수는 `fig:diff` 보고서에 따로 표시됩니다. 앱에서 변수를 fill에 연결해 저장한 경우라면 변수 패널에 실제 값을 다시 입력한 뒤 확인해 주세요.
-
-### 컴포넌트 라이브러리와 패턴
-
-`Components` 페이지는 Button·Field·Chip·Badge·Choice·Link·NavLink·Icon·Divider·Progress·Alert·Toast·Empty·Dialog·Tab·MenuItem·Menu·Sheet·Tooltip·Pagination·Disclosure·ListRow·Breadcrumb·ButtonGroup·TableCell·Material의 **26개 컴포넌트 세트와 333개 컴포넌트**를 제공합니다.
-
-Tone, Size, State, Selected, Control 등으로 변형을 선택하고 Label, Value, Description 등으로 텍스트를 편집할 수 있습니다. 같은 세트의 변형은 텍스트 속성 ID를 공유하므로 상태를 바꿔도 편집값이 유지됩니다. 로딩 버튼도 숨겨 둔 원래 라벨과 중앙 정렬 제약을 유지합니다.
-
-Icon은 설치된 Lucide(ISC)의 원본 경로를 사용합니다. 브라우저에서 체크박스와 라디오의 외형은 플랫폼 기본 모양을 따르므로, 캔버스에서는 상태와 치수를 참고할 수 있습니다.
-
-`Patterns` 페이지는 원본에 연결된 중첩 인스턴스로 라이트·다크의 설정 폼, 목록 필터, 로딩, 빈 결과, 다시 시도, 삭제 확인, 360px 모바일 폼을 구성합니다. 탭과 메뉴, 툴팁, 페이지 이동, 오른쪽·아래쪽 시트도 같은 방식으로 구성하며, 색은 상위 Semantic 모드를 상속받습니다. 패턴은 UI 조합 예시이며 실제 업무 동작은 프로젝트에서 구현합니다.
-
-다시 생성하면 이름으로 식별한 생성 프레임의 라벨과 구조를 갱신하고 다른 사용자 프레임은 보존합니다. 편집값을 유지해야 하는 실제 화면은 다른 프레임에 인스턴스로 구성해 주세요.
-
-라이브러리는 기존 원본과 속성 ID를 대응시켜 갱신합니다. 사용자 인스턴스의 연결, 텍스트 속성, 오버라이드를 유지하고, 아직 참조 중인 구형 변형도 보존합니다. 첫 저장 후에는 자동 배치와 텍스트 크기 조정 설정을 생성 원본에 맞춥니다.
-
-저장한 파일을 다시 읽어 오버라이드와 원본 연결, 콘텐츠가 요소 안에 들어가는지 확인합니다. 토큰을 기록할 때도 같은 쓰기 경로를 사용하며 컴포넌트, 변형, 인스턴스 속성이 보존된 것을 확인한 뒤 원본 파일을 교체합니다.
-
-```bash
-npm run fig:specimen -- --offline  # 설치 서체로 파일만 생성, 앱 재열기 없음
-node scripts/fig-specimen-check.mjs
-```
-
-앱에서 편집 중인 파일은 먼저 저장해 주세요. 생성이 끝난 파일을 다시 열면 Components와 Patterns 페이지를 사용할 수 있습니다. 적용하는 서체의 너비나 간격, 생성기 정의를 바꿨다면 표본을 다시 생성하고 검사합니다.
-
-### 캔버스 표본
-
-`neyuki` 페이지의 라이트·다크 패널을 나란히 두고 시맨틱 스와치, 램프, 간격, 타입, 프리미티브와 **States·Usage**를 비교합니다. 타입 표본은 CSS와 같은 행간, 자간, 굵기, sans/mono 서체를 사용하며, 540px 읽기 폭에서 한국어·영어·일본어 본문을 비교할 수 있습니다.
-
-버튼, 칩, 필드의 초점·누름·비활성·오류는 정적인 CSS 상태 표본입니다. 초점 링은 절대 위치에 두어 컨트롤과 안내 문구의 배치가 바뀌지 않게 하고, 작은 버튼은 비교 행의 세로 중앙에 맞춥니다. 고정 너비의 한국어 표본은 설치된 서체로 어절 너비를 측정해 줄바꿈을 기록하므로 너비나 서체를 바꾸면 다시 생성합니다.
-
-Menlo는 `Menlo Medium`을 제공하지 않으므로 `data-value`의 캔버스 표본은 Regular(400)로 저장합니다. CSS와 토큰은 500을 유지하며, 웹에서 Menlo를 사용하면 지원되는 Regular로 대체됩니다.
-
-`fig:push`와 `fig:specimen`은 공식 `@open-pencil/core`의 파일과 JSX 저작 API를 사용합니다. 설치된 서체를 CanvasKit에 불러와 콘텐츠와 배치 치수를 측정합니다. 입력으로 저장된 `neyuki.fig`를 사용하므로, 앱에서 편집 중인 변수는 먼저 저장해 주세요.
-
-표본의 색상은 `fills/0/color`와 `strokes/0/color`에, 치수와 타입은 반경, 간격, 크기, 글자 크기에 바인딩합니다. 각 패널에 Semantic의 Light/Dark 모드를 지정하면 하위 요소가 이를 상속합니다.
-
-반투명 색은 렌더러에서 합성되도록 paint opacity도 함께 기록합니다. 투명도나 배치 치수를 변경했다면 표본을 다시 생성해 주세요.
-
-표본 생성은 생성된 두 패널과 과거 파일의 `t/nobind` 아래에 잘못 들어간 표본만 교체합니다. 사용자 프레임과 다른 페이지는 유지합니다.
-
-임시 파일을 저장하고 다시 읽어 구조, 모드, 타입, 상태, 콘텐츠 경계와 바인딩을 확인한 뒤 원본을 교체합니다. 검사가 실패하면 원본을 보존합니다. 앱에서 다른 문서를 열고 있어도 `save_file`로 그 문서를 덮어쓰지 않습니다.
-
-```bash
-node scripts/fig-specimen-check.mjs
-npm run fig:diff
-```
-
-### 하지 않는 것
-
-- 디자인 파일에서는 지원하는 토큰 값만 SCSS에 반영합니다. 버튼 모양이나 hover, press, focus 스타일을 변경하려면 `.ny-button` 등 해당 CSS 레시피의 SCSS 원본을 수정합니다.
-- `letterSpacing`은 em 단위이며 FLOAT로 저장하면 px로 해석될 수 있어 편집 대상에서 제외합니다.
-- 캔버스에는 정적 **Pretendard JP**를 사용합니다. 가변 서체(`Pretendard JP Variable`)의 weight 축은 캔버스 렌더러에서 일관되게 적용되지 않을 수 있습니다. 앱은 시작할 때 서체 목록을 캐시하므로 새 서체를 설치하면 앱을 다시 시작해 주세요.
-- JSX에서 `flex`가 없는 프레임에 `h="hug"`를 지정하면 높이가 100px로 고정됩니다. 콘텐츠에 맞춰 높이를 정하려면 `flex`를 함께 지정합니다.
-
-### 반영 후
-
-```bash
-npm run fig:pull && npm run build
-```
-
-변경 사항을 반영한 뒤 문서 사이트 `/tokens`의 대비 표에서 AA 기준을 확인합니다. 특히 램프 기준점을 바꾸면 이를 참조하는 토큰의 대비를 모두 확인해 주세요.
+- CSS와 토큰의 단일 원천은 `src/`의 SCSS입니다. 별도 Figma 파일에 토큰만 가져올 때는 빌드 산출물인 `tokens.dtcg.json`(W3C DTCG 2025.10)을 사용할 수 있습니다.
+- 캔버스에는 정적 `Pretendard JP` 서체를 사용합니다. Menlo는 Medium 굵기를 제공하지 않아 `data-value` 표본에는 Regular(400)가 적용되어 있습니다.
+- 버튼 형태나 호버·누름·초점 스타일 같은 웹 동작을 변경할 때는 CSS 원본(`src/`)을 수정하고 `npm run check`로 대비와 공개 표면을 확인해 주세요.
 
 ## 문서 사이트
 
@@ -943,18 +818,14 @@ List Row의 아이콘과 문구를 첫 자식 요소에 묶고, 버튼은 둘째
 
 Field는 Content와 State, Chip은 Size와 ShowCount, Badge는 ShowDot, Divider는 Strength를 제공합니다. 공통 텍스트 스타일 이름은 `ny/<타입>` 형식입니다. 메뉴와 시트의 기존 문구 속성은 텍스트에 직접 연결하고, 하위 컨트롤은 원본에 연결된 인스턴스로 유지합니다.
 
-Menu, Toast, Dialog, Sheet, Tooltip의 Theme 변형에는 모드별 효과를 적용한 원본을 저장합니다. `fig:refresh`를 실행하면 사용자 프레임의 Semantic 모드에 맞춰 같은 세트의 Theme 변형으로 전환됩니다.
-
-앱에서 라벨, 너비, 모드를 편집했다면 파일을 저장한 뒤 `npm run fig:refresh`를 실행합니다. 인스턴스의 원본 연결과 속성을 유지한 채 텍스트 배치, 반투명 채우기, 모드별 그림자를 다시 계산합니다. `fig:specimen`도 같은 갱신 방식을 사용합니다. 저장한 파일을 다시 열어 변경 내용을 확인해 주세요.
+Menu, Toast, Dialog, Sheet, Tooltip의 Theme 변형에는 라이트·다크 모드별 외형을 각각 저장합니다.
 
 ```bash
 npm run check           # CSS 원천·변수·대비·램프·DTCG·네이티브·문서 빌드
-npm run fig:check       # 설치 core/서체로 .fig 구조·텍스트·중첩·다크 검사
 npm run docs:dev        # 로컬 문서 사이트 실행
-npm run check:browser   # 로컬 브라우저 회귀 검사 (docs:dev 필요)
 ```
 
-CI에서 `npm run check`를 실행하고 빌드 결과가 저장소의 생성물과 일치하는지 확인합니다. `.fig` 검사와 브라우저 회귀 검사는 로컬 도구와 설치된 서체가 필요하므로 로컬에서 실행합니다. `/smoke`의 iframe은 문서 사이트 스타일 없이 배포 CSS만 사용합니다.
+CI에서 `npm run check`를 실행하고 빌드 결과가 저장소의 생성물과 일치하는지 확인합니다. `/smoke`의 iframe은 문서 사이트 스타일 없이 배포 CSS만 사용합니다.
 
 
 ## neyuki 재질
@@ -973,11 +844,11 @@ CI에서 `npm run check`를 실행하고 빌드 결과가 저장소의 생성물
 
 `data-material="solid"`를 문서 루트, 상위 요소, 재질 요소에 지정하면 그라데이션과 흐림을 끕니다. 투명도 줄이기 설정에서는 불투명한 표면을, 강제 색상 모드에서는 Canvas와 CanvasText를 사용합니다. 배경 흐림을 지원하지 않는 브라우저에서도 Veil을 불투명한 표면색으로 표시합니다.
 
-캔버스에서는 OpenPencil의 그라데이션 기준점 색과 단색 바인딩이 충돌하지 않도록, Ground의 토큰 색을 바탕에 미리 합성해 저장합니다. 변수나 모드를 바꿨다면 `fig:refresh`로 다시 계산합니다. Layer와 Veil의 표면과 경계는 변수에 바인딩합니다.
+캔버스에서 Ground는 그라데이션 바탕색을 미리 합성해 저장하고, Layer와 Veil의 표면과 경계는 변수에 바인딩합니다.
 
 `/materials/`에서 라이트, 다크, 불투명 표면을 비교할 수 있습니다. `.fig`의 Material은 Kind=ground/layer/veil/solid와 Theme=light/dark를 제공하며, Menu는 기존 solid와 선택 가능한 veil을 제공합니다. Patterns 하단에는 원본 컴포넌트를 조합한 재질 예제가 있습니다.
 
-배경 흐림, 불투명도와 그라데이션은 파일을 저장하고 다시 읽어 검사합니다. Theme 변형에는 모드별 외형을 저장하므로 상위 Semantic 모드를 바꿨다면 `fig:refresh`로 맞춰 주세요. 브라우저 설정에 따른 불투명 표면 전환은 CSS에서 처리하며 정적인 `.fig`에는 자동 적용되지 않습니다.
+브라우저 설정에 따른 불투명 표면 전환은 CSS에서 처리하며 정적인 `.fig`에는 자동 적용되지 않습니다.
 
 디자인 파일의 `Materials` 페이지에는 라이트·다크의 재질 적용 전후와 Veil의 원본 배경, 불투명도만 적용한 상태, 흐림만 적용한 상태, 최종 조합을 표시합니다. 흐림만 적용한 표본은 설명용이며, 재질 토큰의 값은 그대로 두고 효과가 잘 드러나는 배경에서 차이를 비교합니다.
 
