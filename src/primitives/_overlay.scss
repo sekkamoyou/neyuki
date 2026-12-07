@@ -3,6 +3,7 @@
 
 // native dialog의 showModal(), cancel, close와 함께 사용한다.
 .ny-sheet {
+	box-sizing: border-box;
 	inset: 0 0 0 auto;
 	width: min(480px, 100%);
 	max-width: 100%;
@@ -62,6 +63,7 @@
 	z-index: 20;
 	top: 100%;
 	left: 0;
+	box-sizing: border-box;
 	width: max-content;
 	max-width: min(280px, calc(100vw - var(--gutter) * 2));
 	padding: var(--space-2) var(--space-3);

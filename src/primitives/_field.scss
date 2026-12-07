@@ -10,6 +10,7 @@
 // 만들고 제품이 lucide chevron-down 을 넣는다(DESIGN.md 아이콘 절).
 
 @mixin -control {
+	box-sizing: border-box;
 	width: 100%;
 	min-height: var(--tap);
 	padding: 0 var(--space-3);
@@ -56,6 +57,7 @@
 
 .ny-field {
 	display: grid;
+	align-content: start;
 	gap: var(--space-1-5);
 	min-width: 0;
 }
@@ -100,6 +102,7 @@
 	> select {
 		@include -control;
 
+		appearance: none;
 		padding-right: var(--space-8);
 		cursor: pointer;
 	}
@@ -124,7 +127,7 @@
 	font-family: var(--font-mono);
 }
 
- // Addons stay outside the input's editable area; interactive suffixes keep their own target.
+// 보조 요소는 입력 영역 바깥에 두고, 뒤쪽 버튼은 별도의 조작 영역을 유지한다.
 .ny-field__control { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .ny-field__control > .ny-input { flex: 1; min-width: 0; }
 .ny-field__addon { display: inline-flex; flex: none; align-items: center; color: var(--text-2); }

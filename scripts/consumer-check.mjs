@@ -157,19 +157,35 @@ await page.cdp('Emulation.clearDeviceMetricsOverride')
 
 await page.goto('http://localhost:5173/patterns/')
 await page.waitForSelector('#long-dialog-trigger')
-const languageStyles = await page.evaluate(async () => {
+const splitStyles = await page.evaluate(async () => {
  const frame = document.createElement('iframe')
- const loaded = new Promise(resolve => frame.onload = resolve)
- frame.srcdoc = `<!doctype html>${['tokens', 'type', 'primitives'].map(file => `<link rel="stylesheet" href="/css/${file}.css?direct">`).join('')}
+ frame.style.pointerEvents = 'none'
+ const files = ['tokens', 'type', 'primitives'].map(file => `/css/${file}.css?direct`)
+ const fixture = `
   <p class="ny-ui-body" id="root-type">Text</p>
-  <button class="ny-button" id="root-button">Control</button>
+  <button class="ny-button" id="root-button" type="button">Control</button>
+  <button class="ny-chip" type="button" aria-pressed="false">Filter</button>
+  <div class="ny-field" id="split-fields" style="width: 160px">
+   <input class="ny-input" aria-label="Name">
+   <textarea class="ny-textarea" aria-label="Notes"></textarea>
+   <span class="ny-select"><select aria-label="Mode"><option>Auto</option></select></span>
+  </div>
+  <button class="ny-tab" type="button">Tab</button>
+  <button class="ny-menu-item" type="button">Command</button>
+  <button class="ny-page" type="button">2</button>
+  <div style="display: flex"><svg class="ny-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="m3 8 3 3 7-7" /></svg></div>
   <div class="ny-article-body" lang="ko" id="ko">한국어 <span lang="ja" id="ja-in-ko">日本語 <span lang="ko" id="ko-in-ja">한국어</span></span>
   <span lang="zh" id="zh-in-ko">中文</span><p lang="en" id="en-in-ko">English</p></div>
   <div class="ny-prose" lang="ja" id="ja">日本語 <span lang="ko" id="ko-in-prose">한국어</span>
   <p lang="zh" id="zh-in-ja">中文</p></div>`
+ const load = async (styles, extra = '') => {
+  const loaded = new Promise(resolve => frame.onload = resolve)
+  frame.srcdoc = `<!doctype html>${styles}${fixture}${extra}`
+  await loaded
+  return frame.contentDocument
+ }
  document.body.append(frame)
- await loaded
- const d = frame.contentDocument
+ let d = await load(files.map(file => `<link rel="stylesheet" href="${file}">`).join(''))
  const styles = ids => Object.fromEntries(ids.map(id => {
   const { wordBreak, lineBreak } = d.defaultView.getComputedStyle(d.getElementById(id))
   return [id, [wordBreak, lineBreak]]
@@ -179,14 +195,57 @@ const languageStyles = await page.evaluate(async () => {
   if (lang) d.documentElement.lang = lang
   return Object.values(styles(['root-type', 'root-button']))
  })
+ const fieldGroup = d.getElementById('split-fields')
+ const fieldBounds = fieldGroup.getBoundingClientRect()
+ const fieldsFit = [...fieldGroup.querySelectorAll('input, textarea, select')].map(field => {
+  const bounds = field.getBoundingClientRect()
+  return bounds.left >= fieldBounds.left && bounds.right <= fieldBounds.right
+ })
+ const style = selector => d.defaultView.getComputedStyle(d.querySelector(selector))
+ const navigation = ['.ny-tab', '.ny-menu-item', '.ny-page'].map(selector => {
+  const { appearance, backgroundColor, borderTopWidth } = style(selector)
+  return { appearance, backgroundColor, borderTopWidth }
+ })
+ const select = style('.ny-select select').appearance
+ const buttons = ['.ny-button', '.ny-chip'].map(selector => style(selector).appearance)
+ const icon = style('.ny-icon').flexShrink
  const sheets = [...d.styleSheets].map(sheet => new URL(sheet.href).pathname)
+ const appearance = () => ({
+  controls: Object.fromEntries(['.ny-button', '.ny-input', '.ny-select select', '.ny-tab', '.ny-menu-item'].map(selector => {
+   const { appearance, backgroundColor, borderTopWidth, borderTopColor, color, fontSize, minHeight } = style(selector)
+   return [selector, { appearance, backgroundColor, borderTopWidth, borderTopColor, color, fontSize, minHeight }]
+  })),
+  type: style('#root-type').fontSize,
+  icon: ['width', 'height', 'strokeWidth', 'flexShrink'].map(property => style('.ny-icon')[property])
+ })
+ const standalone = appearance()
+
+ d = await load(`<style>
+  @layer base, neyuki;
+  ${files.map(file => `@import url("${file}") layer(neyuki);`).join('')}
+  @layer base {
+   body :is(button, input, select) { background: #ddd; border: 2px solid #999; font-size: 12px; min-height: 24px; }
+   body p { font-size: 11px; }
+   body svg { width: 8px; height: 8px; stroke-width: 4; flex-shrink: 1; }
+  }
+ </style>`, '<button id="external-button" type="button">External control</button>')
+ const layered = appearance()
+ const external = style('#external-button')
+ const externalButton = [external.backgroundColor, external.borderTopWidth, external.fontSize]
  frame.remove()
- return { nested, roots, sheets }
+ return { nested, roots, sheets, fieldsFit, navigation, select, buttons, icon, standalone, layered, externalButton }
 })
 const normal = ['normal', 'auto'], korean = ['keep-all', 'auto'], japanese = ['normal', 'strict']
-assert.deepEqual(languageStyles.sheets, ['/css/tokens.css', '/css/type.css', '/css/primitives.css'])
-assert.deepEqual(languageStyles.roots, [normal, korean, japanese, normal].map(style => [style, style]))
-assert.deepEqual(languageStyles.nested, {
+assert.deepEqual(splitStyles.sheets, ['/css/tokens.css', '/css/type.css', '/css/primitives.css'])
+assert.deepEqual(splitStyles.fieldsFit, [true, true, true], '리셋 없는 입력·텍스트 영역·셀렉트의 가로 경계')
+assert.equal(splitStyles.select, 'none')
+assert.deepEqual(splitStyles.navigation, ['0px', '0px', '1px'].map(borderTopWidth => ({ appearance: 'none', backgroundColor: 'rgba(0, 0, 0, 0)', borderTopWidth })))
+assert.deepEqual(splitStyles.buttons, ['none', 'none'])
+assert.equal(splitStyles.icon, '0')
+assert.deepEqual(splitStyles.externalButton, ['rgb(221, 221, 221)', '2px', '12px'], '외부 기본 스타일이 일반 버튼에 적용돼야 한다')
+assert.deepEqual(splitStyles.layered, splitStyles.standalone, '외부 스타일과 함께 넣으면 neyuki 컨트롤이 달라진다')
+assert.deepEqual(splitStyles.roots, [normal, korean, japanese, normal].map(style => [style, style]))
+assert.deepEqual(splitStyles.nested, {
  ko: korean, 'ja-in-ko': japanese, 'ko-in-ja': korean, 'zh-in-ko': normal, 'en-in-ko': normal,
  ja: japanese, 'ko-in-prose': korean, 'zh-in-ja': normal
 })
@@ -194,6 +253,7 @@ assert.deepEqual(languageStyles.nested, {
 const overlaySizes = [
  { width: 900, height: 720, scale: 1 },
  { width: 640, height: 620, scale: 2 },
+ { width: 375, height: 800, scale: 1 },
  { width: 320, height: 256, scale: 2 }
 ]
 for (const { width, height, scale } of overlaySizes) {
@@ -222,6 +282,17 @@ for (const { width, height, scale } of overlaySizes) {
    const body = document.querySelector('#long-overlay .ny-overlay-body')
    return document.activeElement === body.querySelector('label input')
   }), `${name} 첫 입력 초기 초점`)
+  if (kind === 'sheet' && width === 375) {
+   assert.ok(await page.evaluate(() => {
+    const modal = document.getElementById('long-overlay'), body = modal.querySelector('.ny-overlay-body')
+    const clip = body.getBoundingClientRect()
+    const top = [...body.querySelectorAll(':scope > p, :scope > label:first-of-type .ny-field__label')]
+    return modal.scrollTop === 0 && body.scrollTop === 0 && top.length === 2 && top.every(node => {
+     const rect = node.getBoundingClientRect()
+     return rect.top >= clip.top && rect.bottom <= clip.bottom
+    })
+   }), `${name} 대화상자를 스크롤한 뒤 시트의 안내문과 첫 라벨이 보여야 한다`)
+  }
   assert.ok(await page.evaluate(innerScroll => {
    const modal = document.getElementById('long-overlay'), body = modal.querySelector('.ny-overlay-body')
    const rect = modal.getBoundingClientRect()
@@ -251,4 +322,4 @@ for (const { width, height, scale } of overlaySizes) {
 }
 await page.cdp('Emulation.clearDeviceMetricsOverride')
 if (typeof neyukiKeepSpace === 'undefined' || !neyukiKeepSpace) await task.finish({ keep: [] })
-console.log('consumer-check: select·native range·6개 테마 조합/대비·조회/초안·무리셋 중첩 언어·320×256/200% 오버레이 스크롤과 초점 통과')
+console.log('consumer-check: 폼과 오버레이, 테마 대비, 초안 보존, 독립 CSS와 외부 레이어 공존 검사 통과')

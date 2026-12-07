@@ -18,11 +18,13 @@
 .ny-form-grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+	align-items: start;
 	gap: var(--space-6);
 }
 
 // showModal()의 top layer, Escape, 초점 제한·복귀를 사용한다.
 .ny-dialog {
+	box-sizing: border-box;
 	width: min(480px, calc(100% - var(--gutter) * 2));
 	max-height: calc(100dvh - var(--space-12));
 	margin: auto;

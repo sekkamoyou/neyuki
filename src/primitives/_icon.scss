@@ -4,6 +4,8 @@
 // DESIGN.md 아이콘 절에 있다.
 
 .ny-icon {
+	flex: none;
+	vertical-align: -0.125em;
 	width: var(--icon-size);
 	height: var(--icon-size);
 	stroke-width: 1.75;

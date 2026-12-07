@@ -47,7 +47,7 @@ for (const entry of ['index', 'tokens', 'type', 'primitives']) {
 }
 
 for (const name of ['index','tokens','reset','type','primitives']) {
-	const actual=execFileSync('node_modules/.bin/sass',[`src/entry/${name}.scss`,'--style=expanded','--no-source-map'],{encoding:'utf8'})
+	const actual=execFileSync(process.execPath,['node_modules/sass/sass.js',`src/entry/${name}.scss`,'--style=expanded','--no-source-map'],{encoding:'utf8'})
 	assert.equal(actual.trim(),readFileSync(`css/${name}.css`,'utf8').trim(),`${name}.css 생성물이 원천과 다르다`)
 }
 const css=readFileSync('css/index.css','utf8')
@@ -66,6 +66,9 @@ for(const mode of ['light','dark'])for(const [,body] of pairs.matchAll(/\{([^{}]
 }
 for (const mode of ['light', 'dark']) {
 	const get = name => parse(tokens.semantic[mode][name].$value)
+	for (const name of ['accent-text', 'accent-hover']) {
+		assert.ok(ratio(get(name), get('accent-text-press')) >= controlStep, `${mode}/${name}: 누름 색 구분 부족`)
+	}
 	for (const name of ['control-hover', 'control-press']) {
 		assert.ok(get(name).a > 0 && get(name).a < 1, `${mode}/${name} 알파 틴트 누락`)
 	}
@@ -84,11 +87,11 @@ for(const [name,ramp] of Object.entries(tokens.scale).filter(([name])=>!name.sta
 	for(const [stop,token] of Object.entries(ramp).sort(([a],[b])=>Number(a)-Number(b))){const next=luminance(parse(token.$value));assert.ok(next<=last,`${name}/${stop} 램프 휘도 역전`);last=next}
 }
 
-// 바탕의 양 끝과 겹침 표면 뒤의 흑백 극단에서 가장 옅은 글자도 AA를 유지한다.
+// 바탕의 양 끝과 겹침 표면 뒤의 흑백 극단에서 일반 글자와 누름 색의 대비를 확인한다.
 for(const mode of ['light','dark']) {
 	const get=name=>parse(tokens.semantic[mode][name].$value)
 	const grounds=['material-ground','material-tint','material-wash'].map(name=>over(get(name),get('material-ground')))
 	const backgrounds=[...grounds,...grounds.map(bg=>over(get('material-layer'),bg)),...['#000000','#ffffff'].map(hex=>over(get('material-veil'),parse(hex)))]
-	for(const bg of backgrounds)for(const name of ['text','text-2','text-3'])assert.ok(ratio(get(name),bg)>=4.5,`${mode}/${name} 재질 대비 < 4.5`)
+	for(const bg of backgrounds)for(const name of ['text','text-2','text-3','accent-text-press'])assert.ok(ratio(get(name),bg)>=4.5,`${mode}/${name} 재질 대비 < 4.5`)
 }
 console.log('system-check: CSS 공개 표면·원천·변수 참조·4표면 상태 합성·라이트/다크 대비·색상 램프 통과')

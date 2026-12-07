@@ -6,6 +6,8 @@
 // 켜고 끄는 필터. 선택 상태는 체크 모양과 aria-pressed로 함께 표현한다. 버튼과 같은 이유로 기본 높이는 --tap 이다.
 
 .ny-chip {
+	appearance: none;
+	box-sizing: border-box;
 	display: inline-flex;
 	// destyle 이 * 에 min-width: 0 을 걸어 flex 항목의 자동 최소 크기를
 	// 무력화한다. 그래서 flex 컨테이너 안에서 내용보다 작게 눌린다
@@ -20,6 +22,7 @@
 	border-radius: var(--radius-pill);
 	color: var(--text-2);
 	cursor: pointer;
+	text-decoration: none;
 	max-width: 100%;
 	white-space: normal;
 	overflow-wrap: anywhere;

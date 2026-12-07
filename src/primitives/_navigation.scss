@@ -50,6 +50,10 @@
 	border-bottom: 1px solid var(--border);
 }
 .ny-tab {
+	appearance: none;
+	box-sizing: border-box;
+	background: transparent;
+	border: 0;
 	flex: none;
 	min-height: var(--tap);
 	padding: 0 var(--space-4);
@@ -87,6 +91,7 @@
 	z-index: 10;
 	top: calc(100% + var(--space-1));
 	left: 0;
+	box-sizing: border-box;
 	width: min(240px, calc(100vw - var(--gutter) * 2));
 	max-height: min(480px, calc(100dvh - var(--space-16)));
 	overflow-y: auto;
@@ -99,6 +104,10 @@
 	box-shadow: var(--shadow-popup);
 }
 .ny-menu-item {
+	appearance: none;
+	box-sizing: border-box;
+	background: transparent;
+	border: 0;
 	display: flex;
 	align-items: center;
 	gap: var(--space-2);
@@ -122,6 +131,9 @@
 	gap: var(--space-1);
 }
 .ny-page {
+	appearance: none;
+	box-sizing: border-box;
+	background: transparent;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;

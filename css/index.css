@@ -58,6 +58,8 @@
   --ny-blue-200-rgb: 158 209 236;
   --ny-blue-300: #4cb5ea;
   --ny-blue-300-rgb: 76 181 234;
+  --ny-blue-350: #279fe3;
+  --ny-blue-350-rgb: 39 159 227;
   --ny-blue-400: #0d97e0;
   --ny-blue-400-rgb: 13 151 224;
   --ny-blue-500: #0086cc;
@@ -211,7 +213,7 @@
     --accent-hover: var(--ny-blue-300);
     --accent-press: var(--ny-blue-500);
     --accent-text: var(--ny-blue-300);
-    --accent-text-press: var(--ny-blue-400);
+    --accent-text-press: var(--ny-blue-350);
     --accent-soft: rgb(var(--ny-blue-400-rgb) / 0.18);
     --accent-soft-hover: rgb(var(--ny-blue-400-rgb) / 0.22);
     --accent-soft-press: rgb(var(--ny-blue-400-rgb) / 0.28);
@@ -254,7 +256,7 @@
   --accent-hover: var(--ny-blue-300);
   --accent-press: var(--ny-blue-500);
   --accent-text: var(--ny-blue-300);
-  --accent-text-press: var(--ny-blue-400);
+  --accent-text-press: var(--ny-blue-350);
   --accent-soft: rgb(var(--ny-blue-400-rgb) / 0.18);
   --accent-soft-hover: rgb(var(--ny-blue-400-rgb) / 0.22);
   --accent-soft-press: rgb(var(--ny-blue-400-rgb) / 0.28);
@@ -1039,6 +1041,8 @@ svg {
 }
 
 .ny-icon {
+  flex: none;
+  vertical-align: -0.125em;
   width: var(--icon-size);
   height: var(--icon-size);
   stroke-width: 1.75;
@@ -1120,6 +1124,8 @@ svg {
 }
 
 .ny-button {
+  appearance: none;
+  box-sizing: border-box;
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -1213,7 +1219,7 @@ svg {
 
 .ny-button--outline {
   background: transparent;
-  border-color: var(--border);
+  border-color: var(--border-strong);
   color: var(--text);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -1329,6 +1335,7 @@ svg {
 
 .ny-field {
   display: grid;
+  align-content: start;
   gap: var(--space-1-5);
   min-width: 0;
 }
@@ -1409,6 +1416,7 @@ svg {
 }
 
 .ny-input {
+  box-sizing: border-box;
   width: 100%;
   min-height: var(--tap);
   padding: 0 var(--space-3);
@@ -1471,6 +1479,7 @@ svg {
 }
 
 .ny-textarea {
+  box-sizing: border-box;
   width: 100%;
   min-height: var(--tap);
   padding: 0 var(--space-3);
@@ -1543,6 +1552,7 @@ svg {
   min-width: 0;
 }
 .ny-select > select {
+  box-sizing: border-box;
   width: 100%;
   min-height: var(--tap);
   padding: 0 var(--space-3);
@@ -1604,6 +1614,7 @@ svg {
   cursor: not-allowed;
 }
 .ny-select > select {
+  appearance: none;
   padding-right: var(--space-8);
   cursor: pointer;
 }
@@ -1651,6 +1662,8 @@ svg {
 }
 
 .ny-chip {
+  appearance: none;
+  box-sizing: border-box;
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -1662,6 +1675,7 @@ svg {
   border-radius: var(--radius-pill);
   color: var(--text-2);
   cursor: pointer;
+  text-decoration: none;
   max-width: 100%;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -2175,10 +2189,12 @@ svg {
 .ny-form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  align-items: start;
   gap: var(--space-6);
 }
 
 .ny-dialog {
+  box-sizing: border-box;
   width: min(480px, 100% - var(--gutter) * 2);
   max-height: calc(100dvh - var(--space-12));
   margin: auto;
@@ -2297,6 +2313,10 @@ svg {
 }
 
 .ny-tab {
+  appearance: none;
+  box-sizing: border-box;
+  background: transparent;
+  border: 0;
   flex: none;
   min-height: var(--tap);
   padding: 0 var(--space-4);
@@ -2392,6 +2412,7 @@ svg {
   z-index: 10;
   top: calc(100% + var(--space-1));
   left: 0;
+  box-sizing: border-box;
   width: min(240px, 100vw - var(--gutter) * 2);
   max-height: min(480px, 100dvh - var(--space-16));
   overflow-y: auto;
@@ -2405,6 +2426,10 @@ svg {
 }
 
 .ny-menu-item {
+  appearance: none;
+  box-sizing: border-box;
+  background: transparent;
+  border: 0;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -2472,6 +2497,9 @@ svg {
 }
 
 .ny-page {
+  appearance: none;
+  box-sizing: border-box;
+  background: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2542,6 +2570,7 @@ svg {
 }
 
 .ny-sheet {
+  box-sizing: border-box;
   inset: 0 0 0 auto;
   width: min(480px, 100%);
   max-width: 100%;
@@ -2611,6 +2640,7 @@ svg {
   z-index: 20;
   top: 100%;
   left: 0;
+  box-sizing: border-box;
   width: max-content;
   max-width: min(280px, 100vw - var(--gutter) * 2);
   padding: var(--space-2) var(--space-3);

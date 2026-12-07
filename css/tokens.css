@@ -48,6 +48,8 @@
   --ny-blue-200-rgb: 158 209 236;
   --ny-blue-300: #4cb5ea;
   --ny-blue-300-rgb: 76 181 234;
+  --ny-blue-350: #279fe3;
+  --ny-blue-350-rgb: 39 159 227;
   --ny-blue-400: #0d97e0;
   --ny-blue-400-rgb: 13 151 224;
   --ny-blue-500: #0086cc;
@@ -201,7 +203,7 @@
     --accent-hover: var(--ny-blue-300);
     --accent-press: var(--ny-blue-500);
     --accent-text: var(--ny-blue-300);
-    --accent-text-press: var(--ny-blue-400);
+    --accent-text-press: var(--ny-blue-350);
     --accent-soft: rgb(var(--ny-blue-400-rgb) / 0.18);
     --accent-soft-hover: rgb(var(--ny-blue-400-rgb) / 0.22);
     --accent-soft-press: rgb(var(--ny-blue-400-rgb) / 0.28);
@@ -244,7 +246,7 @@
   --accent-hover: var(--ny-blue-300);
   --accent-press: var(--ny-blue-500);
   --accent-text: var(--ny-blue-300);
-  --accent-text-press: var(--ny-blue-400);
+  --accent-text-press: var(--ny-blue-350);
   --accent-soft: rgb(var(--ny-blue-400-rgb) / 0.18);
   --accent-soft-hover: rgb(var(--ny-blue-400-rgb) / 0.22);
   --accent-soft-press: rgb(var(--ny-blue-400-rgb) / 0.28);

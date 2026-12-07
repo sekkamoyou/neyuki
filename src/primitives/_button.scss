@@ -7,6 +7,8 @@
 // 좁은 타깃이 필요한 밀집 구간은 --sm(32px)이 명시적으로 받는다.
 
 .ny-button {
+	appearance: none;
+	box-sizing: border-box;
 	display: inline-flex;
 	// destyle 이 * 에 min-width: 0 을 걸어 flex 항목의 자동 최소 크기를
 	// 무력화한다. 그래서 flex 컨테이너 안에서 내용보다 작게 눌린다
@@ -91,7 +93,7 @@
 // appearance는 행위의 중요도다. icon·sm과 조합할 수 있다.
 .ny-button--outline {
 	background: transparent;
-	border-color: var(--border);
+	border-color: var(--border-strong);
 	color: var(--text);
 	@include interaction.hover { &:hover:not(:disabled, [aria-disabled='true']) { background: var(--control-hover); } }
 	&:active:not(:disabled, [aria-disabled='true']) { background: var(--control-press); }
