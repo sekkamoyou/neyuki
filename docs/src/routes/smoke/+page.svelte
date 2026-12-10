@@ -26,29 +26,31 @@
 	})
 </script>
 
-<section class="section">
-	<p class="eyebrow">Smoke</p>
-	<h1>CSS 전용 경로 검증</h1>
+<section class="section page-intro">
+	<h1>Smoke</h1>
 	<p class="lede">
-		빌드 도구나 프레임워크 없이 <strong>배포 CSS만 불러와</strong> 구성한 예제입니다.
+		배포 CSS가 별도 빌드 도구 없이 동작하는지 확인하는 예제입니다.
 		아래 iframe은 별도 문서에서 <code>css/index.css</code>만 불러오므로 배포 파일만 적용된 상태를 확인할 수 있습니다.
 	</p>
-	<p class="note">
+	<p>
 		표본은 상위 문서와 같은 테마를 사용하고, 웹폰트를 불러오지 않아 대체 서체를 확인할 수 있습니다.
 		체크박스, 입력란, 링크는 HTML 기본 동작을 유지합니다.
 	</p>
 </section>
 
-<iframe id="smoke-frame" title="neyuki CSS 독립 표본" bind:this={frame} srcdoc={source} onload={loaded} style={`width: 100%; height: ${height}px; border: 0; display: block;`}></iframe>
+<figure class="smoke-example">
+	<figcaption class="note">배포 CSS만 불러온 독립 HTML 표본</figcaption>
+	<iframe id="smoke-frame" title="neyuki CSS 독립 표본" bind:this={frame} srcdoc={source} onload={loaded} style={`width: 100%; height: ${height}px; border: 0; display: block;`}></iframe>
+</figure>
 
 <div hidden>
 <div id="smoke-fixture" bind:this={fixture}
-	style="display: grid; gap: var(--space-8); padding: var(--space-8); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);"
+	style="display: grid; gap: var(--space-8); padding: var(--space-8);"
 >
 	<!-- 표본은 .ny-* 클래스와 토큰만 사용합니다. -->
 
 	<div style="display: grid; gap: var(--space-2);">
-		<p class="ny-meta-label" style="color: var(--text-3)">tokens · type</p>
+
 		<p class="ny-page-title">타입 스케일 적용 예시</p>
 		<p class="ny-article-body" style="max-width: var(--measure); color: var(--text)">
 			이 문단에는 <code>.ny-article-body</code>를 적용했습니다. 배포 CSS만 불러온 문서에서도
@@ -110,13 +112,14 @@
   <div class="ny-alert"><div><strong>안내</strong><p>변경 내용을 저장하면 목록에 반영돼요.</p></div></div>
   <div class="ny-toast"><div>변경 내용을 저장했어요.</div></div>
   <div class="ny-empty"><h3>아직 항목이 없어요</h3><p>항목을 추가하면 여기에 표시돼요.</p></div>
-  <article class="ny-prose"><h2>기록 안내</h2><p>작업을 마치면 <code>status</code> 값을 갱신합니다.</p><ul><li>기록을 확인한 뒤 보관합니다.</li></ul><blockquote><p>나중에 참고할 수 있도록 결정 이유를 함께 기록합니다.</p></blockquote><pre><code>status: complete</code></pre><!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard access to horizontal scrolling) -->
+  <article class="ny-prose"><h2>기록 안내</h2><p>작업을 마치면 <code>status</code> 값을 갱신합니다.</p><ul><li>기록을 확인한 뒤 보관합니다.</li></ul><blockquote><p>나중에 참고할 수 있도록 결정 이유를 함께 기록합니다.</p></blockquote><!-- svelte-ignore a11y_no_noninteractive_tabindex (코드 스크롤) -->
+  <pre tabindex="0" role="region" aria-label="독립 HTML 표본의 상태 코드" style="padding-inline: var(--space-5)"><code>status: complete</code></pre><!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard access to horizontal scrolling) -->
  <div class="ny-table-scroll" role="region" aria-label="표본 표" tabindex="0"><table class="ny-table"><caption>작업 결과</caption><thead><tr><th scope="col">항목</th><th scope="col">상태</th></tr></thead><tbody><tr><th scope="row">기록</th><td>완료</td></tr></tbody></table></div><figure><svg viewBox="0 0 240 60" role="img" aria-label="기록에서 보관으로"><text x="10" y="35" fill="var(--text)">기록 → 보관</text></svg><figcaption>완료한 기록은 보관 목록으로 옮깁니다.</figcaption></figure></article>
  </div>
  <hr class="ny-divider ny-divider--strong" />
 
 	<div style="display: grid; gap: var(--space-2);">
-		<p class="ny-meta-label" style="color: var(--text-3)">surfaces</p>
+
 		<div style="display: flex; gap: var(--space-2); flex-wrap: wrap;">
 			{#each ['--bg', '--surface', '--surface-2', '--surface-3', '--accent', '--ok', '--warn', '--danger'] as name (name)}
 				<div
@@ -128,7 +131,7 @@
 	</div>
 
 	<div style="display: grid; gap: var(--space-2);">
-		<p class="ny-meta-label" style="color: var(--text-3)">motion</p>
+
 		<p class="ny-caption" style="color: var(--text-2)">
 			버튼이나 칩에 포인터를 올리거나 눌러 보세요. 전환에는 <code>--dur-fast</code>와
 			<code>--ease-out</code>을 사용합니다. 시스템 설정에서 동작 줄이기를 켜면 전환 시간이 <code>0ms</code>로 바뀝니다.

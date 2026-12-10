@@ -1,14 +1,28 @@
 <script lang="ts">
+	import PageToc from '$lib/PageToc.svelte'
 	import { base } from '$app/paths'
 	import productTheme from '$lib/product-theme.css?raw'
+
+	const sections = [
+		['hazards', '기본 설정'],
+		['override', '프로젝트에서 변경할 수 있는 토큰'],
+		['typo', '한국어 타이포그래피'],
+		['dark', '다크 모드'],
+		['interaction', '인터랙션'],
+		['color', '색 사용'],
+		['images', '이미지'],
+		['a11y', '접근성'],
+		['not', '제공 범위'],
+		['native', '네이티브 앱에 적용하기'],
+	] as const
 </script>
 
-<section class="section">
-	<p class="eyebrow">Conventions</p>
-	<h1>규약</h1>
+<section class="section page-intro">
+	<h1>Conventions</h1>
 	<p class="lede">
-		프로젝트에 neyuki를 적용할 때 지켜야 할 규칙입니다. 토큰을 변경하거나 직접 화면을 구성할 때 참고해 주세요.
+		neyuki를 프로젝트에 적용하는 규약입니다. 토큰을 변경하거나 직접 화면을 구성할 때 참고해 주세요.
 	</p>
+	<PageToc {sections} />
 </section>
 
 <section class="section" id="hazards">
@@ -40,18 +54,19 @@
 
 <section class="section" id="override">
 	<h2>프로젝트에서 변경할 수 있는 토큰</h2>
-	<p class="note">
+	<p>
 		제품에 맞게 토큰을 변경할 때는 아래 범위를 따릅니다. 변경한 값을 한 곳에서 확인할 수 있도록
 		프로젝트의 <code>theme.css</code> 또는 SCSS 테마 모듈에서 관리해 주세요.
 	</p>
-	<div class="table-scroll">
-		<table>
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex (표 스크롤) -->
+	<div class="ny-table-scroll" role="region" aria-label="프로젝트에서 변경할 수 있는 토큰" tabindex="0">
+		<table class="ny-table">
 			<thead>
-				<tr><th>구분</th><th>토큰</th><th>비고</th></tr>
+				<tr><th class="keep-together" scope="col">구분</th><th scope="col">토큰</th><th scope="col">비고</th></tr>
 			</thead>
 			<tbody>
 				<tr>
-					<td>허용</td>
+					<th class="keep-together" scope="row">허용</th>
 					<td>
 						<code>--accent</code> 계열 전체 + <code>--text-on-fill</code>, <code>--font</code> /
 						<code>--font-mono</code>, <code>--radius</code> 계열, <code>--page-max</code> /
@@ -60,12 +75,12 @@
 					<td>브랜드 색상, 서체, 모서리, 페이지 너비에 사용합니다.</td>
 				</tr>
 				<tr>
-					<td>주의</td>
+					<th class="keep-together" scope="row">주의</th>
 					<td><code>--bg</code> / <code>--surface*</code> / <code>--text*</code></td>
 					<td>배경색과 그 위의 글자색을 함께 바꿔 대비를 유지합니다.</td>
 				</tr>
 				<tr>
-					<td>금지</td>
+					<th class="keep-together" scope="row">금지</th>
 					<td>
 						<code>--ny-*</code>(스케일 램프), <code>--space-*</code>, <code>--dur-*</code> /
 						<code>--ease-*</code>
@@ -75,14 +90,15 @@
 			</tbody>
 		</table>
 	</div>
-	<p class="note">
+	<p>
 		<code>--accent</code>를 밝은 색으로 바꿀 때는 <code>--text-on-fill</code>도 함께 조정합니다.
 		밝은 배경 위의 흰 글자는 읽기 어려울 수 있으므로, 변경 후 <a class="ny-link" href="{base}/tokens/">대비 표</a>에 있는 색 조합을 다시 측정해 주세요.
 	</p>
-	<p class="note">아래는 neyuki CSS 뒤에 불러오는 프로젝트 <code>theme.css</code> 예제입니다. <code>:root</code>만 수정하면 neyuki의 더 구체적인 라이트 선택자가 우선할 수 있어, 기본값과 명시적 라이트, 시스템 다크와 명시적 다크를 모두 지정합니다.</p>
-	<p class="note">강조색을 변경할 때는 soft·hover·pressed와 전경색도 함께 지정합니다. 위험 상태의 전경색은 별도로 유지합니다. 아래 코드는 적용 방법을 보여 주는 예제입니다.</p>
-	<pre id="product-theme-example" class="card" style="overflow-x: auto"><code>{productTheme}</code></pre>
-	<p class="note">다크 모드에서도 PDF 배경이 흰색이라면 라이트 팔레트로 주석 대비를 확인합니다. iframe에는 바탕색, 링크 스타일, 폰트를 별도로 연결합니다. WebView에서 필요한 로컬 파일만 허용하고, 파일이 패키지에 포함됐는지와 화면에서 실제로 불러오는지를 각각 확인해 주세요.</p>
+	<p>아래는 neyuki CSS 뒤에 불러오는 프로젝트 <code>theme.css</code> 예제입니다. <code>:root</code>만 수정하면 neyuki의 더 구체적인 라이트 선택자가 우선할 수 있어, 기본값과 명시적 라이트, 시스템 다크와 명시적 다크를 모두 지정합니다.</p>
+	<p>강조색을 변경할 때는 soft·hover·pressed와 전경색도 함께 지정합니다. 위험 상태의 전경색은 별도로 유지합니다. 아래 코드는 적용 방법을 보여 주는 예제입니다.</p>
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex (키보드로 코드를 가로 스크롤할 수 있게 합니다.) -->
+	<pre id="product-theme-example" tabindex="0" role="region" aria-label="프로젝트 테마 재정의 CSS"><code>{productTheme}</code></pre>
+	<p>다크 모드에서도 PDF 배경이 흰색이라면 라이트 팔레트로 주석 대비를 확인합니다. iframe에는 바탕색, 링크 스타일, 폰트를 별도로 연결합니다. WebView에서 필요한 로컬 파일만 허용하고, 파일이 패키지에 포함됐는지와 화면에서 실제로 불러오는지를 각각 확인해 주세요.</p>
 </section>
 
 <section class="section" id="typo">
@@ -97,11 +113,12 @@
 
 <section class="section" id="dark">
 	<h2>다크 모드</h2>
-	<p class="note">
+	<p>
 		테마는 토큰에서 전환합니다. 컴포넌트에는 공통 스타일을 작성하고,
 		<code>[data-theme]</code>이 적용된 상위 요소에서 시맨틱 토큰을 상속받습니다.
 	</p>
-	<pre class="card" style="overflow-x: auto"><code
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex (키보드로 코드를 가로 스크롤할 수 있게 합니다.) -->
+	<pre tabindex="0" role="region" aria-label="다크 모드와 명시적 테마의 CSS 선택자"><code
 			>{`:root { … }                                       /* 라이트가 기본 */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { … }           /* 시스템 다크 */
@@ -109,7 +126,7 @@
 :root[data-theme="dark"]  { … }                   /* 명시 지정이 우선 */
 :root[data-theme="light"] { … }`}</code
 		></pre>
-	<p class="note">
+	<p>
 		시스템 다크 모드의 선택자에 <code>:not([data-theme="light"])</code>를 추가하면 사용자가 직접 선택한 라이트 모드를 유지할 수 있습니다.
 	</p>
 </section>
@@ -172,7 +189,7 @@
 
 <section class="section" id="not">
 	<h2>제공 범위</h2>
-	<p class="note">
+	<p>
 		neyuki는 토큰과 공통 UI 스타일을 제공합니다. 아토믹 CSS 엔진, 프레임워크별 런타임 variants API,
 		Figma 자동 동기화, 런타임 테마 생성기와 자체 토큰 DSL은 제공 범위에 포함되지 않습니다.
 		아이콘은 Lucide에서 가져오고, 제품별 기능은 각 프로젝트에서 구현합니다. 여러 곳에서 쓸 수 있는 기본 UI는 한 제품에서 먼저 필요해져도 시스템에 추가할 수 있습니다.
@@ -181,7 +198,7 @@
 
 <section class="section" id="native">
 	<h2>네이티브 앱에 적용하기</h2>
-	<p class="note"><code>tokens:native</code>로 생성한 시맨틱 색상, 간격, 크기, 타입을 플랫폼 어댑터에서 연결합니다. 토큰 값을 변환한 뒤 실제 UI에 적용할 때는 OS 기본 컨트롤의 형태, 상태, 재질, 크기 설정을 유지합니다.</p>
+	<p><code>tokens:native</code>로 생성한 시맨틱 색상, 간격, 크기, 타입을 플랫폼 어댑터에서 연결합니다. 토큰 값을 변환한 뒤 실제 UI에 적용할 때는 OS 기본 컨트롤의 형태, 상태, 재질, 크기 설정을 유지합니다.</p>
 	<ul class="list">
 		<li>CSS px에 적힌 숫자는 논리 단위인 point나 dp에 대응하며, 글자 크기에는 point나 sp를 사용합니다. Android에서는 플랫폼 최소 터치 영역인 48dp를 유지합니다.</li>
 		<li>앱에서 폰트 파일과 OFL 라이선스를 관리하고 폰트를 등록합니다. 크기, 굵기, 자간, 행간은 실제 글꼴 메트릭에 맞춰 적용합니다. SwiftUI의 <code>lineSpacing</code>은 줄 사이 간격이므로, 한 줄과 두 줄의 실제 높이를 비교하고 OS 글자 확대가 적용되는지 확인해 주세요.</li>

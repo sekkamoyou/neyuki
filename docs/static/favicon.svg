@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+	<style>
+		.bg { fill: #ffffff; stroke: #dbe2ea; }
+		.top { fill: #d9e6f2; }
+		.base { fill: #0068a3; }
+		@media (prefers-color-scheme: dark) {
+			.bg { fill: #141b23; stroke: #253141; }
+			.top { fill: #25364a; }
+			.base { fill: #279fe3; }
+		}
+	</style>
+	<rect class="bg" x="1" y="1" width="30" height="30" rx="7" stroke-width="1.5" />
+	<rect class="top" x="7" y="10" width="18" height="4.5" rx="2.25" />
+	<rect class="base" x="7" y="17.5" width="18" height="5" rx="2.5" />
+</svg>

@@ -5,16 +5,15 @@
 	import consumerCss from '$lib/layout-examples.css?raw'
 </script>
 
-<section class="section">
-	<p class="eyebrow">Layout</p>
-	<h1>배치와 탐색 조합</h1>
-	<p class="lede">구획과 패널을 기본으로 배치하고, 필요에 따라 탐색 링크, 보조 영역, 넓은 도판을 추가할 수 있습니다. 요소 사이에는 간격 토큰을 적용하고 본문 너비는 <code>--measure</code>에 맞춥니다.</p>
-	<p class="note">블로그와 문서 도구 예제의 보조 영역은 각각 최대 264px와 200px입니다. 블로그 앱 바의 최소 높이는 넓은 화면에서 64px, 작은 화면에서 72px입니다.</p>
+<section class="section page-intro">
+	<h1>Layout</h1>
+	<p class="lede">탐색과 보조 영역을 조합하는 배치 예제입니다. 구획과 패널을 기본으로 배치하고, 필요에 따라 탐색 링크, 보조 영역, 넓은 도판을 추가할 수 있습니다. 요소 사이에는 간격 토큰을 적용하고 본문 너비는 <code>--measure</code>에 맞춥니다.</p>
+	<p>블로그와 문서 도구 예제의 보조 영역은 각각 최대 264px와 200px입니다. 블로그 앱 바의 최소 높이는 넓은 화면에서 64px, 작은 화면에서 72px입니다.</p>
 </section>
 
 <div id="layout-fixture" class="ny-sections ny-sections--relaxed ny-layout-example">
 	<section class="ny-section ny-section--relaxed" aria-labelledby="layout-blog-title">
-		<h2 id="layout-blog-title" class="ny-section-title">블로그 · 구획과 패널</h2>
+		<h2 id="layout-blog-title" class="ny-section-title">블로그의 구획과 패널</h2>
 		<div class="ny-sections" id="layout-blog-sections">
 			<header id="layout-appbar" class="example-appbar example-surface" aria-label="선택형 앱 바 배치 예제">
 				<a class="ny-button ny-button--transparent" href="{base}/layout/"><span class="ny-feed-title">기록 공간</span></a>
@@ -26,7 +25,7 @@
 				<div class="ny-sections">
 					<section id="layout-panel" class="ny-panel example-surface" aria-labelledby="layout-panel-title">
 						<h3 id="layout-panel-title" class="ny-card-title">일반 패널</h3>
-						<p class="ny-ui-body">안쪽 여백은 24px, 요소 사이는 16px입니다. 배경과 테두리는 예제의 별도 스타일로 적용합니다.</p>
+						<p class="ny-ui-body">안쪽 여백은 24px, 요소 사이는 16px입니다. 패널의 위쪽 구분선은 예제의 별도 스타일로 적용합니다.</p>
 						<div class="ny-actions"><a class="ny-button" href="{base}/primitives/">기본 요소</a><a class="ny-button ny-button--outline" href="{base}/patterns/">동작 예제</a></div>
 					</section>
 					<section id="layout-panel-spacious" class="ny-panel ny-panel--spacious example-surface" aria-labelledby="layout-spacious-title">
@@ -47,7 +46,7 @@
 	</section>
 
 	<section class="ny-section" aria-labelledby="layout-guide-title">
-		<h2 id="layout-guide-title" class="ny-section-title">문서 도구 · 본문과 확장 영역</h2>
+		<h2 id="layout-guide-title" class="ny-section-title">문서 도구의 본문과 확장 영역</h2>
 		<div class="ny-split" id="layout-guide-split">
 			<article class="ny-reading" id="layout-reading" aria-label="넓은 콘텐츠가 있는 읽기 예제">
 				<div class="ny-prose" id="layout-reading-before"><h3>본문 읽기 폭</h3><p>본문은 최대 540px로 표시하고, 도판에는 콘텐츠 영역 전체를 사용할 수 있습니다.</p></div>
@@ -76,7 +75,8 @@
 		<li><code>ny-reading</code>은 본문과 전체 너비를 쓰는 도판을 한 흐름에 배치합니다. <code>ny-reading__wide</code>는 직접 자식에 적용하고, 본문 구간에 <code>ny-prose</code>를 적용하면 소제목 크기가 유지됩니다.</li>
 		<li>앱 바는 필요한 화면에 추가합니다. 예제의 64px와 72px는 최소 높이이며 줄바꿈, 글자 확대, 안전 영역에 따라 늘어납니다. 32px 아바타를 링크로 쓸 때는 최소 44px의 터치 영역을 확보합니다.</li>
 	</ul>
-	<pre class="card" style="overflow-x: auto"><code>{`<div class="ny-sections">
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex (키보드로 코드를 가로 스크롤할 수 있게 합니다.) -->
+	<pre tabindex="0" role="region" aria-label="배치 클래스 사용 예시 HTML"><code>{`<div class="ny-sections">
   <section class="ny-section">
     <h2 class="ny-section-title">구획 제목</h2>
     <div class="ny-panel">콘텐츠</div>
@@ -92,7 +92,8 @@
   <div class="ny-prose">이어지는 본문</div>
 </article>`}</code></pre>
 	<h3>예제의 패널 외형, 너비, 앱 바 스타일</h3>
-	<pre id="layout-consumer-css" class="card" style="overflow-x: auto"><code>{consumerCss}</code></pre>
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex (키보드로 코드를 가로 스크롤할 수 있게 합니다.) -->
+	<pre id="layout-consumer-css" tabindex="0" role="region" aria-label="배치 예제의 프로젝트 CSS"><code>{consumerCss}</code></pre>
 </section>
 
 <style>

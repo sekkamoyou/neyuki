@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageToc from '$lib/PageToc.svelte'
 	import {
 		ramps,
 		semanticNames,
@@ -51,64 +52,68 @@
 		}
 	]
 
-	const sections = [
-		['contrast', '대비 실측값'],
-		['semantic-colors', '시맨틱 색'],
-		['ramps', '스케일 램프'],
-		['semantic-mapping', '시맨틱 매핑'],
-		['spacing', '간격'],
-		['shape', '형태·치수'],
-		['elevation', '그림자'],
-		['motion', '모션']
-	]
-
 	// 그룹에 배정하지 않은 토큰도 표에 표시합니다.
 	const grouped = new Set(groups.flatMap((g) => g.names.map((n) => n.slice(2))))
 	const ungrouped = semanticNames.filter((n) => !grouped.has(n))
+
+	const sections = [
+		['contrast', '대비 실측값'],
+		['semantic-colors', '시맨틱 색'],
+		...(ungrouped.length ? [['ungrouped', '분류되지 않은 시맨틱 토큰']] as const : []),
+		['ramps', '스케일 램프'],
+		['semantic-mapping', '시맨틱 매핑'],
+		['spacing', '간격'],
+		['motion', '모션'],
+		['shape', '형태와 치수'],
+		['elevation', '그림자']
+	] as const
 </script>
 
-<section class="section">
-	<p class="eyebrow">Tokens</p>
-	<h1>토큰</h1>
+<section class="section page-intro">
+	<h1>Tokens</h1>
 	<p class="lede">
-		스와치와 대비 표는 <code>tokens.json</code>에서 값을 읽습니다. 헤더의 테마 전환 버튼으로 라이트와 다크를 비교할 수 있습니다.
+		디자인 토큰의 색, 간격, 치수와 상태별 대비를 확인할 수 있습니다. 스와치와 대비 표는 <code>tokens.json</code>에서 값을 읽습니다. 헤더의 테마 전환 버튼으로 라이트와 다크를 비교할 수 있습니다.
 	</p>
-	<nav class="tokens-toc" aria-label="토큰 목차">
-		{#each sections as [id, label] (id)}
-			<a class="ny-link" href={'#' + id}>{label}</a>
-		{/each}
-	</nav>
+	<PageToc {sections} class="tokens-toc" />
 </section>
 
 <section class="section" id="contrast">
 	<h2>대비 실측값</h2>
-	<p class="note">
+	<p>
 		<code>tokens.json</code>에 있는 색상 값으로 WCAG 2.x 대비를 계산합니다. 반투명한 면은 아래 표면과 합성한 색을 기준으로 측정합니다.
 		본문 텍스트는 4.5:1, 비텍스트 요소는 3:1이 기준이며, 중립 컨트롤의 상태 간 구분에는 시스템 기준인 1.08:1을 적용합니다.
+		기준에 못 미치는 값에는 ‘미달’을 표시합니다.
 	</p>
-	<div class="table-scroll">
-		<table class="contrast-table">
-			<colgroup><col style="width: 46%" /><col span="3" /></colgroup>
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex (표 스크롤) -->
+	<div class="ny-table-scroll" role="region" aria-label="대비 실측값" tabindex="0">
+		<table class="ny-table contrast-table">
+			<colgroup><col style="width: 49.5%" /><col span="3" /></colgroup>
 			<thead>
 				<tr><th>짝</th><th>기준</th><th>라이트</th><th>다크</th></tr>
 			</thead>
 			<tbody>
 				{#each [...rows, ...controlStepRows] as row (row.label)}
 					<tr>
-						<td><code>{row.label}</code></td>
+						<td>
+							{#each row.label.split(/(--[a-z0-9-]+)/g) as part}
+								{#if part.startsWith('--')}<code>{part}</code>{:else}{part}{/if}
+							{/each}
+						</td>
 						<td class="num">{row.limit}</td>
 						<td class="num" class:pass={row.light >= row.limit} class:fail={row.light < row.limit}>
 							{row.light.toFixed(2)}
+							{#if row.light < row.limit}<small>미달</small>{/if}
 						</td>
 						<td class="num" class:pass={row.dark >= row.limit} class:fail={row.dark < row.limit}>
 							{row.dark.toFixed(2)}
+							{#if row.dark < row.limit}<small>미달</small>{/if}
 						</td>
 					</tr>
 				{/each}
 			</tbody>
 		</table>
 	</div>
-	<p class="note">
+	<p>
 		<code>--border-strong</code>은 기본 표면에서 컨트롤 경계에 필요한 3:1 이상의 대비를 제공합니다.
 		<code>--border</code>는 장식 구분선과 비활성 컨트롤에 사용합니다. 입력 필드에는 라벨을 붙이고 초점과 오류 상태도 표시해 주세요.
 	</p>
@@ -118,23 +123,21 @@
 	<h2>시맨틱 색</h2>
 	{#each groups as group (group.title)}
 		<h3>{group.title}</h3>
-		<div class="swatch-grid">
+		<ul class="swatch-strip" aria-label={group.title}>
 			{#each group.names as name (name)}
-				<dl class="swatch">
-					<div class="swatch-chip" style="--swatch: var({name})"></div>
-					<dt>{name}</dt>
-					<dd>light {semanticAlias(name.slice(2), 'light')}</dd>
-					<dd>dark {semanticAlias(name.slice(2), 'dark')}</dd>
-				</dl>
+				<li>
+					<span class="swatch-color" class:swatch-edge={name === '--surface' || name === '--material-ground'} style="--swatch: var({name})" aria-hidden="true"></span>
+					<code>{name}</code>
+				</li>
 			{/each}
-		</div>
+		</ul>
 	{/each}
 </section>
 
 {#if ungrouped.length > 0}
-	<section class="section">
+	<section class="section" id="ungrouped">
 		<h2>분류되지 않은 시맨틱 토큰</h2>
-		<p class="note">
+		<p>
 			<code>tokens.json</code>에 있는 {ungrouped.join(', ')} 토큰은 위 그룹에 아직 배정되지 않았습니다.
 		</p>
 	</section>
@@ -142,7 +145,7 @@
 
 <section class="section" id="ramps">
 	<h2>스케일 램프</h2>
-	<p class="note">
+	<p>
 		스케일 램프는 시맨틱 색을 정의하는 내부 팔레트입니다. 실제 제품에서 검증한 색을 기준점으로 두고
 		그 사이 값을 보간합니다. 단계가 올라갈수록 상대 휘도가 낮아지며, 프로젝트 UI에서는 시맨틱 색을 참조합니다.
 	</p>
@@ -163,8 +166,10 @@
 
 <section class="section" id="semantic-mapping">
 	<h2>시맨틱 매핑</h2>
-	<div class="table-scroll">
-		<table>
+	<p>위 색 띠에 표시한 토큰의 라이트·다크 값을 확인할 수 있습니다.</p>
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex (표 스크롤) -->
+	<div class="ny-table-scroll" role="region" aria-label="시맨틱 매핑" tabindex="0">
+		<table class="ny-table">
 			<thead>
 				<tr><th>시맨틱</th><th>라이트</th><th>다크</th></tr>
 			</thead>
@@ -179,7 +184,7 @@
 			</tbody>
 		</table>
 	</div>
-	<p class="note">
+	<p>
 		<code>#0086cc</code>(blue-500)를 배경으로 사용하면 흰색은 3.98:1, 검은색은 5.28:1, slate-925는 4.38:1, slate-950은 4.81:1의 대비를 보입니다.
 		라이트 테마에서는 blue-600과 흰색을 조합해 4.94:1, 다크에서는 blue-400과 slate-950을 조합해 5.93:1을 확보합니다.
 	</p>
@@ -187,7 +192,7 @@
 
 <section class="section" id="spacing">
 	<h2>간격</h2>
-	<p class="note">간격은 4px을 기준으로 합니다. 토큰의 단계 번호에 4를 곱하면 픽셀 값을 확인할 수 있습니다.</p>
+	<p>간격은 4px을 기준으로 합니다. 토큰의 단계 번호에 4를 곱하면 픽셀 값을 확인할 수 있습니다.</p>
 	<div class="ruler">
 		{#each spacing as step (step.name)}
 			<div class="ruler-row">
@@ -201,8 +206,9 @@
 
 <section class="section" id="motion">
 	<h2>모션</h2>
-	<div class="table-scroll">
-		<table>
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex (표 스크롤) -->
+	<div class="ny-table-scroll" role="region" aria-label="모션" tabindex="0">
+		<table class="ny-table">
 			<thead>
 				<tr><th>토큰</th><th>값</th></tr>
 			</thead>
@@ -216,16 +222,17 @@
 			</tbody>
 		</table>
 	</div>
-	<p class="note">
+	<p>
 		사용자가 동작 줄이기를 설정하면 <code>prefers-reduced-motion: reduce</code>에서 지속 시간 토큰을 <code>0ms</code>로 바꿉니다.
 		토큰을 사용하지 않는 전환과 애니메이션에도 리셋의 줄이기 규칙이 적용됩니다.
 	</p>
 </section>
 
 <section class="section" id="shape">
-	<h2>형태 · 치수</h2>
-	<div class="table-scroll">
-		<table>
+	<h2>형태와 치수</h2>
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex (표 스크롤) -->
+	<div class="ny-table-scroll" role="region" aria-label="형태와 치수" tabindex="0">
+		<table class="ny-table">
 			<thead>
 				<tr><th>토큰</th><th>값</th></tr>
 			</thead>
@@ -252,25 +259,21 @@
 			</tbody>
 		</table>
 	</div>
-	<p class="note">
+	<p>
 		<code>--gutter</code>는 <code>clamp()</code>를 사용하는 반응형 값이므로 고정값을 내보내는 <code>tokens.json</code>에서 제외됩니다.
 		제외 이유는 빌드 로그에서 확인할 수 있습니다.
 	</p>
 </section>
 
 <section class="section" id="elevation">
-	<h2>표면과 깊이 · elevation</h2>
-	<div class="demo">
-		{#each [{ role: 'sm', label: '작은 표면' }, { role: 'md', label: '콘텐츠 표면' }, { role: 'popup', label: '메뉴 · 툴팁 · toast' }, { role: 'overlay', label: 'sheet' }, { role: 'modal', label: 'dialog' }] as level}
-			<div class="card" style={`padding: var(--space-6); margin: var(--space-4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-${level.role});`}>
-				<h3>{level.label}</h3><p><code>--shadow-{level.role}</code></p>
+	<h2>그림자</h2>
+	<div class="elevation-stage">
+		{#each [{ role: 'sm', label: '작은 표면' }, { role: 'md', label: '콘텐츠 표면' }, { role: 'popup', label: '메뉴·툴팁·토스트' }, { role: 'overlay', label: '시트' }, { role: 'modal', label: '대화상자' }] as level}
+			<div class="elevation-sample" style="--sample-shadow: var(--shadow-{level.role})">
+				<h3>{level.label}</h3>
+				<p><code>--shadow-{level.role}</code></p>
 			</div>
 		{/each}
 	</div>
-	<p class="note">경계가 뚜렷한 key 그림자와 넓게 퍼지는 ambient 그림자를 조합합니다. 라이트와 다크의 값을 따로 정의하며, <code>tokens.json.shadow.light/dark</code>의 합성 토큰을 디자인 파일의 효과에 적용합니다. 그림자는 Figma 변수로 가져오거나 내보내는 대상에서 제외합니다.</p>
+	<p>경계가 뚜렷한 key 그림자와 넓게 퍼지는 ambient 그림자를 조합합니다. 라이트와 다크의 값을 따로 정의하며, <code>tokens.json.shadow.light/dark</code>의 합성 토큰을 디자인 파일의 효과에 적용합니다. 그림자는 Figma 변수로 가져오거나 내보내는 대상에서 제외합니다.</p>
 </section>
-
-<style>
-	.tokens-toc { display: flex; flex-wrap: wrap; column-gap: var(--space-4); }
-	.tokens-toc a { display: inline-flex; align-items: center; min-height: var(--tap); }
-</style>

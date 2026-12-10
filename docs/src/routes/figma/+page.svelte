@@ -1,37 +1,47 @@
 <script lang="ts">
+	import PageToc from '$lib/PageToc.svelte'
 	import { base } from '$app/paths'
+
+	const sections = [
+		['library', 'neyuki.fig 구성'],
+		['structure', '구조'],
+		['import', 'Figma로 가져오기'],
+		['name-mapping', '이름 매핑'],
+		['unsupported-values', '변수로 가져올 수 없는 값'],
+	] as const
 </script>
 
-<section class="section">
-	<p class="eyebrow">Figma</p>
-	<h1>디자인 파일과 토큰</h1>
+<section class="section page-intro">
+	<h1>Figma</h1>
 	<p class="lede">
-		<code>neyuki.fig</code>에서 토큰, 재사용 컴포넌트, 화면 패턴을 확인할 수 있습니다.
+		디자인 파일과 토큰을 Figma에서 재사용하는 방법입니다. <code>neyuki.fig</code>에서 토큰, 재사용 컴포넌트, 화면 패턴을 확인할 수 있습니다.
 		별도 Figma 파일에 토큰을 가져올 때는 빌드에서 생성한 <code>tokens.dtcg.json</code>을 사용합니다.
 	</p>
-	<p class="note">
+	<p>
 		<code>tokens.json</code>은 배포 CSS에서 생성합니다. 토큰을 변경할 때는 원본인 <code>src/</code>의 SCSS를 수정하고 다시 빌드해 주세요.
 	</p>
+	<PageToc {sections} />
 </section>
 
-<section class="section">
+<section class="section" id="library">
 	<h2>neyuki.fig 구성</h2>
 	<ul class="list">
 		<li><strong>neyuki</strong>에서 토큰 표본을, <strong>Components</strong>에서 26개 컴포넌트 세트와 333개 변형을 확인할 수 있습니다.</li>
 		<li><strong>Patterns</strong>는 라이트·다크 화면 조합과 배치, 확장 도판, 360px 모바일 폼을 제공합니다.</li>
 		<li><strong>Materials</strong>에서는 재질 적용 전후를 비교하고 불투명도와 흐림 효과를 각각 볼 수 있습니다.</li>
 	</ul>
-	<p class="note">Figma나 OpenPencil에서 <code>neyuki.fig</code>를 열어 바로 사용할 수 있습니다. 화면 프레임에 컴포넌트 인스턴스를 배치한 뒤 Tone, Size, State를 선택하고 Label, Value, Description을 편집해 주세요. Semantic 모드는 상위 프레임에서 지정하며, 아이콘은 Lucide 원본을 사용합니다.</p>
-	<p class="note">키보드 이동, 비동기 상태, 초점 동작은 <a class="ny-link" href="{base}/patterns/">Patterns</a>와 <a class="ny-link" href="{base}/navigation/">Navigation</a>에서 확인할 수 있습니다.</p>
+	<p>Figma나 OpenPencil에서 <code>neyuki.fig</code>를 열어 바로 사용할 수 있습니다. 화면 프레임에 컴포넌트 인스턴스를 배치한 뒤 Tone, Size, State를 선택하고 Label, Value, Description을 편집해 주세요. Semantic 모드는 상위 프레임에서 지정하며, 아이콘은 Lucide 원본을 사용합니다.</p>
+	<p>키보드 이동, 비동기 상태, 초점 동작은 <a class="ny-link" href="{base}/patterns/">Patterns</a>와 <a class="ny-link" href="{base}/navigation/">Navigation</a>에서 확인할 수 있습니다.</p>
 </section>
 
-<section class="section">
+<section class="section" id="structure">
 	<h2>구조</h2>
-	<p class="note">
+	<p>
 		<code>tokens.json</code>은 기존 문자열 형식을 유지합니다. 다른 도구와 토큰을 교환할 때는 DTCG 2025.10 형식의 <code>tokens.dtcg.json</code>을 사용합니다.
 		최상위 키는 컬렉션에 대응하고, <code>semantic</code> 아래의 <code>light</code>와 <code>dark</code>는 모드에 대응합니다.
 	</p>
-	<pre class="card" style="overflow-x: auto"><code
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex (키보드로 코드를 가로 스크롤할 수 있게 합니다.) -->
+	<pre tabindex="0" role="region" aria-label="Figma 파일의 컬렉션과 라이브러리 구조"><code
 			>{`tokens.json
 ├── semantic     ← 프로젝트에서 참조하는 light·dark 모드
 ├── scale        ← 시스템 내부 색상 램프
@@ -40,7 +50,7 @@
 		></pre>
 </section>
 
-<section class="section">
+<section class="section" id="import">
 	<h2>Figma로 가져오기</h2>
 	<ol class="list">
 		<li><code>npm run build</code>로 <code>tokens.json</code>과 <code>tokens.dtcg.json</code>을 갱신합니다.</li>
@@ -63,10 +73,11 @@
 	</ol>
 </section>
 
-<section class="section">
+<section class="section" id="name-mapping">
 	<h2>이름 매핑</h2>
-	<div class="table-scroll">
-		<table>
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex (표 스크롤) -->
+	<div class="ny-table-scroll" role="region" aria-label="이름 매핑" tabindex="0">
+		<table class="ny-table">
 			<thead>
 				<tr><th>CSS</th><th>tokens.json</th><th>Figma 권장 이름</th></tr>
 			</thead>
@@ -114,18 +125,19 @@
 			</tbody>
 		</table>
 	</div>
-	<p class="note">
+	<p>
 		시맨틱 토큰이 가리키는 스케일 별칭은 <code>$extensions.neyuki.alias</code>에 저장합니다(<code
 			>&#123;scale.slate.25&#125;</code
 		>). 별칭을 지원하는 플러그인에서는 두 토큰을 연결할 수 있습니다. 지원하지 않으면 <code>$value</code>에 저장된 색상 값을 사용합니다.
 	</p>
 </section>
 
-<section class="section">
+<section class="section" id="unsupported-values">
 	<h2>변수로 가져올 수 없는 값</h2>
-	<p class="note">빌드에서 제외한 값과 그 이유는 빌드 로그에서 확인할 수 있습니다.</p>
-	<div class="table-scroll">
-		<table>
+	<p>빌드에서 제외한 값과 그 이유는 빌드 로그에서 확인할 수 있습니다.</p>
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex (표 스크롤) -->
+	<div class="ny-table-scroll" role="region" aria-label="변수로 가져올 수 없는 값" tabindex="0">
+		<table class="ny-table">
 			<thead>
 				<tr><th>토큰</th><th>이유</th></tr>
 			</thead>
@@ -141,7 +153,7 @@
 			</tbody>
 		</table>
 	</div>
-	<p class="note">
+	<p>
 		<code>clamp()</code>를 사용하는 타입 크기(<code>display-lede</code>, <code>page-title</code>)는
 		데스크톱 기준 최댓값을 <code>$value</code>에, 원래 수식을 <code>$extensions.neyuki.responsive</code>에 저장합니다.
 	</p>

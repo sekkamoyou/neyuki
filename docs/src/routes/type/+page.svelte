@@ -18,14 +18,13 @@
 	}
 </script>
 
-<section class="section">
-	<p class="eyebrow">Type</p>
-	<h1>타입 스케일</h1>
+<section class="section page-intro">
+	<h1>Type</h1>
 	<p class="lede">
-		제목, 본문, 캡션 등에 사용할 수 있는 10개 스타일을 제공합니다. <code>_type-scale.scss</code>의
+		타입 스케일은 제목, 본문, 캡션 등에 사용할 수 있는 10개 스타일을 제공합니다. <code>_type-scale.scss</code>의
 		같은 맵에서 클래스(<code>.ny-article-body</code>)와 믹스인(<code>ny-text(article-body)</code>)을 생성합니다.
 	</p>
-	<p class="note">
+	<p>
 		아래 수치는 <code>tokens.json</code>에서 읽으며, 각 표본에는 배포 CSS의 타입 클래스를 적용합니다.
 	</p>
 </section>
@@ -69,8 +68,8 @@
 </section>
 
 <section class="section">
-	<h2>측정 표본 · 읽기 폭</h2>
-	<p class="note">
+	<h2>읽기 폭 표본</h2>
+	<p>
 		긴 본문은 <code>--measure</code>(540px)로 최대 너비를 지정하고 왼쪽에 정렬합니다. 아래 문단에 같은 규칙을 적용했습니다.
 	</p>
 	<p class="ny-article-body" style="max-width: var(--measure)">

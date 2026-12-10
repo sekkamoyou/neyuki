@@ -18,14 +18,12 @@
 
 <svelte:window onkeydown={closeOnEscape} />
 
-
-<section class="section">
-	<p class="eyebrow">Materials</p>
-	<h1>표면 재질</h1>
-	<p class="lede">색과 불투명도로 작업 공간의 바탕, 콘텐츠, 오버레이를 구분합니다. 바탕과 콘텐츠는 텍스트를 읽을 수 있는 대비를 유지하고, 메뉴처럼 잠시 열리는 면에는 높은 불투명도와 배경 흐림을 함께 적용합니다.</p>
+<section class="section page-intro">
+	<h1>Materials</h1>
+	<p class="lede">표면 재질은 색과 불투명도로 작업 공간의 바탕, 콘텐츠, 오버레이를 구분합니다. 바탕과 콘텐츠는 텍스트를 읽을 수 있는 대비를 유지하고, 메뉴처럼 잠시 열리는 면에는 높은 불투명도와 배경 흐림을 함께 적용합니다.</p>
 </section>
 
-<section class="section ny-stack" data-material={solid ? 'solid' : undefined}>
+<section class="section material-comparison" data-material={solid ? 'solid' : undefined}>
 	<h2>같은 작업 화면, 다른 표면</h2>
 	<p>적용 전 화면은 불투명한 면을, 적용 후 화면은 Ground·Layer·Veil을 사용합니다. 문서 옵션을 열면 콘텐츠 위에 겹치는 두 표면을 비교할 수 있습니다.</p>
 	<label class="solid-control ny-choice"><input id="materials-solid" class="ny-checkbox" type="checkbox" bind:checked={solid} /> 불투명 표면으로 비교</label>
@@ -33,15 +31,15 @@
 	<div class="scene-grid">
 		{#each ['before', 'after'] as version}
 			<article id={`materials-${version}`} class="workspace" class:ny-material--ground={version === 'after'}>
-				<p class="eyebrow">{version === 'before' ? 'Before · 적용 전' : 'After · 적용 후'}</p>
+				<p class="material-label">{version === 'before' ? '적용 전' : '적용 후'}</p>
 				<header class="workspace-header"><h3>12월 배포 점검</h3><span class="ny-badge">3개 문서</span></header>
 				<div id={`materials-${version}-layer`} class="workspace-content" class:ny-material--layer={version === 'after'}>
-					<p class="eyebrow">{version === 'after' ? 'Layer · 콘텐츠' : '불투명 콘텐츠'}</p>
+					<p class="material-label">{version === 'after' ? 'Layer' : '불투명 콘텐츠'}</p>
 					<h4>검토할 항목</h4>
 					<p class="intro">배포 전에 확인할 디자인 변경 사항을 모았어요.</p>
 					<ul class="notes"><li><strong>화면의 기본 구조</strong><span>오늘 · 초안 정리</span></li><li><strong>표면과 경계</strong><span>어제 · 검토 완료</span></li><li><strong>다음 작업</strong><span>월요일 · 기록 중</span></li></ul>
 					<aside id={`materials-${version}-overlay`} class="veil-sample" class:ny-material--veil={version === 'after'} hidden={!open} aria-label={`${version === 'before' ? '적용 전' : '적용 후'} 문서 옵션 외형 예시`}>
-						<p class="eyebrow">{version === 'after' ? 'Veil' : '불투명 표면'} · 외형 예시</p>
+						<p class="material-label">{version === 'after' ? 'Veil' : '불투명 표면'}</p>
 						<strong>문서 옵션</strong>
 						<ul><li>새 탭에서 열기</li><li>링크 복사</li><li>보관함으로 이동</li></ul>
 					</aside>
@@ -50,6 +48,9 @@
 		{/each}
 	</div>
 	<p class="ny-field__hint">문서 옵션을 열어 뒤쪽 표면이 비치는 정도를 비교해 보세요. Escape로 닫을 수 있어요.</p>
+</section>
+
+<section class="section material-comparison" data-material={solid ? 'solid' : undefined}>
 	<h2>불투명도와 흐림 비교</h2>
 	<p>네 표본은 같은 배경을 사용합니다. 불투명도를 높이면 배경색이 옅게 비치고 선의 윤곽은 남습니다. 흐림을 함께 적용하는 Veil은 배경의 윤곽을 흐리게 하고 표면 위 글자는 선명하게 유지합니다.</p>
 	<div class="probe-grid">
@@ -67,26 +68,32 @@
 	</div>
 </section>
 
-<section class="section ny-prose">
+<section class="section">
 	<h2>필요한 면에만 적용</h2>
-	<ul>
+	<ul class="list">
 		<li><code>ny-material--ground</code>는 작업 공간의 불투명한 바탕에 은은한 그라데이션을 더합니다.</li>
 		<li><code>ny-material--layer</code>는 Ground 위의 콘텐츠 면에 적용합니다. 배경은 흐리지 않고 바탕색이 약하게 비칩니다.</li>
 		<li><code>ny-material--veil</code>은 메뉴처럼 작은 오버레이에 적용합니다. 높은 불투명도와 12px 흐림으로 뒤쪽 요소를 덜 두드러지게 표시합니다.</li>
 	</ul>
-	<pre><code>{`<div class="ny-material--ground">
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex (키보드로 코드를 가로 스크롤할 수 있게 합니다.) -->
+	<pre tabindex="0" role="region" aria-label="Ground, Layer, Veil 적용 HTML"><code>{`<div class="ny-material--ground">
   <main class="ny-material--layer">콘텐츠</main>
   <div class="ny-menu ny-material--veil">팝오버</div>
 </div>`}</code></pre>
 	<p>기본 컴포넌트에는 불투명한 표면을 사용합니다. 재질 클래스는 표면 효과만 바꾸므로 배치, 여백, 테두리와 팝오버 동작은 프로젝트에서 정합니다.</p>
+</section>
+
+<section class="section">
 	<h2>불투명 표면으로 전환</h2>
 	<p>브라우저가 흐림을 지원하지 않으면 Veil은 불투명한 표면으로 표시됩니다. 투명도 줄이기를 켜거나 강제 색상 모드를 사용하면 색 번짐과 흐림을 없애고, 강제 색상 모드에서는 시스템의 Canvas와 CanvasText 색을 사용합니다.</p>
 	<p>프로젝트에서 불투명한 표면을 지정하려면 문서 루트, 상위 요소 또는 재질 요소에 <code>data-material="solid"</code>를 추가합니다. Ground는 기본 바탕색으로, Layer와 Veil은 불투명한 표면색으로 표시됩니다.</p>
 </section>
 
 <style>
+	.material-comparison { container-type: inline-size; }
+	.material-label { font-size: 13.5px; line-height: 1.5; font-weight: 600; color: var(--text-2); }
 	.solid-control { display: flex; align-items: center; gap: var(--space-2); }
-	#materials-toggle { align-self: start; white-space: normal; }
+	#materials-toggle { justify-self: start; white-space: normal; }
 	.scene-grid, .probe-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
 	.workspace { padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius); min-width: 0; }
 	.workspace:not(.ny-material--ground) { background: var(--material-ground); }
@@ -119,5 +126,5 @@
 	@media (forced-colors: active) {
 		.blur-only, .opacity-only { background: Canvas; color: CanvasText; border-color: CanvasText; -webkit-backdrop-filter: none; backdrop-filter: none; }
 	}
-	@media (max-width: 700px) { .scene-grid, .probe-grid { grid-template-columns: minmax(0, 1fr); } }
+	@container (max-width: 719px) { .scene-grid, .probe-grid { grid-template-columns: minmax(0, 1fr); } }
 </style>

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Specimen from '$lib/Specimen.svelte'
+	import PageToc from '$lib/PageToc.svelte'
 	import { ChevronDown, Trash2 } from '@lucide/svelte'
 	import { onDestroy, tick } from 'svelte'
 
@@ -104,50 +106,63 @@
 		// 삭제한 항목의 버튼이 사라지면 목록 제목으로 초점을 옮깁니다.
 		if (dialog.returnValue === 'deleted') listTitle.focus()
 	}
+
+	const sections = [
+		['wrapping-actions', '긴 라벨과 보기 방식'],
+		['settings', '설정 폼'],
+		['list', '목록과 필터'],
+		['delete-confirmation', '삭제 확인'],
+		['long-form', '긴 폼의 본문 스크롤'],
+		['table-pattern', '표 선택과 정렬'],
+	] as const
 </script>
 
-<section class="section">
-	<p class="eyebrow">Patterns</p>
-	<h1>화면 조합과 동작</h1>
-	<p class="lede">기본 요소를 조합해 설정 폼, 목록 필터, 삭제 확인 화면을 구성하는 예제입니다.</p>
-	<p class="note">저장이나 조회에 실패했을 때 입력값과 검색 조건을 유지하고 다시 시도할 수 있습니다.</p>
+<section class="section page-intro">
+	<h1>Patterns</h1>
+	<p class="lede">기본 요소를 조합해 설정을 저장하고, 목록을 필터링하며, 삭제를 확인하는 예제입니다.</p>
+	<p>저장이나 조회에 실패했을 때 입력값과 검색 조건을 유지하고 다시 시도할 수 있습니다.</p>
+	<PageToc {sections} />
 </section>
 
 <section class="section" id="wrapping-actions">
 	<h2>긴 라벨과 보기 방식</h2>
-	<div class="ny-actions" role="group" aria-label="보기 방식">
-		<button class="ny-button" class:ny-button--secondary={detailedView} type="button" aria-pressed={!detailedView} onclick={() => detailedView = false}><span>간단한 목록으로 보기</span></button>
-		<button class="ny-button" class:ny-button--secondary={!detailedView} type="button" aria-pressed={detailedView} onclick={() => detailedView = true}><span>상세 정보와 함께 보기</span></button>
-	</div>
-	<p role="status">{detailedView ? '상세 정보 보기' : '간단한 목록 보기'}를 선택했어요.</p>
-	<p class="note">같은 목록에서 보기 방식만 바꿀 때는 일반 버튼을 사용하고 <code>aria-pressed</code>로 선택 상태를 알립니다. <code>ny-actions</code>는 공간이 부족하면 버튼을 다음 줄에 배치하고, 긴 버튼 라벨도 줄바꿈할 수 있습니다.</p>
-	<p class="note"><code>flex</code>나 <code>white-space</code>를 재정의했다면 좁은 화면과 글자 확대 상태에서 페이지가 가로로 넘치거나 글자가 옆 버튼에 겹치는지 확인해 주세요.</p>
+	<Specimen classes=".ny-actions · .ny-button" layout="stretch">
+		<div class="ny-actions" role="group" aria-label="보기 방식">
+			<button class="ny-button" class:ny-button--secondary={detailedView} type="button" aria-pressed={!detailedView} onclick={() => detailedView = false}><span>간단한 목록으로 보기</span></button>
+			<button class="ny-button" class:ny-button--secondary={!detailedView} type="button" aria-pressed={detailedView} onclick={() => detailedView = true}><span>상세 정보와 함께 보기</span></button>
+		</div>
+		<p role="status">{detailedView ? '상세 정보 보기' : '간단한 목록 보기'}를 선택했어요.</p>
+	</Specimen>
+	<p>같은 목록에서 보기 방식만 바꿀 때는 일반 버튼을 사용하고 <code>aria-pressed</code>로 선택 상태를 알립니다. <code>ny-actions</code>는 공간이 부족하면 버튼을 다음 줄에 배치하고, 긴 버튼 라벨도 줄바꿈할 수 있습니다.</p>
+	<p><code>flex</code>나 <code>white-space</code>를 재정의했다면 좁은 화면과 글자 확대 상태에서 페이지가 가로로 넘치거나 글자가 옆 버튼에 겹치는지 확인해 주세요.</p>
 </section>
 
 <section class="section" id="settings">
 	<h2>설정 폼</h2>
-	<form class="ny-stack" novalidate onsubmit={save}>
-		<div class="ny-form-grid">
-			<div class="ny-field">
-				<label class="ny-field__label" for="pattern-name">표시 이름 · 필수</label>
-				<input class="ny-input" id="pattern-name" bind:this={nameInput} bind:value={name} required maxlength="80" aria-invalid={nameError ? 'true' : undefined} aria-describedby={nameError ? 'pattern-name-error' : 'pattern-name-hint'} />
-				{#if nameError}<p class="ny-field__error" id="pattern-name-error">{nameError}</p>{:else}<p class="ny-field__hint" id="pattern-name-hint">다른 사람에게 보이는 이름이에요.</p>{/if}
+	<Specimen classes=".ny-form-grid · .ny-field · .ny-alert" layout="stretch">
+		<form class="ny-stack" novalidate onsubmit={save}>
+			<div class="ny-form-grid">
+				<div class="ny-field">
+					<label class="ny-field__label" for="pattern-name">표시 이름 · 필수</label>
+					<input class="ny-input" id="pattern-name" bind:this={nameInput} bind:value={name} required maxlength="80" aria-invalid={nameError ? 'true' : undefined} aria-describedby={nameError ? 'pattern-name-error' : 'pattern-name-hint'} />
+					{#if nameError}<p class="ny-field__error" id="pattern-name-error">{nameError}</p>{:else}<p class="ny-field__hint" id="pattern-name-hint">다른 사람에게 보이는 이름이에요.</p>{/if}
+				</div>
+				<div class="ny-field">
+					<label class="ny-field__label" for="pattern-visibility">공개 범위</label>
+					<span class="ny-select"><select id="pattern-visibility" bind:value={visibility}><option value="public">전체 공개</option><option value="private">나만 보기</option></select><ChevronDown class="ny-icon" aria-hidden="true" /></span>
+				</div>
 			</div>
-			<div class="ny-field">
-				<label class="ny-field__label" for="pattern-visibility">공개 범위</label>
-				<span class="ny-select"><select id="pattern-visibility" bind:value={visibility}><option value="public">전체 공개</option><option value="private">나만 보기</option></select><ChevronDown class="ny-icon" aria-hidden="true" /></span>
+			<label class="ny-choice"><input class="ny-checkbox" type="checkbox" bind:checked={autosave} /> 자동 저장</label>
+			<label class="ny-choice"><input class="ny-checkbox" type="checkbox" bind:checked={updates} /> 업데이트 받기</label>
+			{#if saveError}<div class="ny-alert ny-alert--danger" role="alert"><div><strong>저장하지 못했어요</strong><p>입력값은 그대로 남아 있어요. 다시 저장해 주세요.</p></div></div>{/if}
+			<div class="ny-actions">
+				<button id="pattern-save" class="ny-button" type="submit" disabled={saving} aria-busy={saving ? 'true' : undefined} aria-label={saving ? '설정 저장 중' : undefined}><span class="ny-button__label">설정 저장</span>{#if saving}<span class="ny-spinner" aria-hidden="true"></span>{/if}</button>
+				<p class="ny-field__hint" id="pattern-save-status" role="status">{saving ? '저장 중…' : ''}</p>
 			</div>
-		</div>
-		<label class="ny-choice"><input class="ny-checkbox" type="checkbox" bind:checked={autosave} /> 자동 저장</label>
-		<label class="ny-choice"><input class="ny-checkbox" type="checkbox" bind:checked={updates} /> 업데이트 받기</label>
-		{#if saveError}<div class="ny-alert ny-alert--danger" role="alert"><div><strong>저장하지 못했어요</strong><p>입력값은 그대로 남아 있어요. 다시 저장해 주세요.</p></div></div>{/if}
-		<div class="ny-actions">
-			<button id="pattern-save" class="ny-button" type="submit" disabled={saving} aria-busy={saving ? 'true' : undefined} aria-label={saving ? '설정 저장 중' : undefined}><span class="ny-button__label">설정 저장</span>{#if saving}<span class="ny-spinner" aria-hidden="true"></span>{/if}</button>
-			<p class="ny-field__hint" id="pattern-save-status" role="status">{saving ? '저장 중…' : ''}</p>
-		</div>
-	</form>
+		</form>
+	</Specimen>
 	<label class="ny-choice"><input class="ny-checkbox" type="checkbox" bind:checked={failSave} /> 저장 실패 상태 보기</label>
-	<ul class="list note">
+	<ul class="list">
 		<li>저장 버튼을 눌러 적용하는 설정에는 체크박스를, 변경 즉시 적용하는 설정에는 스위치를 사용합니다.</li>
 		<li>필수 값이 비어 있으면 오류 메시지를 해당 필드에 연결하고 초점을 옮깁니다. 제출에 실패하면 입력값을 유지한 채 폼 안에서 다시 저장할 수 있도록 안내합니다.</li>
 		<li>필드에 힌트나 오류가 표시되어도 같은 행의 입력창은 상단에 맞춥니다. 좁은 화면에서는 필드를 한 열로 배치합니다.</li>
@@ -156,37 +171,39 @@
 
 <section class="section" id="list">
 	<h2 bind:this={listTitle} id="pattern-list-title" tabindex="-1">목록과 필터</h2>
-	<div class="ny-field">
-		<label class="ny-field__label" for="pattern-search">항목 검색</label>
-		<div class="ny-actions">
-			<input class="ny-input" type="search" id="pattern-search" style="flex: 1; min-width: min(100%, 240px)" bind:value={query} />
-			<button class="ny-chip" type="button" aria-pressed={archived} onclick={() => archived = !archived}>보관만 보기</button>
-			<button class="ny-button ny-button--secondary" type="button" disabled={listState === 'loading'} onclick={reloadList}>목록 새로고침</button>
+	<Specimen classes=".ny-actions · .ny-chip · .ny-list-row · .ny-empty" layout="stretch">
+		<div class="ny-field">
+			<label class="ny-field__label" for="pattern-search">항목 검색</label>
+			<div class="ny-actions">
+				<input class="ny-input" type="search" id="pattern-search" style="flex: 1; min-width: min(100%, 240px)" bind:value={query} />
+				<button class="ny-chip" type="button" aria-pressed={archived} onclick={() => archived = !archived}>보관만 보기</button>
+				<button class="ny-button ny-button--secondary" type="button" disabled={listState === 'loading'} onclick={reloadList}>목록 새로고침</button>
+			</div>
+			<p class="ny-field__hint" role="status">{listStatus}</p>
 		</div>
-		<p class="ny-field__hint" role="status">{listStatus}</p>
-	</div>
-	<div aria-busy={listState === 'loading'}>
-		{#if listState === 'loading'}
-			<div class="ny-stack" aria-hidden="true"><span class="ny-skeleton" style="height: 64px"></span><span class="ny-skeleton" style="height: 64px"></span></div>
-		{:else if listState === 'error'}
-			<div class="ny-empty"><h3>목록을 불러오지 못했어요</h3><p>검색 조건을 유지하고 다시 시도해 주세요.</p><button class="ny-button" type="button" onclick={reloadList}>다시 시도</button></div>
-		{:else if filtered.length === 0}
-			<div class="ny-empty"><h3>{items.length ? '검색 결과가 없어요' : '아직 항목이 없어요'}</h3><p>{items.length ? '검색어나 보관 필터를 바꿔 보세요.' : '항목을 추가하면 이곳에 표시돼요.'}</p><button class="ny-button ny-button--secondary" type="button" onclick={() => { query = ''; archived = false; if (!items.length) resetItems() }}>{items.length ? '필터 초기화' : '예시 항목 추가'}</button></div>
-		{:else}
-			<ul class="ny-stack">
-				{#each filtered as item (item.id)}<li class="ny-list-row"><div><h3>{item.title}</h3><p class="ny-field__hint">{item.archived ? '보관된 항목' : '현재 항목'}</p></div><button class="ny-button ny-button--icon" type="button" aria-label={`${item.title} 삭제`} onclick={() => confirmDelete(item)}><Trash2 class="ny-icon" aria-hidden="true" /></button></li>{/each}
-			</ul>
-		{/if}
-	</div>
-	<div class="ny-actions"><button class="ny-button ny-button--secondary" type="button" onclick={() => { listState = 'error'; listStatus = '목록을 불러오지 못했어요.' }}>조회 오류 상태 보기</button><button class="ny-button ny-button--secondary" type="button" onclick={() => { resetItems(); query = ''; archived = false; listState = 'ready'; listStatus = '' }}>예시 초기화</button></div>
-	<p class="note">라벨과 상태 안내는 입력창과 버튼을 묶는 <code>ny-actions</code>의 바깥에 둡니다. 안내가 추가되어도 같은 줄에 있는 컨트롤은 정렬을 유지하고, 좁은 화면에서는 버튼이 다음 줄로 이동할 수 있습니다.</p>
-	<p class="note">목록을 다시 불러올 때는 선택한 필터를 유지합니다. 불러오는 중, 검색 결과 없음, 항목 없음, 조회 오류를 구분하고 상태에 맞는 작업을 제공합니다. 항목을 삭제하면 목록 제목으로 초점을 옮깁니다.</p>
+		<div aria-busy={listState === 'loading'}>
+			{#if listState === 'loading'}
+				<div class="ny-stack" aria-hidden="true"><span class="ny-skeleton" style="height: 64px"></span><span class="ny-skeleton" style="height: 64px"></span></div>
+			{:else if listState === 'error'}
+				<div class="ny-empty"><h3>목록을 불러오지 못했어요</h3><p>검색 조건을 유지하고 다시 시도해 주세요.</p><button class="ny-button" type="button" onclick={reloadList}>다시 시도</button></div>
+			{:else if filtered.length === 0}
+				<div class="ny-empty"><h3>{items.length ? '검색 결과가 없어요' : '아직 항목이 없어요'}</h3><p>{items.length ? '검색어나 보관 필터를 바꿔 보세요.' : '항목을 추가하면 이곳에 표시돼요.'}</p><button class="ny-button ny-button--secondary" type="button" onclick={() => { query = ''; archived = false; if (!items.length) resetItems() }}>{items.length ? '필터 초기화' : '예시 항목 추가'}</button></div>
+			{:else}
+				<ul class="ny-stack">
+					{#each filtered as item (item.id)}<li class="ny-list-row"><div><h3>{item.title}</h3><p class="ny-field__hint">{item.archived ? '보관된 항목' : '현재 항목'}</p></div><button class="ny-button ny-button--icon" type="button" aria-label={`${item.title} 삭제`} onclick={() => confirmDelete(item)}><Trash2 class="ny-icon" aria-hidden="true" /></button></li>{/each}
+				</ul>
+			{/if}
+		</div>
+		<div class="ny-actions"><button class="ny-button ny-button--secondary" type="button" onclick={() => { listState = 'error'; listStatus = '목록을 불러오지 못했어요.' }}>조회 오류 상태 보기</button><button class="ny-button ny-button--secondary" type="button" onclick={() => { resetItems(); query = ''; archived = false; listState = 'ready'; listStatus = '' }}>예시 초기화</button></div>
+	</Specimen>
+	<p>라벨과 상태 안내는 입력창과 버튼을 묶는 <code>ny-actions</code>의 바깥에 둡니다. 안내가 추가되어도 같은 줄에 있는 컨트롤은 정렬을 유지하고, 좁은 화면에서는 버튼이 다음 줄로 이동할 수 있습니다.</p>
+	<p>목록을 다시 불러올 때는 선택한 필터를 유지합니다. 불러오는 중, 검색 결과 없음, 항목 없음, 조회 오류를 구분하고 상태에 맞는 작업을 제공합니다. 항목을 삭제하면 목록 제목으로 초점을 옮깁니다.</p>
 </section>
 
-<section class="section">
+<section class="section" id="delete-confirmation">
 	<h2>삭제 확인</h2>
-	<p class="note">목록의 삭제 버튼을 누르면 <code>dialog.showModal()</code>로 확인 창이 열리고 배경은 비활성화됩니다. 처음에는 취소 버튼에 초점을 두며, Tab은 창 안에서 이동합니다. Escape나 취소로 닫으면 삭제 버튼으로 초점이 돌아갑니다.</p>
-	<p class="note">대화상자의 제목은 <code>aria-labelledby</code>, 설명은 <code>aria-describedby</code>로 연결합니다.</p>
+	<p>목록의 삭제 버튼을 누르면 <code>dialog.showModal()</code>로 확인 창이 열리고 배경은 비활성화됩니다. 처음에는 취소 버튼에 초점을 두며, Tab은 창 안에서 이동합니다. Escape나 취소로 닫으면 삭제 버튼으로 초점이 돌아갑니다.</p>
+	<p>대화상자의 제목은 <code>aria-labelledby</code>, 설명은 <code>aria-describedby</code>로 연결합니다.</p>
 </section>
 
 <dialog class="ny-dialog" role="alertdialog" bind:this={dialog} aria-labelledby="delete-title" aria-describedby="delete-description" onclose={afterClose}>
@@ -205,13 +222,15 @@
 	</div>
 </div>
 
-<section class="section">
+<section class="section" id="long-form">
 	<h2>긴 폼의 본문 스크롤</h2>
-	<p class="note">높이가 충분하면 제목과 버튼을 고정하고 본문만 스크롤합니다. 창이 낮으면 제목부터 마지막 버튼까지 함께 스크롤할 수 있습니다.</p>
-	<div class="ny-actions">
-		<button id="long-dialog-trigger" class="ny-button ny-button--outline" type="button" onclick={() => openLongOverlay('dialog')}>긴 대화상자 열기</button>
-		<button id="long-sheet-trigger" class="ny-button ny-button--outline" type="button" onclick={() => openLongOverlay('sheet')}>긴 시트 열기</button>
-	</div>
+	<p>높이가 충분하면 제목과 버튼을 고정하고 본문만 스크롤합니다. 창이 낮으면 제목부터 마지막 버튼까지 함께 스크롤할 수 있습니다.</p>
+	<Specimen classes=".ny-dialog · .ny-sheet · .ny-overlay-body" layout="stretch">
+		<div class="ny-actions">
+			<button id="long-dialog-trigger" class="ny-button ny-button--outline" type="button" onclick={() => openLongOverlay('dialog')}>긴 대화상자 열기</button>
+			<button id="long-sheet-trigger" class="ny-button ny-button--outline" type="button" onclick={() => openLongOverlay('sheet')}>긴 시트 열기</button>
+		</div>
+	</Specimen>
 </section>
 
 <dialog id="long-overlay" class={longOverlayKind === 'dialog' ? 'ny-dialog' : 'ny-sheet'} bind:this={longOverlay} aria-labelledby="long-overlay-title">
@@ -234,18 +253,20 @@
 
 <section class="section" id="table-pattern">
  <h2>표 선택과 정렬</h2>
- <div class="ny-actions">
-  <button id="bulk-archive" class="ny-button ny-button--secondary" type="button" disabled={!selectedRows.length} onclick={archiveRows}>선택 항목 보관</button>
-  <p id="table-selection" role="status">총 {items.length}개 · {selectedRows.length}개 선택</p>
-  <p id="table-result" role="status">{tableMessage}</p>
- </div>
- <!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard access to horizontal scrolling) -->
- <div class="ny-table-scroll" role="region" aria-label="항목 표" tabindex="0">
-  <table class="ny-table">
-   <caption>프로젝트 항목 · 총 {items.length}개</caption>
-   <thead><tr><th scope="col"><label class="ny-choice"><input id="select-all-rows" class="ny-checkbox" type="checkbox" aria-label="모든 항목 선택" checked={items.length > 0 && selectedRows.length === items.length} indeterminate={selectedRows.length > 0 && selectedRows.length < items.length} disabled={!items.length} onchange={(event) => selectRows(event.currentTarget.checked ? items.map(item => item.id) : [])} /></label></th><th scope="col" aria-sort={ascending ? 'ascending' : 'descending'}><button id="sort-title" class="ny-button ny-button--subtle" type="button" onclick={() => ascending = !ascending}>이름 {ascending ? '↑' : '↓'}</button></th><th scope="col">상태</th></tr></thead>
-   <tbody>{#each sortedRows as item (item.id)}<tr aria-selected={selectedRows.includes(item.id)}><td><label class="ny-choice"><input class="ny-checkbox" type="checkbox" aria-label={`${item.title} 선택`} checked={selectedRows.includes(item.id)} onchange={() => toggleRow(item.id)} /></label></td><th scope="row">{item.title}</th><td>{item.archived ? '보관됨' : '진행 중'}</td></tr>{/each}</tbody>
-  </table>
- </div>
- <p class="note">표와 행 선택에는 HTML의 <code>table</code>과 체크박스를 사용합니다. 열 제목의 버튼으로 행 순서를 바꾸며, <code>aria-sort</code>로 정렬 방향을 알립니다. 좁은 화면에서는 표 영역 안에서 가로로 스크롤할 수 있습니다.</p>
+	<Specimen classes=".ny-table · .ny-checkbox" layout="stretch">
+	 <div class="ny-actions">
+	  <button id="bulk-archive" class="ny-button ny-button--secondary" type="button" disabled={!selectedRows.length} onclick={archiveRows}>선택 항목 보관</button>
+	  <p id="table-selection" role="status">총 {items.length}개 · {selectedRows.length}개 선택</p>
+	  <p id="table-result" role="status">{tableMessage}</p>
+	 </div>
+	 <!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard access to horizontal scrolling) -->
+	 <div class="ny-table-scroll" role="region" aria-label="항목 표" tabindex="0">
+	  <table class="ny-table">
+	   <caption>프로젝트 항목 · 총 {items.length}개</caption>
+	   <thead><tr><th scope="col"><label class="ny-choice"><input id="select-all-rows" class="ny-checkbox" type="checkbox" aria-label="모든 항목 선택" checked={items.length > 0 && selectedRows.length === items.length} indeterminate={selectedRows.length > 0 && selectedRows.length < items.length} disabled={!items.length} onchange={(event) => selectRows(event.currentTarget.checked ? items.map(item => item.id) : [])} /></label></th><th scope="col" aria-sort={ascending ? 'ascending' : 'descending'}><button id="sort-title" class="ny-button ny-button--subtle" type="button" onclick={() => ascending = !ascending}>이름 {ascending ? '↑' : '↓'}</button></th><th scope="col">상태</th></tr></thead>
+	   <tbody>{#each sortedRows as item (item.id)}<tr aria-selected={selectedRows.includes(item.id)}><td><label class="ny-choice"><input class="ny-checkbox" type="checkbox" aria-label={`${item.title} 선택`} checked={selectedRows.includes(item.id)} onchange={() => toggleRow(item.id)} /></label></td><th scope="row">{item.title}</th><td>{item.archived ? '보관됨' : '진행 중'}</td></tr>{/each}</tbody>
+	  </table>
+	 </div>
+	</Specimen>
+ <p>표와 행 선택에는 HTML의 <code>table</code>과 체크박스를 사용합니다. 열 제목의 버튼으로 행 순서를 바꾸며, <code>aria-sort</code>로 정렬 방향을 알립니다. 좁은 화면에서는 표 영역 안에서 가로로 스크롤할 수 있습니다.</p>
 </section>

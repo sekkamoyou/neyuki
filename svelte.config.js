@@ -7,6 +7,7 @@ const config = {
 		adapter: adapter({ fallback: undefined }),
 		files: {
 			appTemplate: 'docs/src/app.html',
+			assets: 'docs/static',
 			lib: 'docs/src/lib',
 			routes: 'docs/src/routes'
 		},
