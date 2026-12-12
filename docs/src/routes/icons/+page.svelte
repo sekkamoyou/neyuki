@@ -36,7 +36,7 @@
 	]
 
 	const sections = [
-		['installation', '프로젝트에 아이콘 추가하기'],
+		['installation', '아이콘 추가'],
 		['sizes', '크기와 선 굵기'],
 		['alignment', '정렬'],
 		['common-icons', '공통 목록'],
@@ -48,11 +48,10 @@
 <section class="section page-intro">
 	<h1>Icons</h1>
 	<p class="lede">
-		아이콘 세트와 크기, 정렬 규칙을 설명합니다. UI 아이콘에는 <a class="ny-link" href="https://lucide.dev">Lucide</a>(ISC)를 사용합니다.
-		프로젝트에 맞는 프레임워크 패키지나 SVG를 가져올 수 있습니다. 브랜드 마크는
+		UI 아이콘은 <a class="ny-link" href="https://lucide.dev">Lucide</a>(ISC)에서, 브랜드 마크는
 		<a class="ny-link" href="https://simpleicons.org">Simple Icons</a>(CC0)에서 선택합니다.
 	</p>
-	<p>공통 UI의 형태와 선 굵기를 유지할 수 있도록 같은 아이콘 세트에서 선택해 주세요.</p>
+	<p>프로젝트에 맞는 패키지나 SVG를 사용합니다. 같은 세트에서 아이콘을 선택하면 형태와 선 굵기를 일관되게 유지할 수 있습니다.</p>
 	<PageToc {sections} />
 </section>
 

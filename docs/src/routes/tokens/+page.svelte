@@ -1,5 +1,5 @@
 <script lang="ts">
-	import PageToc from '$lib/PageToc.svelte'
+	import PageTabs from '$lib/PageTabs.svelte'
 	import {
 		ramps,
 		semanticNames,
@@ -59,12 +59,11 @@
 	const sections = [
 		['contrast', '대비 실측값'],
 		['semantic-colors', '시맨틱 색'],
-		...(ungrouped.length ? [['ungrouped', '분류되지 않은 시맨틱 토큰']] as const : []),
 		['ramps', '스케일 램프'],
 		['semantic-mapping', '시맨틱 매핑'],
 		['spacing', '간격'],
 		['motion', '모션'],
-		['shape', '형태와 치수'],
+		['shape', '형태·치수'],
 		['elevation', '그림자']
 	] as const
 </script>
@@ -72,19 +71,23 @@
 <section class="section page-intro">
 	<h1>Tokens</h1>
 	<p class="lede">
-		디자인 토큰의 색, 간격, 치수와 상태별 대비를 확인할 수 있습니다. 스와치와 대비 표는 <code>tokens.json</code>에서 값을 읽습니다. 헤더의 테마 전환 버튼으로 라이트와 다크를 비교할 수 있습니다.
+		디자인 토큰의 색, 간격, 치수와 상태별 대비를 확인할 수 있습니다. 헤더의 테마 전환 버튼으로 라이트와 다크를 비교할 수 있습니다.
 	</p>
-	<PageToc {sections} class="tokens-toc" />
 </section>
 
-<section class="section" id="contrast">
+<PageTabs label="Tokens" {sections}>
+{#snippet children(panel)}
+<section {...panel('contrast')}>
 	<h2>대비 실측값</h2>
 	<p>
-		<code>tokens.json</code>에 있는 색상 값으로 WCAG 2.x 대비를 계산합니다. 반투명한 면은 아래 표면과 합성한 색을 기준으로 측정합니다.
-		본문 텍스트는 4.5:1, 비텍스트 요소는 3:1이 기준이며, 중립 컨트롤의 상태 간 구분에는 시스템 기준인 1.08:1을 적용합니다.
-		선택한 탭과 현재 페이지의 글자색은 네 가지 바탕에 호버와 누름 상태를 합성해 검사합니다.
-		기준에 못 미치는 값에는 ‘미달’을 표시합니다.
+		<code>tokens.json</code>의 색상 값으로 대비를 계산합니다. 반투명한 색은 아래 표면과 합성한 뒤 측정합니다.
 	</p>
+	<ul class="list contrast-criteria">
+		<li>본문 텍스트 <strong>4.5:1 이상</strong> (WCAG 2.x)</li>
+		<li>비텍스트 요소 <strong>3:1 이상</strong> (WCAG 2.x)</li>
+		<li>중립 컨트롤의 상태 간 구분 <strong>1.08:1 이상</strong> (neyuki 기준)</li>
+	</ul>
+	<p>선택한 탭과 현재 페이지의 글자색은 네 가지 바탕에 호버와 누름 상태를 합성해 검사합니다. 기준에 못 미치는 값에는 ‘미달’을 표시합니다.</p>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex (표 스크롤) -->
 	<div class="ny-table-scroll" role="region" aria-label="대비 실측값" tabindex="0">
 		<table class="ny-table contrast-table">
@@ -120,7 +123,7 @@
 	</p>
 </section>
 
-<section class="section" id="semantic-colors">
+<section {...panel('semantic-colors')}>
 	<h2>시맨틱 색</h2>
 	{#each groups as group (group.title)}
 		<h3>{group.title}</h3>
@@ -133,18 +136,15 @@
 			{/each}
 		</ul>
 	{/each}
+	{#if ungrouped.length > 0}
+		<section class="section" id="ungrouped">
+			<h3>분류되지 않은 시맨틱 토큰</h3>
+			<p><code>tokens.json</code>에 있는 {ungrouped.join(', ')} 토큰은 위 그룹에 아직 배정되지 않았습니다.</p>
+		</section>
+	{/if}
 </section>
 
-{#if ungrouped.length > 0}
-	<section class="section" id="ungrouped">
-		<h2>분류되지 않은 시맨틱 토큰</h2>
-		<p>
-			<code>tokens.json</code>에 있는 {ungrouped.join(', ')} 토큰은 위 그룹에 아직 배정되지 않았습니다.
-		</p>
-	</section>
-{/if}
-
-<section class="section" id="ramps">
+<section {...panel('ramps')}>
 	<h2>스케일 램프</h2>
 	<p>
 		스케일 램프는 시맨틱 색을 정의하는 내부 팔레트입니다. 실제 제품에서 검증한 색을 기준점으로 두고
@@ -165,9 +165,9 @@
 	{/each}
 </section>
 
-<section class="section" id="semantic-mapping">
+<section {...panel('semantic-mapping')}>
 	<h2>시맨틱 매핑</h2>
-	<p>위 색 띠에 표시한 토큰의 라이트·다크 값을 확인할 수 있습니다.</p>
+	<p>시맨틱 색이 라이트와 다크 모드에서 참조하는 값입니다.</p>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex (표 스크롤) -->
 	<div class="ny-table-scroll" role="region" aria-label="시맨틱 매핑" tabindex="0">
 		<table class="ny-table">
@@ -191,9 +191,9 @@
 	</p>
 </section>
 
-<section class="section" id="spacing">
+<section {...panel('spacing')}>
 	<h2>간격</h2>
-	<p>간격은 4px을 기준으로 합니다. 토큰의 단계 번호에 4를 곱하면 픽셀 값을 확인할 수 있습니다.</p>
+	<p>간격은 4px 단위입니다. <code>--space-3</code>은 12px이며, <code>--space-1-5</code>처럼 반 단계도 제공합니다.</p>
 	<div class="ruler">
 		{#each spacing as step (step.name)}
 			<div class="ruler-row">
@@ -205,7 +205,7 @@
 	</div>
 </section>
 
-<section class="section" id="motion">
+<section {...panel('motion')}>
 	<h2>모션</h2>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex (표 스크롤) -->
 	<div class="ny-table-scroll" role="region" aria-label="모션" tabindex="0">
@@ -229,7 +229,7 @@
 	</p>
 </section>
 
-<section class="section" id="shape">
+<section {...panel('shape')}>
 	<h2>형태와 치수</h2>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex (표 스크롤) -->
 	<div class="ny-table-scroll" role="region" aria-label="형태와 치수" tabindex="0">
@@ -266,7 +266,7 @@
 	</p>
 </section>
 
-<section class="section" id="elevation">
+<section {...panel('elevation')}>
 	<h2>그림자</h2>
 	<div class="elevation-stage">
 		{#each [{ role: 'sm', label: '작은 표면' }, { role: 'md', label: '콘텐츠 표면' }, { role: 'popup', label: '메뉴·툴팁·토스트' }, { role: 'overlay', label: '시트' }, { role: 'modal', label: '대화상자' }] as level}
@@ -278,3 +278,10 @@
 	</div>
 	<p>경계가 뚜렷한 key 그림자와 넓게 퍼지는 ambient 그림자를 조합합니다. 라이트와 다크의 값을 따로 정의하며, <code>tokens.json.shadow.light/dark</code>의 합성 토큰을 디자인 파일의 효과에 적용합니다. 그림자는 Figma 변수로 가져오거나 내보내는 대상에서 제외합니다.</p>
 </section>
+{/snippet}
+</PageTabs>
+
+<style>
+	.contrast-criteria { gap: var(--space-1); margin-block: var(--space-2) 0; }
+	.contrast-criteria + p { margin-block-start: var(--space-3); }
+</style>

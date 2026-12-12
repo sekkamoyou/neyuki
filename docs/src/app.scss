@@ -79,7 +79,6 @@ body {
 	min-width: 0;
 }
 
-.site-nav-label,
 .docs-main .ny-table thead th,
 .dl dt {
 	@include type.ny-text(caption);
@@ -89,7 +88,15 @@ body {
 }
 
 .site-nav-label {
-	padding: 0 var(--space-4) var(--space-1);
+	@include type.ny-text(ui-body);
+
+	margin-block-end: var(--space-1);
+	color: var(--text);
+	font-weight: 600;
+}
+
+.site-nav .ny-nav-link {
+	padding-block: var(--space-2-5);
 }
 
 .docs-main {
@@ -129,7 +136,7 @@ body {
 	.site-nav {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		gap: var(--space-4);
+		gap: var(--space-8);
 	}
 }
 
@@ -190,12 +197,14 @@ h3 {
 	@include type.ny-text(card-title);
 }
 
-.docs-main :is(p, li, dd):not(.demo *, .ny-layout-example *, .ny-list-row, .ny-list-row *) {
-	max-width: var(--measure);
-}
-
 .lede {
 	@include type.ny-text(article-body);
+}
+
+.page-intro > p,
+.section > p:not(.ny-article-body),
+.dl dd {
+	text-wrap: pretty;
 }
 
 .note {
@@ -204,16 +213,96 @@ h3 {
 	color: var(--text-2);
 }
 
-.page-toc ul {
-	display: flex;
-	flex-wrap: wrap;
-	column-gap: var(--space-5);
+.page-toc {
+	padding-block-start: var(--space-2);
+
+	h2 {
+		@include type.ny-text(card-title);
+	}
+
+	ul {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: var(--space-4);
+
+		@include mq.mq-up(md) {
+			grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+			column-gap: var(--space-6);
+		}
+	}
+
+	a {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--tap);
+		text-decoration: none;
+		word-break: keep-all;
+		overflow-wrap: anywhere;
+
+		&:focus-visible { text-decoration: underline; }
+		@include mq.hover { &:hover { text-decoration: underline; } }
+	}
 }
 
-.page-toc a {
-	display: inline-flex;
-	align-items: center;
-	min-height: var(--tap);
+.page-tabs {
+	display: grid;
+	gap: var(--space-5);
+	margin-block-start: var(--space-6);
+}
+
+.page-tab-strip {
+	position: relative;
+	min-width: 0;
+
+	> .ny-tabs {
+		flex-wrap: nowrap;
+		padding-block-end: var(--space-2);
+		scrollbar-width: thin;
+		scrollbar-color: var(--border) transparent;
+		@include mq.hover { &:hover { scrollbar-color: var(--border-strong) transparent; } }
+	}
+
+	.ny-tab {
+		padding-inline: var(--space-3);
+		white-space: nowrap;
+
+		&::after { inset-inline: var(--space-3); }
+		&:focus-visible { z-index: 2; }
+	}
+
+	&::before, &::after {
+		position: absolute;
+		z-index: 1;
+		inset-block: var(--space-1);
+		inline-size: var(--space-3);
+		pointer-events: none;
+	}
+
+	&.show-left-edge::before { content: ''; left: 0; background: linear-gradient(to right, var(--surface), transparent); }
+	&.show-right-edge::after { content: ''; right: 0; background: linear-gradient(to left, var(--surface), transparent); }
+
+	@media (forced-colors: active) {
+		> .ny-tabs { scrollbar-color: auto; }
+		&::before, &::after { display: none; }
+	}
+}
+
+.page-tab-panels { min-width: 0; }
+.page-tab-panel { padding: 0; }
+.page-tab-panel[hidden] { display: none; }
+.page-tabs[data-enhanced='false'] .page-tab-panel + .page-tab-panel { margin-block-start: var(--space-10); }
+
+.page-tabs[data-enhanced='true'] .page-tab-panel > h2:first-child {
+	// 탭과 같은 제목은 화면에서만 숨겨 문서의 제목 구조를 유지한다.
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+
+	+ * { margin-block-start: 0; }
 }
 
 .doc-grid {

@@ -22,9 +22,10 @@
 	<p>개발 중에는 <code>npm install /path/to/neyuki</code>로 로컬 저장소를 연결할 수 있습니다.</p>
 
 	<h3>CSS</h3>
-	<p>HTML에서는 배포 파일을 <code>&lt;link&gt;</code>로 연결하고, CSS import를 지원하는 프로젝트에서는 패키지 경로를 불러옵니다. 프로젝트의 리셋을 유지하려면 <code>tokens.css</code>, <code>type.css</code>, <code>primitives.css</code>를 순서대로 불러옵니다.</p>
+	<p>HTML에서는 배포 파일을 <code>&lt;link&gt;</code>로 연결합니다. CSS import를 지원하는 프로젝트에서는 다음과 같이 불러옵니다.</p>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex (코드 스크롤) -->
 	<pre tabindex="0" role="region" aria-label="배포 CSS 불러오기 코드"><code>import 'neyuki/css/index.css'</code></pre>
+	<p>프로젝트의 리셋을 유지하려면 <code>index.css</code> 대신 <code>tokens.css</code>, <code>type.css</code>, <code>primitives.css</code>를 순서대로 불러옵니다.</p>
 	<p><a class="ny-link" href="{base}/smoke/">Smoke</a>에서 프레임워크 없이 구성한 HTML 예제를 확인할 수 있습니다.</p>
 
 	<h3>Sass</h3>

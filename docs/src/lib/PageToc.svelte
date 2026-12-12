@@ -1,11 +1,12 @@
 <script lang="ts">
-	let { sections, class: extraClass = '' }: {
+	let { sections }: {
 		sections: readonly (readonly [id: string, label: string])[]
-		class?: string
 	} = $props()
+	const headingId = $props.id()
 </script>
 
-<nav class={['page-toc', extraClass]} aria-label="이 페이지 목차">
+<nav class="page-toc" aria-labelledby={headingId}>
+	<h2 id={headingId}>이 페이지에서</h2>
 	<ul>
 		{#each sections as [id, label] (id)}
 			<li><a class="ny-link" href={'#' + id}>{label}</a></li>

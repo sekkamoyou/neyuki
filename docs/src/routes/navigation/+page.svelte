@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Specimen from '$lib/Specimen.svelte'
-	import PageToc from '$lib/PageToc.svelte'
+	import PageTabs from '$lib/PageTabs.svelte'
 	import { ChevronDown, Info, X } from '@lucide/svelte'
 	import { tick } from 'svelte'
 
@@ -119,9 +119,9 @@
 		['sheet', 'sheet'],
 		['tooltip', 'tooltip'],
 		['pagination', 'pagination'],
-		['layers', '레이어와 화면 경계'],
+		['layers', '레이어'],
 		['usage', '적용 규칙'],
-		['note-policy', '조회와 초안 보존'],
+		['note-policy', '메모'],
 	] as const
 </script>
 
@@ -134,10 +134,11 @@
 <section class="section page-intro">
 	<h1>Navigation</h1>
 	<p class="lede">페이지 안에서 이동하거나 보조 화면을 여는 예제입니다. 탭과 페이지 탐색으로 콘텐츠를 전환하고, 메뉴·시트·툴팁으로 관련 작업과 도움말을 제공합니다.</p>
-	<PageToc {sections} />
 </section>
 
-<section class="section" id="tabs">
+<PageTabs label="Navigation" {sections}>
+{#snippet children(panel)}
+<section {...panel('tabs')}>
 	<h2>tabs</h2>
 	<Specimen classes=".ny-tabs · .ny-tab · .ny-tabpanel" layout="stack">
 		<div class="ny-tabs" role="tablist" aria-label="항목 정보" bind:this={tablist}>
@@ -153,7 +154,7 @@
 	<p>탭은 한 화면 안에서 패널을 전환할 때 사용합니다. 다른 URL로 이동할 때는 링크를 사용해 주세요. Tab 키는 선택한 탭에 초점을 두고, Home과 End는 첫 탭과 마지막 탭으로 이동합니다.</p>
 </section>
 
-<section class="section" id="menu">
+<section {...panel('menu')}>
 	<h2>menu</h2>
 	<Specimen classes=".ny-menu · .ny-menu-item" layout="stack">
 		<div class="ny-menu-anchor" style="margin-inline-start: auto" bind:this={menuAnchor}>
@@ -172,7 +173,7 @@
 	<p>Escape를 누르거나 작업을 선택하면 메뉴 버튼으로 초점이 돌아갑니다. Tab을 누르면 메뉴가 닫히고 다음 요소로 이동합니다.</p>
 </section>
 
-<section class="section" id="sheet">
+<section {...panel('sheet')}>
 	<h2>sheet</h2>
 	<Specimen classes=".ny-sheet" layout="stack">
 		<label class="ny-field"><span class="ny-field__label">위치</span><span class="ny-select"><select bind:value={placement}><option value="side">오른쪽</option><option value="bottom">아래쪽</option></select><ChevronDown class="ny-icon" /></span></label>
@@ -190,7 +191,7 @@
 	<p>Escape나 취소로 닫으면 아직 적용하지 않은 변경을 버립니다. <code>dialog.showModal()</code>로 초점이 시트 안에 머물게 하고, 닫을 때는 시트를 연 버튼으로 돌려보냅니다. 내용이 길면 시트 안에서 스크롤할 수 있습니다.</p>
 </section>
 
-<section class="section" id="tooltip">
+<section {...panel('tooltip')}>
 	<h2>tooltip</h2>
 	<Specimen classes=".ny-tooltip">
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -202,7 +203,7 @@
 	<p>아이콘에 포인터를 올리거나 초점을 두거나 터치하면 짧은 설명이 표시됩니다. 툴팁 위로 포인터를 옮겨도 열린 상태를 유지하며, Escape로 닫을 수 있습니다. 툴팁에는 짧은 텍스트만 넣고 필수 안내나 조작 요소는 본문 또는 필드 설명에 배치해 주세요.</p>
 </section>
 
-<section class="section" id="pagination">
+<section {...panel('pagination')}>
 	<h2>pagination</h2>
 	<Specimen classes=".ny-pagination · .ny-page" layout="stack">
 		<ul class="ny-stack" aria-label="기록 목록">{#each pageItems as item}<li>{item}</li>{/each}</ul>
@@ -217,15 +218,15 @@
 	<p>목록 아래에는 현재 페이지와 전체 결과 수를 함께 표시합니다.</p>
 </section>
 
-<section class="section" id="layers">
+<section {...panel('layers')}>
 	<h2>레이어와 화면 경계</h2>
 	<p>메뉴와 툴팁은 기본적으로 호출 버튼의 시작 쪽에 맞춥니다. 버튼이 화면 끝에 가까우면 <code>--end</code> 변형으로 끝선을 맞춥니다. 예제 메뉴는 아래쪽 공간이 부족할 때 버튼 위에 열립니다.</p>
 	<p>메뉴와 토스트는 <code>z-index: 10</code>, 툴팁은 <code>z-index: 20</code>을 사용합니다. 대화상자와 시트는 브라우저의 최상위 레이어에 표시되므로, 모달에서 여는 팝업과 결과 알림은 모달 안에 배치합니다. 시트와 토스트에는 화면의 안전 영역 여백을 유지합니다.</p>
 </section>
 
-<section class="section" id="usage"><h2>적용 규칙</h2><p>neyuki는 SCSS와 CSS를 제공하며, 상태와 키보드 동작은 각 프로젝트에서 구현합니다. 적용 후에는 <a class="ny-link" href="https://www.w3.org/WAI/ARIA/apg/patterns/tabs/">WAI 탭 패턴</a>, <a class="ny-link" href="https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/">메뉴 버튼 패턴</a>, <a class="ny-link" href="https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html">hover·focus 콘텐츠 규칙</a>에 따라 동작을 확인해 주세요.</p></section>
+<section {...panel('usage')}><h2>적용 규칙</h2><p>neyuki는 SCSS와 CSS를 제공하며, 상태와 키보드 동작은 각 프로젝트에서 구현합니다. 적용 후에는 <a class="ny-link" href="https://www.w3.org/WAI/ARIA/apg/patterns/tabs/">WAI 탭 패턴</a>, <a class="ny-link" href="https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/">메뉴 버튼 패턴</a>, <a class="ny-link" href="https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html">hover·focus 콘텐츠 규칙</a>에 따라 동작을 확인해 주세요.</p></section>
 
-<section class="section" id="note-policy">
+<section {...panel('note-policy')}>
 	<h2>조회와 초안 보존</h2>
 	<Specimen classes=".ny-button · .ny-dialog" layout="stack">
 		<div class="ny-actions">
@@ -254,6 +255,8 @@
 		</div>
 	</dialog>
 </section>
+{/snippet}
+</PageTabs>
 
 <style>
 	.menu-above { bottom: calc(100% + var(--space-1)); top: auto; }

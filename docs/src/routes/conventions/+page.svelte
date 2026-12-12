@@ -5,7 +5,7 @@
 
 	const sections = [
 		['hazards', '기본 설정'],
-		['override', '프로젝트에서 변경할 수 있는 토큰'],
+		['override', '토큰 재정의'],
 		['typo', '한국어 타이포그래피'],
 		['dark', '다크 모드'],
 		['interaction', '인터랙션'],
@@ -13,7 +13,7 @@
 		['images', '이미지'],
 		['a11y', '접근성'],
 		['not', '제공 범위'],
-		['native', '네이티브 앱에 적용하기'],
+		['native', '네이티브 앱'],
 	] as const
 </script>
 
@@ -94,11 +94,17 @@
 		<code>--accent</code>를 밝은 색으로 바꿀 때는 <code>--text-on-fill</code>도 함께 조정합니다.
 		밝은 배경 위의 흰 글자는 읽기 어려울 수 있으므로, 변경 후 <a class="ny-link" href="{base}/tokens/">대비 표</a>에 있는 색 조합을 다시 측정해 주세요.
 	</p>
-	<p>아래는 neyuki CSS 뒤에 불러오는 프로젝트 <code>theme.css</code> 예제입니다. <code>:root</code>만 수정하면 neyuki의 더 구체적인 라이트 선택자가 우선할 수 있어, 기본값과 명시적 라이트, 시스템 다크와 명시적 다크를 모두 지정합니다.</p>
-	<p>강조색을 변경할 때는 soft·hover·pressed와 전경색도 함께 지정합니다. 위험 상태의 전경색은 별도로 유지합니다. 아래 코드는 적용 방법을 보여 주는 예제입니다.</p>
+	<h3>프로젝트 테마 적용</h3>
+	<p>프로젝트의 <code>theme.css</code>를 neyuki CSS 뒤에 불러옵니다. <code>:root</code>에만 값을 지정하면 neyuki의 라이트 모드 선택자가 우선할 수 있습니다. 아래 예제에서는 기본값과 시스템 다크 모드, 사용자가 직접 선택한 라이트·다크 모드에 각각 값을 지정합니다.</p>
+	<p>강조색을 변경할 때는 옅은 배경색과 호버·누름 상태의 색, 전경색도 함께 지정합니다. 위험 상태의 전경색은 별도로 유지합니다.</p>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex (키보드로 코드를 가로 스크롤할 수 있게 합니다.) -->
 	<pre id="product-theme-example" tabindex="0" role="region" aria-label="프로젝트 테마 재정의 CSS"><code>{productTheme}</code></pre>
-	<p>다크 모드에서도 PDF 배경이 흰색이라면 라이트 팔레트로 주석 대비를 확인합니다. iframe에는 바탕색, 링크 스타일, 폰트를 별도로 연결합니다. WebView에서 필요한 로컬 파일만 허용하고, 파일이 패키지에 포함됐는지와 화면에서 실제로 불러오는지를 각각 확인해 주세요.</p>
+	<h3>문서를 다른 화면에 표시할 때</h3>
+	<ul class="list">
+		<li>PDF 배경이 다크 모드에서도 흰색이면 라이트 팔레트로 주석 대비를 확인합니다.</li>
+		<li>iframe에는 바탕색, 링크 스타일, 폰트를 별도로 지정합니다.</li>
+		<li>WebView에서는 필요한 로컬 파일만 허용합니다. 파일이 패키지에 포함됐는지, 화면에서 실제로 불러오는지 확인해 주세요.</li>
+	</ul>
 </section>
 
 <section class="section" id="typo">
@@ -107,7 +113,7 @@
 		<li>타입 스케일은 <code>word-break: keep-all</code>을 사용해 한국어를 어절 단위로 줄바꿈합니다.</li>
 		<li>제목은 <code>text-wrap: balance</code>로 여러 줄의 길이를 고르게 맞춥니다.</li>
 		<li>긴 URL이 영역을 넘지 않도록 리셋에 <code>overflow-wrap: break-word</code>를 적용합니다.</li>
-		<li>긴 본문에는 읽기 폭 <code>--measure</code>(540px)를 적용하고, 텍스트는 왼쪽에 정렬합니다.</li>
+		<li>긴 글에는 읽기 폭 <code>--measure</code>(540px)를 적용하고 왼쪽에 정렬합니다. 표와 코드 예제를 설명하는 문단은 해당 콘텐츠의 너비에 맞춥니다.</li>
 	</ul>
 </section>
 
@@ -189,11 +195,9 @@
 
 <section class="section" id="not">
 	<h2>제공 범위</h2>
-	<p>
-		neyuki는 토큰과 공통 UI 스타일을 제공합니다. 아토믹 CSS 엔진, 프레임워크별 런타임 variants API,
-		Figma 자동 동기화, 런타임 테마 생성기와 자체 토큰 DSL은 제공 범위에 포함되지 않습니다.
-		아이콘은 Lucide에서 가져오고, 제품별 기능은 각 프로젝트에서 구현합니다. 여러 곳에서 쓸 수 있는 기본 UI는 한 제품에서 먼저 필요해져도 시스템에 추가할 수 있습니다.
-	</p>
+	<p>neyuki는 토큰과 공통 UI 스타일을 제공합니다. 한 제품에서 먼저 필요해진 기본 UI도 여러 곳에서 재사용할 수 있으면 시스템에 추가할 수 있습니다.</p>
+	<p>아이콘은 Lucide에서 가져오고, 제품별 기능은 각 프로젝트에서 구현합니다.</p>
+	<p>아토믹 CSS 엔진, 프레임워크별 런타임 variants API, Figma 자동 동기화, 런타임 테마 생성기와 자체 토큰 DSL은 제공하지 않습니다.</p>
 </section>
 
 <section class="section" id="native">

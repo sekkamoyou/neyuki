@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Specimen from '$lib/Specimen.svelte'
-	import PageToc from '$lib/PageToc.svelte'
+	import PageTabs from '$lib/PageTabs.svelte'
 	import { base } from '$app/paths'
 	import { ChevronDown, Settings, Trash2, Search, X, Check } from '@lucide/svelte'
 	import { onMount } from 'svelte'
@@ -21,27 +21,25 @@
 		['badge', 'badge'],
 		['focus-ring', 'focus-ring'],
 		['divider', 'divider'],
-		['responsibilities', '시스템과 프로젝트의 역할'],
-		['choice', 'checkbox, radio, switch'],
-		['feedback', 'loading, alert, toast, empty'],
-		['field-addons', '필드 부가 요소와 긴 라벨'],
+		['responsibilities', '역할 구분'],
+		['choice', '선택 컨트롤'],
+		['feedback', '피드백'],
 	] as const
 </script>
 
 <section class="section page-intro">
 	<h1>Primitives</h1>
 	<p class="lede">
-		프리미티브는 버튼, 링크, 입력 필드처럼 여러 화면에서 쓰는 기본 요소입니다. 프레임워크에 관계없이 CSS 클래스로 적용할 수 있습니다.
-		색상, 서체, 형태, 그림자와 상태 표시는 neyuki의 토큰을 사용합니다.
+		버튼, 링크, 입력 필드처럼 여러 화면에서 쓰는 기본 요소입니다. 프레임워크에 관계없이 CSS 클래스로 적용할 수 있습니다.
 	</p>
 	<p>
-		아래 예제에서 Tab 키로 초점을 옮기거나 컨트롤 위에 포인터를 올려 상태를 확인할 수 있습니다.
-		문서 사이트의 탐색과 테마 전환에도 같은 기본 요소를 사용합니다.
+		Tab 키로 초점을 옮기거나 포인터를 올려 상태별 차이를 확인해 보세요.
 	</p>
-	<PageToc {sections} />
 </section>
 
-<section class="section" id="button">
+<PageTabs label="Primitives" {sections}>
+{#snippet children(panel)}
+<section {...panel('button')}>
 	<h2>button</h2>
 	<Specimen classes=".ny-button · .ny-button--secondary · .ny-button--danger">
 		<button class="ny-button" type="button">저장</button>
@@ -78,7 +76,7 @@
 		<button class="ny-button ny-button--subtle" type="button" disabled>다시 시도</button>
 		<button class="ny-button ny-button--transparent" type="button" disabled>도움말</button>
 	</Specimen>
-	<p>화면에서 가장 중요한 작업에는 primary를, 보조 확인에는 secondary를 사용합니다. 일반 보조 작업은 outline, 반복되는 작은 작업은 subtle, 텍스트 중심 작업은 transparent가 적합합니다.</p>
+	<p>주요 작업에는 primary, 보조 확인에는 secondary를 사용합니다. 일반 보조 작업에는 outline, 반복 작업에는 subtle, 텍스트 중심 작업에는 transparent를 사용합니다.</p>
 	<p>icon은 기본적으로 배경 없이 표시합니다. 스타일과 관계없이 다른 위치로 이동할 때는 링크를, 현재 화면에서 작업을 실행할 때는 버튼을 사용합니다.</p>
 	<dl class="dl">
 		<div>
@@ -116,7 +114,7 @@
 	</dl>
 </section>
 
-<section class="section" id="link">
+<section {...panel('link')}>
 	<h2>link</h2>
 	<Specimen classes=".ny-link · .ny-link--quiet" layout="stack">
 		<p class="ny-article-body">
@@ -149,7 +147,7 @@
 	</dl>
 </section>
 
-<section class="section" id="field">
+<section {...panel('field')}>
 	<h2>field</h2>
 	<p><code>.ny-input</code>과 <code>.ny-textarea</code>는 입력 요소에 직접 적용합니다. 선택 필드는 <code>.ny-select</code> 래퍼 안에 HTML <code>select</code>와 펼침 아이콘을 함께 배치합니다.</p>
 	<Specimen classes=".ny-field · .ny-input · .ny-select · .ny-textarea" layout="stack">
@@ -257,9 +255,28 @@
 			<dd>값을 입력한 뒤에도 필드 이름을 확인할 수 있도록 라벨을 항상 표시합니다.</dd>
 		</div>
 	</dl>
+	<section class="section" id="field-addons">
+		<h3>필드 부가 요소와 긴 라벨</h3>
+		<Specimen classes=".ny-field__addon · .ny-actions" layout="stretch">
+			<div class="ny-field">
+				<label class="ny-field__label" for="addon-search">문서 검색</label>
+				<div class="ny-field__control">
+					<span class="ny-field__addon" aria-hidden="true"><Search class="ny-icon" /></span>
+					<input class="ny-input" id="addon-search" type="search" bind:this={searchInput} bind:value={search} aria-describedby="addon-hint" />
+					<button class="ny-button ny-button--icon" type="button" aria-label="검색어 지우기" disabled={!search} onclick={() => { search = ''; searchInput.focus() }}><X class="ny-icon" aria-hidden="true" /></button>
+					<span class="ny-field__addon" aria-hidden="true"><Check class="ny-icon" /></span>
+				</div>
+				<p class="ny-field__hint" id="addon-hint">문서 이름으로 검색할 수 있어요.</p>
+			</div>
+			<div class="ny-actions" style="margin-top: var(--space-4); max-width: 240px">
+				<button class="ny-button" type="button">선택한 변경 사항을 모든 환경에 배포</button>
+				<button class="ny-chip" type="button" aria-pressed="true">release/2026.12-accessibility-audit-candidate</button>
+			</div>
+		</Specimen>
+	</section>
 </section>
 
-<section class="section" id="chip">
+<section {...panel('chip')}>
 	<h2>chip</h2>
 	<Specimen classes=".ny-chip">
 		<button class="ny-chip" type="button" aria-pressed="true">
@@ -299,7 +316,7 @@
 	</dl>
 </section>
 
-<section class="section" id="badge">
+<section {...panel('badge')}>
 	<h2>badge</h2>
 	<Specimen classes=".ny-badge">
 		<span class="ny-badge"><span class="ny-badge__dot"></span>idle</span>
@@ -328,7 +345,7 @@
 	</dl>
 </section>
 
-<section class="section" id="focus-ring">
+<section {...panel('focus-ring')}>
 	<h2>focus-ring</h2>
 	<Specimen classes=".ny-focus-ring">
 		<span class="ny-focus-ring" tabindex="0" role="button"
@@ -350,7 +367,7 @@
 	</dl>
 </section>
 
-<section class="section" id="divider">
+<section {...panel('divider')}>
 	<h2>divider</h2>
 	<Specimen classes=".ny-divider · .ny-divider--strong" layout="stretch">
 		<hr class="ny-divider" />
@@ -371,7 +388,7 @@
 	</dl>
 </section>
 
-<section class="section" id="responsibilities">
+<section {...panel('responsibilities')}>
 	<h2>시스템과 프로젝트의 역할</h2>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex (표 스크롤) -->
 	<div class="ny-table-scroll" role="region" aria-label="시스템과 프로젝트의 역할" tabindex="0">
@@ -399,7 +416,7 @@
 	</p>
 </section>
 
-<section class="section" id="choice">
+<section {...panel('choice')}>
 	<h2>checkbox, radio, switch</h2>
 	<Specimen classes=".ny-checkbox · .ny-radio · .ny-switch" layout="stack">
 		<label class="ny-choice"><input class="ny-checkbox" type="checkbox" /> 업데이트 받기</label>
@@ -419,7 +436,7 @@
 	<p>일부 선택 상태는 DOM의 <code>indeterminate</code> 속성으로 지정합니다. 여러 항목을 묶을 때는 <code>fieldset</code>과 <code>legend</code>를 사용하고, 오류 메시지는 <code>aria-describedby</code>로 연결합니다.</p>
 </section>
 
-<section class="section" id="feedback">
+<section {...panel('feedback')}>
 	<h2>loading, alert, toast, empty</h2>
 	<Specimen classes=".ny-button[aria-busy] · .ny-spinner">
 		<button class="ny-button" aria-busy="true" aria-label="저장 중" disabled><span class="ny-button__label">저장</span><span class="ny-spinner" aria-hidden="true"></span></button>
@@ -441,23 +458,5 @@
 		<li>토스트가 열려도 현재 작업에 초점을 유지하며 사용자가 닫을 수 있게 합니다. 다시 시도하는 데 필요한 안내는 해당 화면에 남겨 주세요.</li>
 	</ul>
 </section>
-
-<section class="section" id="field-addons">
- <h2>필드 부가 요소와 긴 라벨</h2>
-	<Specimen classes=".ny-field__addon · .ny-actions" layout="stretch">
-		 <div class="ny-field">
-		  <label class="ny-field__label" for="addon-search">문서 검색</label>
-		  <div class="ny-field__control">
-		   <span class="ny-field__addon" aria-hidden="true"><Search class="ny-icon" /></span>
-		   <input class="ny-input" id="addon-search" type="search" bind:this={searchInput} bind:value={search} aria-describedby="addon-hint" />
-		   <button class="ny-button ny-button--icon" type="button" aria-label="검색어 지우기" disabled={!search} onclick={() => { search = ''; searchInput.focus() }}><X class="ny-icon" aria-hidden="true" /></button>
-		   <span class="ny-field__addon" aria-hidden="true"><Check class="ny-icon" /></span>
-		  </div>
-		  <p class="ny-field__hint" id="addon-hint">문서 이름으로 검색할 수 있어요.</p>
-		 </div>
-		 <div class="ny-actions" style="margin-top: var(--space-4); max-width: 240px">
-		  <button class="ny-button" type="button">선택한 변경 사항을 모든 환경에 배포</button>
-		  <button class="ny-chip" type="button" aria-pressed="true">release/2026.12-accessibility-audit-candidate</button>
-		 </div>
-	</Specimen>
-</section>
+{/snippet}
+</PageTabs>

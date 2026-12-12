@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Specimen from '$lib/Specimen.svelte'
-	import PageToc from '$lib/PageToc.svelte'
+	import PageTabs from '$lib/PageTabs.svelte'
 	import ReviewDesk from '$lib/ReviewDesk.svelte'
 	import { ChevronDown, Trash2 } from '@lucide/svelte'
 	import { onDestroy, tick } from 'svelte'
@@ -56,7 +56,7 @@
 	let selected = $state<(typeof initialItems)[number] | null>(null)
 	let dialog: HTMLDialogElement
 	let nameInput: HTMLInputElement
-	let listTitle: HTMLHeadingElement
+	let listPanel: HTMLElement
 	let saveTimer: ReturnType<typeof setTimeout>
 	let listTimer: ReturnType<typeof setTimeout>
 	const filtered = $derived(items.filter(item => (!archived || item.archived) && item.title.includes(query.trim())))
@@ -104,17 +104,15 @@
 
 	function afterClose() {
 		selected = null
-		// 삭제한 항목의 버튼이 사라지면 목록 제목으로 초점을 옮깁니다.
-		if (dialog.returnValue === 'deleted') listTitle.focus()
+		if (dialog.returnValue === 'deleted') listPanel.focus()
 	}
 
 	const sections = [
-		['wrapping-actions', '긴 라벨과 보기 방식'],
+		['wrapping-actions', '보기 방식'],
 		['settings', '설정 폼'],
 		['list', '목록과 필터'],
-		['delete-confirmation', '삭제 확인'],
-		['long-form', '긴 폼의 본문 스크롤'],
-		['table-pattern', '표 선택과 정렬'],
+		['long-form', '긴 폼'],
+		['table-pattern', '표 선택'],
 		['review-desk', '편집실'],
 	] as const
 </script>
@@ -123,10 +121,11 @@
 	<h1>Patterns</h1>
 	<p class="lede">기본 요소를 조합해 설정을 저장하고, 목록을 필터링하며, 삭제를 확인하는 예제입니다.</p>
 	<p>저장이나 조회에 실패했을 때 입력값과 검색 조건을 유지하고 다시 시도할 수 있습니다.</p>
-	<PageToc {sections} />
 </section>
 
-<section class="section" id="wrapping-actions">
+<PageTabs label="Patterns" {sections}>
+{#snippet children(panel)}
+<section {...panel('wrapping-actions')}>
 	<h2>긴 라벨과 보기 방식</h2>
 	<Specimen classes=".ny-actions · .ny-button" layout="stretch">
 		<div class="ny-actions" role="group" aria-label="보기 방식">
@@ -139,7 +138,7 @@
 	<p><code>flex</code>나 <code>white-space</code>를 재정의했다면 좁은 화면과 글자 확대 상태에서 페이지가 가로로 넘치거나 글자가 옆 버튼에 겹치는지 확인해 주세요.</p>
 </section>
 
-<section class="section" id="settings">
+<section {...panel('settings')}>
 	<h2>설정 폼</h2>
 	<Specimen classes=".ny-form-grid · .ny-field · .ny-alert" layout="stretch">
 		<form class="ny-stack" novalidate onsubmit={save}>
@@ -171,8 +170,8 @@
 	</ul>
 </section>
 
-<section class="section" id="list">
-	<h2 bind:this={listTitle} id="pattern-list-title" tabindex="-1">목록과 필터</h2>
+<section {...panel('list')} bind:this={listPanel}>
+	<h2 id="pattern-list-title">목록과 필터</h2>
 	<Specimen classes=".ny-actions · .ny-chip · .ny-list--compact · .ny-list-row · .ny-empty" layout="stretch">
 		<div class="ny-field">
 			<label class="ny-field__label" for="pattern-search">항목 검색</label>
@@ -201,32 +200,22 @@
 		<div class="ny-actions"><button class="ny-button ny-button--secondary" type="button" onclick={() => { listState = 'error'; listStatus = '목록을 불러오지 못했어요.' }}>조회 오류 상태 보기</button><button class="ny-button ny-button--secondary" type="button" onclick={() => { resetItems(); query = ''; archived = false; listState = 'ready'; listStatus = '' }}>예시 초기화</button></div>
 	</Specimen>
 	<p>좁은 화면에서는 검색창 아래에 필터와 새로고침 버튼을 함께 배치합니다. 목록에 <code>.ny-list--compact</code>를 적용하면 행 사이의 간격이 사라지고 각 행의 위아래 여백이 줄어듭니다.</p>
-	<p>목록을 다시 불러올 때는 선택한 필터를 유지합니다. 불러오는 중, 검색 결과 없음, 항목 없음, 조회 오류를 구분하고 상태에 맞는 작업을 제공합니다. 항목을 삭제하면 목록 제목으로 초점을 옮깁니다.</p>
+	<p>목록을 다시 불러올 때는 선택한 필터를 유지합니다. 불러오는 중, 검색 결과 없음, 항목 없음, 조회 오류를 구분하고 상태에 맞는 작업을 제공합니다. 항목을 삭제하면 ‘목록과 필터’ 패널로 초점을 옮깁니다.</p>
+	<section class="section" id="delete-confirmation">
+		<h3>삭제 확인</h3>
+		<p>목록의 삭제 버튼을 누르면 <code>dialog.showModal()</code>로 확인 창이 열리고 배경은 비활성화됩니다. 처음에는 취소 버튼에 초점이 놓입니다. Tab 키를 누르면 초점이 창 안에서만 이동합니다. Escape 키나 취소 버튼으로 닫으면 삭제 버튼으로 초점이 돌아갑니다.</p>
+		<p>대화상자의 제목은 <code>aria-labelledby</code>, 설명은 <code>aria-describedby</code>로 연결합니다.</p>
+	</section>
+	<dialog class="ny-dialog" role="alertdialog" bind:this={dialog} aria-labelledby="delete-title" aria-describedby="delete-description" onclose={afterClose}>
+		<form method="dialog" class="ny-stack">
+			<h2 id="delete-title">항목을 삭제할까요?</h2>
+			<p id="delete-description">{selected?.title} 항목이 목록에서 제거돼요.</p>
+			<div class="ny-actions"><button class="ny-button ny-button--secondary" value="cancel">취소</button><button class="ny-button ny-button--danger" type="button" onclick={remove}>삭제</button></div>
+		</form>
+	</dialog>
 </section>
 
-<section class="section" id="delete-confirmation">
-	<h2>삭제 확인</h2>
-	<p>목록의 삭제 버튼을 누르면 <code>dialog.showModal()</code>로 확인 창이 열리고 배경은 비활성화됩니다. 처음에는 취소 버튼에 초점을 두며, Tab은 창 안에서 이동합니다. Escape나 취소로 닫으면 삭제 버튼으로 초점이 돌아갑니다.</p>
-	<p>대화상자의 제목은 <code>aria-labelledby</code>, 설명은 <code>aria-describedby</code>로 연결합니다.</p>
-</section>
-
-<dialog class="ny-dialog" role="alertdialog" bind:this={dialog} aria-labelledby="delete-title" aria-describedby="delete-description" onclose={afterClose}>
-	<form method="dialog" class="ny-stack">
-		<h2 id="delete-title">항목을 삭제할까요?</h2>
-		<p id="delete-description">{selected?.title} 항목이 목록에서 제거돼요.</p>
-		<div class="ny-actions"><button class="ny-button ny-button--secondary" value="cancel">취소</button><button class="ny-button ny-button--danger" type="button" onclick={remove}>삭제</button></div>
-	</form>
-</dialog>
-
-<!-- 문구가 갱신되기 전에 라이브 영역을 렌더링하고 초점은 현재 작업에 유지합니다. -->
-<div class="ny-toast-region">
-	<div class:ny-toast={Boolean(toast)}>
-		<div role="status">{toast}</div>
-		{#if toast}<button class="ny-button ny-button--secondary" type="button" aria-label="알림 닫기" onclick={() => toast = ''}>닫기</button>{/if}
-	</div>
-</div>
-
-<section class="section" id="long-form">
+<section {...panel('long-form')}>
 	<h2>긴 폼의 본문 스크롤</h2>
 	<p>높이가 충분하면 제목과 버튼을 고정하고 본문만 스크롤합니다. 창이 낮으면 제목부터 마지막 버튼까지 함께 스크롤할 수 있습니다.</p>
 	<Specimen classes=".ny-dialog · .ny-sheet · .ny-overlay-body" layout="stretch">
@@ -235,27 +224,25 @@
 			<button id="long-sheet-trigger" class="ny-button ny-button--outline" type="button" onclick={() => openLongOverlay('sheet')}>긴 시트 열기</button>
 		</div>
 	</Specimen>
+	<dialog id="long-overlay" class={longOverlayKind === 'dialog' ? 'ny-dialog' : 'ny-sheet'} bind:this={longOverlay} aria-labelledby="long-overlay-title">
+		<form method="dialog" class="ny-stack">
+			<h2 id="long-overlay-title">알림 규칙 확인</h2>
+			<div class="ny-overlay-body ny-stack">
+				<p>알림을 받는 항목의 이름을 바꿀 수 있어요.</p>
+				{#each ['작업 기록', '팀 공지', '정기 보고', '공유 폴더', '검토 요청', '마감 일정', '변경 내역', '보관 알림'] as label, index}
+					<label class="ny-field">
+						<span class="ny-field__label">{label}</span>
+						<!-- svelte-ignore a11y_autofocus (showModal()의 초기 초점을 첫 입력으로 지정합니다.) -->
+						<input class="ny-input" value={label} autofocus={index === 0} />
+					</label>
+				{/each}
+			</div>
+			<div class="ny-actions"><button id="long-overlay-close" class="ny-button ny-button--secondary">닫기</button></div>
+		</form>
+	</dialog>
 </section>
 
-<dialog id="long-overlay" class={longOverlayKind === 'dialog' ? 'ny-dialog' : 'ny-sheet'} bind:this={longOverlay} aria-labelledby="long-overlay-title">
-	<form method="dialog" class="ny-stack">
-		<h2 id="long-overlay-title">알림 규칙 확인</h2>
-		<div class="ny-overlay-body ny-stack">
-			<p>알림을 받는 항목의 이름을 바꿀 수 있어요.</p>
-			{#each ['작업 기록', '팀 공지', '정기 보고', '공유 폴더', '검토 요청', '마감 일정', '변경 내역', '보관 알림'] as label, index}
-				<label class="ny-field">
-					<span class="ny-field__label">{label}</span>
-					<!-- svelte-ignore a11y_autofocus (showModal()의 초기 초점을 첫 입력으로 지정합니다.) -->
-					<input class="ny-input" value={label} autofocus={index === 0} />
-				</label>
-			{/each}
-		</div>
-		<div class="ny-actions"><button id="long-overlay-close" class="ny-button ny-button--secondary">닫기</button></div>
-	</form>
-</dialog>
-
-
-<section class="section" id="table-pattern">
+<section {...panel('table-pattern')}>
  <h2>표 선택과 정렬</h2>
 	<Specimen classes=".ny-table · .ny-checkbox" layout="stretch">
 	 <div class="ny-actions">
@@ -275,10 +262,20 @@
  <p>표와 행 선택에는 HTML의 <code>table</code>과 체크박스를 사용합니다. 열 제목의 버튼으로 행 순서를 바꾸며, <code>aria-sort</code>로 정렬 방향을 알립니다. 좁은 화면에서는 항목 이름을 줄바꿈해 세 열을 함께 표시합니다.</p>
 </section>
 
-<section class="section" id="review-desk">
+<section {...panel('review-desk')}>
 	<h2>편집실</h2>
 	<ReviewDesk />
 </section>
+{/snippet}
+</PageTabs>
+
+<!-- 문구가 갱신되기 전에 라이브 영역을 렌더링하고 초점은 현재 작업에 유지합니다. -->
+<div class="ny-toast-region">
+	<div class:ny-toast={Boolean(toast)}>
+		<div role="status">{toast}</div>
+		{#if toast}<button class="ny-button ny-button--secondary" type="button" aria-label="알림 닫기" onclick={() => toast = ''}>닫기</button>{/if}
+	</div>
+</div>
 
 <style>
 	.settings-fields { max-inline-size: calc(560px + var(--space-6)); }
