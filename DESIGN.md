@@ -20,13 +20,13 @@ neyuki는 웹사이트와 웹 앱을 위한 디자인 시스템입니다. 프로
 | CSS import를 지원하는 웹 프로젝트 | `neyuki/css/index.css` 또는 개별 CSS | 프레임워크와 무관한 클래스·토큰 |
 | Sass를 사용하는 웹 프로젝트 | `@use 'pkg:neyuki'` + Node 패키지 importer | CSS와 타입·초점·미디어쿼리 믹스인 |
 
-GitHub에 `v0.3.0` 태그가 게시되면 아래 명령으로 설치할 수 있습니다.
+다음 명령으로 GitHub에서 `v0.3.1`을 설치할 수 있습니다.
 
 ```bash
-npm install github:sekkamoyou/neyuki#v0.3.0
+npm install github:sekkamoyou/neyuki#v0.3.1
 ```
 
-직접 설치할 tarball은 `v0.3.0` 소스를 빌드해 만듭니다. 사용할 프로젝트에서 생성된 파일의 경로를 지정해 설치합니다.
+직접 설치할 tarball은 `v0.3.1` 소스를 빌드해 만듭니다. 사용할 프로젝트에서 생성된 파일의 경로를 지정해 설치합니다.
 
 ```bash
 # neyuki 저장소
@@ -35,7 +35,7 @@ npm run build
 npm pack
 
 # 사용하는 프로젝트
-npm install /path/to/neyuki/neyuki-0.3.0.tgz
+npm install /path/to/neyuki/neyuki-0.3.1.tgz
 ```
 
 개발 중에는 `npm install /path/to/neyuki`로 로컬 저장소를 연결할 수 있습니다. 배포 CSS, 토큰 JSON, `.fig`를 복사할 때는 출처 태그와 커밋 해시를 기록하고 [LICENSE](./LICENSE)와 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)를 함께 보관해 주세요.

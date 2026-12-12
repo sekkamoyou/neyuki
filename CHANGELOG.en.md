@@ -2,7 +2,7 @@
 
 [한국어](./CHANGELOG.md) · **English** · [日本語](./CHANGELOG.ja.md)
 
-## Unreleased
+## 0.3.1 (2026-12-12)
 
 - Improved text contrast for selected tabs and current page links. Contrast checks now cover selection, hover and press states on four backgrounds.
 - Updated `blue-300` to `#66c1f4`, `blue-700` to `#005f94` and `blue-800` to `#00517d`. This affects accent text and the hover and press colors of primary buttons.

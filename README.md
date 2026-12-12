@@ -46,16 +46,16 @@ DESIGN.md       토큰, 프리미티브, 레이아웃, 접근성, 토큰 재정�
 
 ### 2. 웹 프로젝트에 패키지 설치
 
-GitHub에 `v0.3.0` 태그가 게시되면 아래 명령으로 설치할 수 있습니다.
+다음 명령으로 GitHub에서 `v0.3.1`을 설치할 수 있습니다.
 
 ```bash
-npm install github:sekkamoyou/neyuki#v0.3.0
+npm install github:sekkamoyou/neyuki#v0.3.1
 ```
 
-패키지를 직접 만들려면 `v0.3.0` 소스에서 `npm ci && npm run build && npm pack`을 실행합니다. 사용할 프로젝트에서 생성된 tarball을 설치합니다.
+패키지를 직접 만들려면 `v0.3.1` 소스에서 `npm ci && npm run build && npm pack`을 실행합니다. 사용할 프로젝트에서 생성된 tarball을 설치합니다.
 
 ```bash
-npm install /path/to/neyuki/neyuki-0.3.0.tgz
+npm install /path/to/neyuki/neyuki-0.3.1.tgz
 ```
 
 개발 중에는 `npm install /path/to/neyuki`로 로컬 저장소를 연결할 수 있습니다.

@@ -13,12 +13,12 @@
 
 <section class="section" id="installation">
 	<h2>설치와 불러오기</h2>
-	<p>GitHub에 <code>v0.3.0</code> 태그가 게시되면 아래 명령으로 설치할 수 있습니다.</p>
+	<p>다음 명령으로 GitHub에서 <code>v0.3.1</code>을 설치할 수 있습니다.</p>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex (코드 스크롤) -->
-	<pre tabindex="0" role="region" aria-label="GitHub에서 설치하는 명령어"><code>npm install github:sekkamoyou/neyuki#v0.3.0</code></pre>
-	<p>패키지를 직접 만들려면 <code>v0.3.0</code> 소스에서 <code>npm ci</code>, <code>npm run build</code>, <code>npm pack</code>을 차례로 실행합니다. 사용할 프로젝트에서 생성된 tarball을 설치합니다.</p>
+	<pre tabindex="0" role="region" aria-label="GitHub에서 설치하는 명령어"><code>npm install github:sekkamoyou/neyuki#v0.3.1</code></pre>
+	<p>패키지를 직접 만들려면 <code>v0.3.1</code> 소스에서 <code>npm ci</code>, <code>npm run build</code>, <code>npm pack</code>을 차례로 실행합니다. 사용할 프로젝트에서 생성된 tarball을 설치합니다.</p>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex (코드 스크롤) -->
-	<pre tabindex="0" role="region" aria-label="로컬 tarball 설치 명령어"><code>npm install /path/to/neyuki/neyuki-0.3.0.tgz</code></pre>
+	<pre tabindex="0" role="region" aria-label="로컬 tarball 설치 명령어"><code>npm install /path/to/neyuki/neyuki-0.3.1.tgz</code></pre>
 	<p>개발 중에는 <code>npm install /path/to/neyuki</code>로 로컬 저장소를 연결할 수 있습니다.</p>
 
 	<h3>CSS</h3>

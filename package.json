@@ -1,6 +1,6 @@
 {
   "name": "neyuki",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "type": "module",
   "description": "根雪 — 프로젝트와 프레임워크에 독립적인 웹 디자인 시스템. SCSS로 저작하고 CSS로 배포한다.",
