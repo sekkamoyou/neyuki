@@ -8,7 +8,7 @@
 <section class="section page-intro">
 	<h1>Layout</h1>
 	<p class="lede">탐색과 보조 영역을 조합하는 배치 예제입니다. 구획과 패널을 기본으로 배치하고, 필요에 따라 탐색 링크, 보조 영역, 넓은 도판을 추가할 수 있습니다. 요소 사이에는 간격 토큰을 적용하고 본문 너비는 <code>--measure</code>에 맞춥니다.</p>
-	<p>블로그와 문서 도구 예제의 보조 영역은 각각 최대 264px와 200px입니다. 블로그 앱 바의 최소 높이는 넓은 화면에서 64px, 작은 화면에서 72px입니다.</p>
+	<p>블로그와 문서 도구 예제의 보조 영역은 각각 최대 264px와 200px입니다. 좁은 화면에서는 앱 바의 검색과 아바타가 두 번째 줄에 놓입니다.</p>
 </section>
 
 <div id="layout-fixture" class="ny-sections ny-sections--relaxed ny-layout-example">
@@ -73,7 +73,7 @@
 		<li><code>ny-nav-link</code>는 <code>href</code>가 있는 링크에 적용하고, 현재 페이지는 <code>aria-current="page"</code>와 색·굵기·표시선으로 구분합니다. 최소 높이는 44px이며 한 줄 기준 높이는 행간 24px와 위아래 여백 24px를 더한 48px입니다. 비활성 상태는 <code>href</code>를 제거하고 <code>aria-disabled</code>로 표시합니다.</li>
 		<li><code>ny-split</code>은 992px부터 두 열을 사용합니다. 그보다 좁으면 DOM 순서대로 쌓이고, 영역 사이 간격은 좁은 화면에서 24px, 두 열에서 32px입니다. 보조 영역 너비나 전환 지점을 바꿀 때는 실제 콘텐츠가 들어가는지 확인해 주세요.</li>
 		<li><code>ny-reading</code>은 본문과 전체 너비를 쓰는 도판을 한 흐름에 배치합니다. <code>ny-reading__wide</code>는 직접 자식에 적용하고, 본문 구간에 <code>ny-prose</code>를 적용하면 소제목 크기가 유지됩니다.</li>
-		<li>앱 바는 필요한 화면에 추가합니다. 예제의 64px와 72px는 최소 높이이며 줄바꿈, 글자 확대, 안전 영역에 따라 늘어납니다. 32px 아바타를 링크로 쓸 때는 최소 44px의 터치 영역을 확보합니다.</li>
+		<li>앱 바는 화면 너비에 맞춰 배치하되 읽기와 초점 이동 순서를 유지합니다. 글자를 확대하거나 안전 영역이 넓어지면 높이도 늘어납니다. 32px 아바타를 링크로 쓸 때는 최소 44px의 터치 영역을 확보합니다.</li>
 	</ul>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex (키보드로 코드를 가로 스크롤할 수 있게 합니다.) -->
 	<pre tabindex="0" role="region" aria-label="배치 클래스 사용 예시 HTML"><code>{`<div class="ny-sections">

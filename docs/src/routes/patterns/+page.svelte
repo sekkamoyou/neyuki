@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Specimen from '$lib/Specimen.svelte'
 	import PageToc from '$lib/PageToc.svelte'
+	import ReviewDesk from '$lib/ReviewDesk.svelte'
 	import { ChevronDown, Trash2 } from '@lucide/svelte'
 	import { onDestroy, tick } from 'svelte'
 
@@ -114,6 +115,7 @@
 		['delete-confirmation', '삭제 확인'],
 		['long-form', '긴 폼의 본문 스크롤'],
 		['table-pattern', '표 선택과 정렬'],
+		['review-desk', '편집실'],
 	] as const
 </script>
 
@@ -141,7 +143,7 @@
 	<h2>설정 폼</h2>
 	<Specimen classes=".ny-form-grid · .ny-field · .ny-alert" layout="stretch">
 		<form class="ny-stack" novalidate onsubmit={save}>
-			<div class="ny-form-grid">
+			<div class="ny-form-grid settings-fields">
 				<div class="ny-field">
 					<label class="ny-field__label" for="pattern-name">표시 이름 · 필수</label>
 					<input class="ny-input" id="pattern-name" bind:this={nameInput} bind:value={name} required maxlength="80" aria-invalid={nameError ? 'true' : undefined} aria-describedby={nameError ? 'pattern-name-error' : 'pattern-name-hint'} />
@@ -165,19 +167,21 @@
 	<ul class="list">
 		<li>저장 버튼을 눌러 적용하는 설정에는 체크박스를, 변경 즉시 적용하는 설정에는 스위치를 사용합니다.</li>
 		<li>필수 값이 비어 있으면 오류 메시지를 해당 필드에 연결하고 초점을 옮깁니다. 제출에 실패하면 입력값을 유지한 채 폼 안에서 다시 저장할 수 있도록 안내합니다.</li>
-		<li>필드에 힌트나 오류가 표시되어도 같은 행의 입력창은 상단에 맞춥니다. 좁은 화면에서는 필드를 한 열로 배치합니다.</li>
+		<li>짧은 필드는 최대 584px 안에서 나란히 배치하고 입력창의 상단을 맞춥니다. 두 열이 들어가지 않으면 한 열로 배치합니다.</li>
 	</ul>
 </section>
 
 <section class="section" id="list">
 	<h2 bind:this={listTitle} id="pattern-list-title" tabindex="-1">목록과 필터</h2>
-	<Specimen classes=".ny-actions · .ny-chip · .ny-list-row · .ny-empty" layout="stretch">
+	<Specimen classes=".ny-actions · .ny-chip · .ny-list--compact · .ny-list-row · .ny-empty" layout="stretch">
 		<div class="ny-field">
 			<label class="ny-field__label" for="pattern-search">항목 검색</label>
 			<div class="ny-actions">
-				<input class="ny-input" type="search" id="pattern-search" style="flex: 1; min-width: min(100%, 240px)" bind:value={query} />
-				<button class="ny-chip" type="button" aria-pressed={archived} onclick={() => archived = !archived}>보관만 보기</button>
-				<button class="ny-button ny-button--secondary" type="button" disabled={listState === 'loading'} onclick={reloadList}>목록 새로고침</button>
+				<input class="ny-input list-search" type="search" id="pattern-search" bind:value={query} />
+				<div class="ny-actions">
+					<button class="ny-chip" type="button" aria-pressed={archived} onclick={() => archived = !archived}>보관만 보기</button>
+					<button class="ny-button ny-button--secondary" type="button" disabled={listState === 'loading'} onclick={reloadList}>목록 새로고침</button>
+				</div>
 			</div>
 			<p class="ny-field__hint" role="status">{listStatus}</p>
 		</div>
@@ -189,14 +193,14 @@
 			{:else if filtered.length === 0}
 				<div class="ny-empty"><h3>{items.length ? '검색 결과가 없어요' : '아직 항목이 없어요'}</h3><p>{items.length ? '검색어나 보관 필터를 바꿔 보세요.' : '항목을 추가하면 이곳에 표시돼요.'}</p><button class="ny-button ny-button--secondary" type="button" onclick={() => { query = ''; archived = false; if (!items.length) resetItems() }}>{items.length ? '필터 초기화' : '예시 항목 추가'}</button></div>
 			{:else}
-				<ul class="ny-stack">
+				<ul class="ny-list--compact">
 					{#each filtered as item (item.id)}<li class="ny-list-row"><div><h3>{item.title}</h3><p class="ny-field__hint">{item.archived ? '보관된 항목' : '현재 항목'}</p></div><button class="ny-button ny-button--icon" type="button" aria-label={`${item.title} 삭제`} onclick={() => confirmDelete(item)}><Trash2 class="ny-icon" aria-hidden="true" /></button></li>{/each}
 				</ul>
 			{/if}
 		</div>
 		<div class="ny-actions"><button class="ny-button ny-button--secondary" type="button" onclick={() => { listState = 'error'; listStatus = '목록을 불러오지 못했어요.' }}>조회 오류 상태 보기</button><button class="ny-button ny-button--secondary" type="button" onclick={() => { resetItems(); query = ''; archived = false; listState = 'ready'; listStatus = '' }}>예시 초기화</button></div>
 	</Specimen>
-	<p>라벨과 상태 안내는 입력창과 버튼을 묶는 <code>ny-actions</code>의 바깥에 둡니다. 안내가 추가되어도 같은 줄에 있는 컨트롤은 정렬을 유지하고, 좁은 화면에서는 버튼이 다음 줄로 이동할 수 있습니다.</p>
+	<p>좁은 화면에서는 검색창 아래에 필터와 새로고침 버튼을 함께 배치합니다. 목록에 <code>.ny-list--compact</code>를 적용하면 행 사이의 간격이 사라지고 각 행의 위아래 여백이 줄어듭니다.</p>
 	<p>목록을 다시 불러올 때는 선택한 필터를 유지합니다. 불러오는 중, 검색 결과 없음, 항목 없음, 조회 오류를 구분하고 상태에 맞는 작업을 제공합니다. 항목을 삭제하면 목록 제목으로 초점을 옮깁니다.</p>
 </section>
 
@@ -268,5 +272,25 @@
 	  </table>
 	 </div>
 	</Specimen>
- <p>표와 행 선택에는 HTML의 <code>table</code>과 체크박스를 사용합니다. 열 제목의 버튼으로 행 순서를 바꾸며, <code>aria-sort</code>로 정렬 방향을 알립니다. 좁은 화면에서는 표 영역 안에서 가로로 스크롤할 수 있습니다.</p>
+ <p>표와 행 선택에는 HTML의 <code>table</code>과 체크박스를 사용합니다. 열 제목의 버튼으로 행 순서를 바꾸며, <code>aria-sort</code>로 정렬 방향을 알립니다. 좁은 화면에서는 항목 이름을 줄바꿈해 세 열을 함께 표시합니다.</p>
 </section>
+
+<section class="section" id="review-desk">
+	<h2>편집실</h2>
+	<ReviewDesk />
+</section>
+
+<style>
+	.settings-fields { max-inline-size: calc(560px + var(--space-6)); }
+	.list-search { flex: 1 1 240px; min-inline-size: min(100%, 240px); }
+	#table-pattern .ny-table { min-width: 0; }
+	#table-pattern .ny-table :is(th, td) { vertical-align: middle; }
+	#table-pattern .ny-table :is(th, td):first-child {
+		width: calc(var(--tap) + 2 * var(--space-2));
+		padding: var(--space-1) var(--space-2);
+	}
+	#table-pattern .ny-choice { justify-content: center; }
+	#sort-title { padding-inline: 0; }
+	#table-pattern .ny-table :is(th, td):last-child { white-space: nowrap; }
+	#table-pattern .ny-table th[scope='row'] { overflow-wrap: anywhere; }
+</style>

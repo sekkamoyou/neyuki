@@ -71,6 +71,9 @@
 		<button class="ny-button ny-button--outline" type="button">자세히</button>
 		<button class="ny-button ny-button--subtle" type="button">더 보기</button>
 		<button class="ny-button ny-button--transparent" type="button">도움말</button>
+		<button class="ny-button ny-button--transparent ny-button--icon" type="button" aria-label="설정">
+			<Settings class="ny-icon" aria-hidden="true" />
+		</button>
 		<button class="ny-button ny-button--outline" type="button" disabled>내보내기</button>
 		<button class="ny-button ny-button--subtle" type="button" disabled>다시 시도</button>
 		<button class="ny-button ny-button--transparent" type="button" disabled>도움말</button>
@@ -86,6 +89,7 @@
 			<dt>상태</dt>
 			<dd>
 				기본 버튼은 포인터를 올렸을 때 <code>--accent-hover</code>, 눌렀을 때 <code>--accent-press</code>를 사용합니다.
+				투명 버튼에 포인터를 올리면 라벨에 밑줄을 긋고, 아이콘 단독 버튼에는 배경색을 표시합니다.
 				키보드 초점은 링으로 표시하며, 비활성 버튼은 <code>--surface-2</code> 배경과 <code>--text-3</code> 글자색을 유지합니다.
 			</dd>
 		</div>
@@ -264,6 +268,7 @@
 		<button class="ny-chip" type="button" aria-pressed={archived} onclick={() => archived = !archived}>보관</button>
 		<button class="ny-chip ny-chip--sm" type="button" aria-pressed="true">진행 중</button>
 		<button class="ny-chip ny-chip--sm" type="button" aria-pressed="false">완료</button>
+		<a class="ny-chip" href="{base}/primitives/" aria-current="page">기본 요소</a>
 		<button class="ny-chip" type="button" aria-pressed="false" disabled>비활성</button>
 		<button class="ny-chip" type="button" aria-pressed="true" disabled>선택 비활성</button>
 	</Specimen>
@@ -276,13 +281,14 @@
 			<dt>상태</dt>
 			<dd>
 				버튼 칩의 선택 상태는 <code>aria-pressed="true"</code>, 링크 칩의 현재 위치는 <code>aria-current="page"</code>로 표시합니다.
+				선택하면 체크 표시와 라벨, 항목 수를 한 묶음으로 가운데 정렬합니다. 체크 표시에는 <code>--icon-size-sm</code>(14px)을 적용하며, 선택 전후에 칩의 너비는 유지됩니다.
 				선택한 칩은 포인터를 올리거나 눌러도 선택색을 유지합니다. 포인터를 올리면 경계에 <code>--accent</code>를 적용하고 키보드 초점에는 링을 표시합니다. 불투명도는 비활성일 때만 0.5를 적용합니다.
 			</dd>
 		</div>
 		<div>
 			<dt>접근성</dt>
 			<dd>
-				체크 표시와 <code>aria-pressed</code>로 선택 상태를 함께 알립니다. 항목 수에는 <code>--text-2</code>를 사용합니다.
+				시각적으로는 체크 표시를 사용합니다. 항목 수에는 <code>--text-2</code>를 사용합니다.
 				<code>--text-3</code>은 <code>--surface-3</code> 위에서 대비가 4.24:1이므로 본문 텍스트 기준에 미치지 못합니다.
 			</dd>
 		</div>

@@ -18,6 +18,14 @@
 .ny-layout-example .example-search { flex: 1; min-width: min(100%, 240px); }
 .ny-layout-example .example-avatar { display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent-text); }
 @media (max-width: 767px) {
- .ny-layout-example .example-appbar { min-height: calc(var(--space-16) + var(--space-2)); }
- .ny-layout-example .example-search { flex-basis: 100%; }
+ .ny-layout-example .example-appbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .55fr) var(--tap);
+  gap: var(--space-2);
+ }
+ .ny-layout-example .example-appbar > .ny-button--transparent { justify-self: start; padding-inline: var(--space-2); }
+ .ny-layout-example .example-appbar > nav { grid-column: 2 / -1; justify-content: end; }
+ .ny-layout-example .example-appbar > nav .ny-nav-link { max-inline-size: 100%; padding-inline: var(--space-3); }
+ .ny-layout-example .example-appbar > .ny-button--icon { justify-self: end; }
+ .ny-layout-example .example-search { grid-column: 1 / 3; min-width: 0; }
 }

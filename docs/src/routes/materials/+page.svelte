@@ -1,12 +1,13 @@
 <script lang="ts">
 	let solid = $state(false)
 	let open = $state(true)
+	let veilStrength = $state(100)
 	let trigger: HTMLButtonElement
 	const probes = [
 		{ id: 'original', title: '원본 배경', detail: '색 띠, 가는 선, 글자가 있는 비교 기준입니다.' },
-		{ id: 'opacity', title: '불투명도만', detail: 'Veil과 같은 표면색을 사용하고 흐림은 적용하지 않습니다.' },
-		{ id: 'blur', title: '흐림만 · 비교용', detail: '효과를 비교할 수 있도록 투명한 면에 12px 흐림만 적용합니다.' },
-		{ id: 'veil', title: 'neyuki Veil', detail: '표면 불투명도는 라이트 96%, 다크 94%이며 12px 흐림을 함께 적용합니다.' }
+		{ id: 'opacity', title: '불투명도만', detail: 'Veil과 같은 표면색과 불투명도를 적용하고 배경은 흐리지 않습니다.' },
+		{ id: 'blur', title: '흐림만', detail: '투명한 면에 12px 흐림만 적용합니다.' },
+		{ id: 'veil', title: 'neyuki Veil', detail: '기본 불투명도는 라이트 96%, 다크 94%입니다. 12px 흐림을 함께 적용합니다.' }
 	]
 	function closeOnEscape(event: KeyboardEvent) {
 		if (event.key === 'Escape' && open && event.target instanceof Node && trigger?.closest('section')?.contains(event.target)) {
@@ -47,13 +48,21 @@
 			</article>
 		{/each}
 	</div>
-	<p class="ny-field__hint">문서 옵션을 열어 뒤쪽 표면이 비치는 정도를 비교해 보세요. Escape로 닫을 수 있어요.</p>
+	<p class="ny-field__hint">문서 옵션을 열어 뒤쪽 표면이 비치는 정도를 비교해 보세요. Escape로 닫을 수 있습니다.</p>
 </section>
 
 <section class="section material-comparison" data-material={solid ? 'solid' : undefined}>
 	<h2>불투명도와 흐림 비교</h2>
-	<p>네 표본은 같은 배경을 사용합니다. 불투명도를 높이면 배경색이 옅게 비치고 선의 윤곽은 남습니다. 흐림을 함께 적용하는 Veil은 배경의 윤곽을 흐리게 하고 표면 위 글자는 선명하게 유지합니다.</p>
-	<div class="probe-grid">
+	<p>네 표본은 같은 배경을 사용합니다. 농도를 낮추면 배경색과 선이 더 잘 보입니다. Veil은 흐림을 더해 배경의 윤곽을 부드럽게 합니다.</p>
+	<div class="ny-field probe-control">
+		<div class="ny-field__meta">
+			<label class="ny-field__label" for="veil-strength">Veil 농도</label>
+			<span class="ny-field__hint" aria-hidden="true">{veilStrength}%</span>
+		</div>
+		<input id="veil-strength" type="range" min="70" max="100" bind:value={veilStrength} disabled={solid} aria-describedby="veil-strength-hint" aria-controls="probe-opacity-surface probe-veil-surface" />
+		<p class="ny-field__hint" id="veil-strength-hint">100%는 기본 농도입니다. 불투명 표면으로 전환하면 농도 조정이 꺼집니다.</p>
+	</div>
+	<div class="probe-grid" style:--probe-strength={`${veilStrength}%`}>
 		{#each probes as probe}
 			<figure id={`probe-${probe.id}`}>
 				<figcaption><h3>{probe.title}</h3><p>{probe.detail}</p></figcaption>
@@ -112,18 +121,29 @@
 	figure { margin: 0; min-width: 0; }
 	figcaption h3 { margin-bottom: var(--space-2); }
 	figcaption p { color: var(--text-2); }
+	.probe-control { max-inline-size: var(--measure); }
+	.probe-control input { appearance: auto; min-height: var(--tap); width: 100%; accent-color: var(--accent); }
 	.probe-stage { position: relative; isolation: isolate; display: grid; min-height: 210px; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
 	.diagnostic { position: absolute; inset: 0; display: grid; place-items: center; background: repeating-linear-gradient(0deg, transparent 0 19px, var(--text) 19px 20px), linear-gradient(110deg, var(--accent) 0 33%, var(--ok) 33% 66%, var(--warn) 66%); }
 	.diagnostic span { font-size: clamp(1.5rem, 4vw, 2.5rem); font-weight: 800; letter-spacing: .04em; color: var(--text); }
 	.probe-surface { z-index: 1; margin: var(--space-5); padding: var(--space-4); display: flex; flex-direction: column; justify-content: center; gap: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius); }
 	.opacity-only { background: var(--material-veil); }
 	.blur-only { background: transparent; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+	@supports (color: color-mix(in srgb, black, transparent)) {
+		.probe-grid { --probe-veil: color-mix(in srgb, var(--material-veil) var(--probe-strength), transparent); }
+		.opacity-only, .probe-surface.ny-material--veil { --material-veil: var(--probe-veil); }
+	}
+	@supports not (color: color-mix(in srgb, black, transparent)) {
+		.probe-control { display: none; }
+	}
 	:global([data-material='solid']) .blur-only, :global([data-material='solid']) .opacity-only,
 	.blur-only:global([data-material='solid']), .opacity-only:global([data-material='solid']) { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
 	@media (prefers-reduced-transparency: reduce) {
+		.probe-control { display: none; }
 		.blur-only, .opacity-only { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
 	}
 	@media (forced-colors: active) {
+		.probe-control { display: none; }
 		.blur-only, .opacity-only { background: Canvas; color: CanvasText; border-color: CanvasText; -webkit-backdrop-filter: none; backdrop-filter: none; }
 	}
 	@container (max-width: 719px) { .scene-grid, .probe-grid { grid-template-columns: minmax(0, 1fr); } }

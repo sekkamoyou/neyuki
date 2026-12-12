@@ -27,7 +27,7 @@
 	<h2>neyuki.fig 구성</h2>
 	<ul class="list">
 		<li><strong>neyuki</strong>에서 토큰 표본을, <strong>Components</strong>에서 컴포넌트 세트와 변형을 확인할 수 있습니다.</li>
-		<li><strong>Patterns</strong>는 라이트·다크 화면 조합과 배치, 확장 도판, 360px 모바일 폼을 제공합니다.</li>
+		<li><strong>Patterns</strong>에서 라이트·다크 모드의 <a class="ny-link" href="{base}/patterns/#review-desk">편집실</a>, 화면 배치, 확장 도판, 360px 모바일 폼을 확인할 수 있습니다.</li>
 		<li><strong>Materials</strong>에서는 재질 적용 전후를 비교하고 불투명도와 흐림 효과를 각각 볼 수 있습니다.</li>
 	</ul>
 	<p>Figma나 OpenPencil에서 <code>neyuki.fig</code>를 열어 바로 사용할 수 있습니다. 화면 프레임에 컴포넌트 인스턴스를 배치한 뒤 Tone, Size, State를 선택하고 Label, Value, Description을 편집해 주세요. Semantic 모드는 상위 프레임에서 지정하며, 아이콘은 Lucide 원본을 사용합니다.</p>

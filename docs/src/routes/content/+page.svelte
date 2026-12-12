@@ -19,7 +19,7 @@
 </section>
 
 <section class="section">
- <h2>읽기 콘텐츠</h2>
+ <h2>독립 읽기 콘텐츠</h2>
  <div class="specimen">
  <p class="specimen-meta"><code>.ny-prose · .ny-table</code></p>
  <article class="ny-prose content-example">
@@ -42,7 +42,23 @@ status: complete</code></pre>
  </div>
 </section>
 
+<section class="section">
+	<h2>패널 안의 안내문</h2>
+	<Specimen classes=".ny-prose · .ny-prose--embedded" layout="stretch">
+		<div class="ny-panel embedded-note">
+			<article class="ny-prose ny-prose--embedded">
+				<h2>기록 보관 안내</h2>
+				<p>완료한 기록은 프로젝트별 보관함으로 옮깁니다.</p>
+				<h3>함께 보관할 자료</h3>
+				<p>결정 근거와 관련 문서의 링크를 기록에 남겨 주세요.</p>
+			</article>
+		</div>
+	</Specimen>
+	<p>카드나 패널에 본문을 넣을 때는 <code>.ny-prose--embedded</code>로 내부 제목 크기와 상단 여백을 줄일 수 있습니다.</p>
+</section>
+
 <style>
  .content-example { max-width: none; }
  .readable-table { overflow-wrap: normal; }
+ .embedded-note { border: 1px solid var(--border); border-radius: var(--radius); }
 </style>
