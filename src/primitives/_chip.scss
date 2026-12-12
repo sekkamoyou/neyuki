@@ -3,9 +3,12 @@
 @use 'focus';
 
 // ── 칩 ──────────────────────────────────────────────────────
-// 켜고 끄는 필터. 선택 상태는 체크 모양과 aria-pressed로 함께 표현한다. 버튼과 같은 이유로 기본 높이는 --tap 이다.
+// 토글과 탐색에 쓰며 선택 상태는 체크 모양으로 표시한다. 기본 높이는 --tap 이다.
 
 .ny-chip {
+	--_chip-padding-inline: var(--space-2-5);
+	--_chip-gap: var(--space-1-5);
+
 	appearance: none;
 	box-sizing: border-box;
 	display: inline-flex;
@@ -14,14 +17,17 @@
 	// (실측: 버튼이 34px 로 줄어 라벨이 잘렸다). 줄어들지 않게 못 박는다.
 	flex: none;
 	align-items: center;
-	gap: var(--space-1-5);
+	justify-content: center;
+	gap: var(--_chip-gap);
 	min-height: var(--tap);
-	padding: 0 var(--space-3);
+	// 비선택 상태에서는 체크 슬롯과 간격을 양쪽 여백에 나눠 더한다.
+	padding: 0 calc(var(--_chip-padding-inline) + (var(--icon-size-sm) + var(--_chip-gap)) / 2);
 	background: var(--surface);
 	border: 1px solid var(--border-strong);
 	border-radius: var(--radius-pill);
 	color: var(--text-2);
 	cursor: pointer;
+	text-align: center;
 	text-decoration: none;
 	max-width: 100%;
 	white-space: normal;
@@ -55,7 +61,22 @@
 	// aria-current 가 선택 상태를 진다.
 	&[aria-pressed='true'],
 	&[aria-current='page'] {
-		&::before { content: ''; flex: none; width: .65em; height: .35em; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+		padding-inline: var(--_chip-padding-inline);
+
+		&::before {
+			content: '';
+			flex: none;
+			width: var(--icon-size-sm);
+			height: var(--icon-size-sm);
+			background-color: currentColor;
+			// Lucide Check (24×24, M20 6 9 17l-5-5). 14px 슬롯에서 반지름 1px인 둥근 획.
+			// 중심선 양옆으로 1/14, 대각선 방향으로는 그 값의 1/√2만큼 벌린다.
+			clip-path: polygon(
+				88.38% 30.05%, 42.55% 75.88%, 37.5% 77.98%, 32.45% 75.88%,
+				11.62% 55.05%, 9.52% 50%, 11.62% 44.95%, 16.67% 42.86%, 21.72% 44.95%,
+				37.5% 60.73%, 78.28% 19.95%, 83.33% 17.86%, 88.38% 19.95%, 90.48% 25%
+			);
+		}
 		background: var(--accent-soft);
 		border-color: var(--accent-ring);
 		color: var(--accent-text);
@@ -91,10 +112,15 @@
 }
 
 .ny-chip--sm {
+	--_chip-padding-inline: var(--space-2);
+
 	min-height: var(--space-8);
-	padding: 0 var(--space-2-5);
 }
 
 @media (forced-colors: active) {
- .ny-chip[aria-pressed='true'], .ny-chip[aria-current='page'] { border-color: Highlight; outline: 1px solid Highlight; }
+	.ny-chip[aria-pressed='true'], .ny-chip[aria-current='page'] {
+		border-color: Highlight;
+		outline: 1px solid Highlight;
+		&::before { forced-color-adjust: none; background-color: CanvasText; }
+	}
 }

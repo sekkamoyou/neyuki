@@ -30,7 +30,7 @@ SOFTWARE.
 
 ## Lucide and Feather
 
-`neyuki.fig` includes Lucide vectors. The following notice is reproduced from `@lucide/svelte`.
+`neyuki.fig` includes Lucide vectors. The CSS chip checkmark is adapted from Lucide's Check icon. The following notice is reproduced from `@lucide/svelte`.
 
 ```text
 ISC License

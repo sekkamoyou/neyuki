@@ -2,7 +2,7 @@
 
 import { semanticValue, type Mode } from './tokens'
 
-import { controlStates, controlStep, controlSurfaces, over, parse, ratio } from './contrast-math.mjs'
+import { controlStates, controlStep, controlSurfaces, over, parse, ratio, selectedPairs } from './contrast-math.mjs'
 
 export type Pair = {
 	fg: string
@@ -25,13 +25,12 @@ const fixedPairs: Pair[] = [
 	{ fg: '--accent-text-press', bg: '--surface' },
 	{ fg: '--accent-text-press', bg: '--surface-2' },
 	{ fg: '--accent-text-press', bg: '--surface-3' },
-	{ fg: '--accent-text', bg: '--accent-soft-hover', base: '--surface' },
-	{ fg: '--accent-text', bg: '--accent-soft-press', base: '--surface' },
 	{ fg: '--text-3', bg: '--bg' },
 	{ fg: '--text-3', bg: '--surface' },
 	{ fg: '--accent-text', bg: '--bg' },
 	{ fg: '--accent-text', bg: '--surface' },
-	{ fg: '--accent-text', bg: '--accent-soft', base: '--surface' },
+	{ fg: '--accent-text', bg: '--surface-2' },
+	{ fg: '--accent-text', bg: '--surface-3' },
 	{ fg: '--text-on-fill', bg: '--accent' },
 	{ fg: '--text-on-fill', bg: '--accent-hover' },
 	{ fg: '--text-on-fill', bg: '--accent-press' },
@@ -51,6 +50,7 @@ const fixedPairs: Pair[] = [
 
 export const pairs: Pair[] = [
 	...fixedPairs,
+	...selectedPairs,
 	...controlSurfaces.flatMap(surface => ['--control-hover', '--control-press'].flatMap(bg =>
 		['--text', '--text-2'].map(fg => ({ fg, bg, base: `--${surface}` }))))
 ]

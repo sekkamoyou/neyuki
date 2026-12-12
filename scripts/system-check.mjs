@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
-import { controlStates, controlStep, luminance, over, parse, ratio } from '../docs/src/lib/contrast-math.mjs'
+import { controlStates, controlStep, luminance, over, parse, ratio, selectedPairs } from '../docs/src/lib/contrast-math.mjs'
 
 const publicSurface = {
 	tokens: `
@@ -26,9 +26,9 @@ const publicSurface = {
 		.ny-choice .ny-dialog .ny-disclosure .ny-divider .ny-divider--strong .ny-divider--vertical .ny-empty .ny-field
 		.ny-field__addon .ny-field__control .ny-field__error .ny-field__hint .ny-field__label .ny-field__meta
 		.ny-focus-ring .ny-form-grid .ny-icon .ny-icon--lg .ny-icon--sm .ny-input .ny-input--mono .ny-link
-		.ny-link--quiet .ny-list-row .ny-list-row--top .ny-material--ground .ny-material--layer .ny-material--veil .ny-overlay-body
+		.ny-link--quiet .ny-list--compact .ny-list-row .ny-list-row--top .ny-material--ground .ny-material--layer .ny-material--veil .ny-overlay-body
 		.ny-menu .ny-menu--end .ny-menu-anchor .ny-menu-item .ny-menu-item--danger .ny-nav-link .ny-page
-		.ny-pagination .ny-panel .ny-panel--spacious .ny-prose .ny-radio .ny-reading .ny-reading__wide .ny-section
+		.ny-pagination .ny-panel .ny-panel--spacious .ny-prose .ny-prose--embedded .ny-radio .ny-reading .ny-reading__wide .ny-section
 		.ny-section--relaxed .ny-sections .ny-sections--relaxed .ny-select .ny-sheet .ny-sheet--bottom .ny-skeleton
 		.ny-spinner .ny-split .ny-stack .ny-switch .ny-tab .ny-table .ny-table-scroll .ny-tabpanel .ny-tabs .ny-textarea
 		.ny-textarea--mono .ny-toast .ny-toast-region .ny-tooltip .ny-tooltip--end .ny-tooltip-anchor .ny-visually-hidden`
@@ -66,6 +66,11 @@ for(const mode of ['light','dark'])for(const [,body] of pairs.matchAll(/\{([^{}]
 }
 for (const mode of ['light', 'dark']) {
 	const get = name => parse(tokens.semantic[mode][name].$value)
+	for (const { fg, bg, base } of selectedPairs) {
+		const background = over(get(bg.slice(2)), get(base.slice(2)))
+		const value = ratio(over(get(fg.slice(2)), background), background)
+		assert.ok(value >= 4.5, `${mode}/${fg}/${bg}/${base}: ${value.toFixed(3)} < 4.5`)
+	}
 	for (const name of ['accent-text', 'accent-hover']) {
 		assert.ok(ratio(get(name), get('accent-text-press')) >= controlStep, `${mode}/${name}: 누름 색 구분 부족`)
 	}

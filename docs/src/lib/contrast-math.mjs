@@ -35,6 +35,13 @@ export function ratio(a, b) {
 export const controlSurfaces = ['bg', 'surface', 'surface-2', 'surface-3']
 export const controlStep = 1.08
 
+// 선택된 탐색 링크와 페이지는 파란 틴트, 선택된 탭은 중립 틴트 위에 강조 글자를 유지합니다.
+export const selectedPairs = controlSurfaces.flatMap(surface =>
+	['accent-soft', 'accent-soft-hover', 'accent-soft-press', 'control-hover', 'control-press'].map(tint => ({
+		fg: '--accent-text', bg: `--${tint}`, base: `--${surface}`
+	}))
+)
+
 /** @param {(name: string) => Rgba} get @param {'light' | 'dark'} mode */
 export function controlStates(get, mode) {
 	return controlSurfaces.map(surface => {

@@ -13,6 +13,8 @@
 .ny-list-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4); border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
 .ny-list-row > :first-child { min-width: 0; }
 .ny-list-row--top { align-items: flex-start; }
+.ny-list--compact { row-gap: 0; }
+.ny-list--compact > .ny-list-row { padding-block: var(--space-3); }
 .ny-table-scroll { max-width: 100%; overflow-x: auto; &:focus-visible { @include focus.ring; } }
 .ny-table { width: 100%; border-collapse: collapse; color: var(--text); @include type.ny-text(ui-body); }
 .ny-table caption { text-align: start; padding-block: var(--space-3); font-weight: 600; }
@@ -35,6 +37,11 @@
 .ny-prose pre code { padding: 0; }
 .ny-prose :is(img, svg, video) { max-width: 100%; height: auto; }
 .ny-prose figcaption { margin-top: var(--space-2); color: var(--text-2); @include type.ny-text(caption); }
+.ny-prose--embedded :is(h1, h2, h3, h4, h5, h6) { margin-block-start: var(--space-4); font-weight: 600; }
+.ny-prose--embedded > :is(h1, h2, h3, h4, h5, h6):first-child { margin-block-start: 0; }
+.ny-prose--embedded h1 { font-size: 1.125rem; }
+.ny-prose--embedded h2 { font-size: 1.0625rem; }
+.ny-prose--embedded :is(h3, h4, h5, h6) { font-size: 1rem; }
 .ny-reading { display: grid; grid-template-columns: minmax(0, 1fr) min(100%, var(--measure)) minmax(0, 1fr); row-gap: var(--space-4); }
 .ny-reading > * { grid-column: 2; min-width: 0; }
 .ny-reading > .ny-reading__wide { grid-column: 1 / -1; }

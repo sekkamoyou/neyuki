@@ -24,6 +24,8 @@
 	background: var(--accent);
 	color: var(--text-on-fill);
 	cursor: pointer;
+	text-align: center;
+	text-wrap: balance;
 	text-decoration: none;
 	max-width: 100%;
 	white-space: normal;
@@ -109,7 +111,16 @@
 	background: transparent;
 	border-color: transparent;
 	color: var(--accent-text);
-	@include interaction.hover { &:hover:not(:disabled, [aria-disabled='true']) { background: transparent; color: var(--accent-hover); } }
+	@include interaction.hover {
+		&:hover:not(:disabled, [aria-disabled='true']) {
+			background: transparent;
+			color: var(--accent-hover);
+			text-decoration: underline;
+			text-decoration-thickness: 1px;
+			text-underline-offset: .18em;
+			&.ny-button--icon { background: var(--control-hover); text-decoration: none; }
+		}
+	}
 	&:active:not(:disabled, [aria-disabled='true']) { background: transparent; color: var(--accent-text-press); }
 }
 
