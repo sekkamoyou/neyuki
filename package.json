@@ -49,6 +49,8 @@
     "tokens.dtcg.json",
     "DESIGN.md",
     "CHANGELOG.md",
+    "CHANGELOG.en.md",
+    "CHANGELOG.ja.md",
     "THIRD_PARTY_NOTICES.md",
     "scripts/tokens-native.mjs"
   ],

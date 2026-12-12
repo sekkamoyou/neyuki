@@ -112,7 +112,9 @@ npm run docs:dev      # 로컬 문서 사이트 실행
 
 ## 문서
 
-설계 원칙과 토큰 매핑, 대비 측정값, 기본 요소의 선택 기준, 토큰 재정의 규칙은 [DESIGN.md](./DESIGN.md)에서 확인할 수 있습니다. 버전별 변경 사항은 [CHANGELOG.md](./CHANGELOG.md)에 기록합니다.
+설계 원칙과 토큰 매핑, 대비 측정값, 기본 요소의 선택 기준, 토큰 재정의 규칙은 [DESIGN.md](./DESIGN.md)에서 확인할 수 있습니다.
+
+변경 기록 ([한국어](./CHANGELOG.md) · [English](./CHANGELOG.en.md) · [日本語](./CHANGELOG.ja.md))
 
 ## 라이선스
 
