@@ -21,7 +21,7 @@
 <section class="section page-intro">
 	<h1>Type</h1>
 	<p class="lede">
-		타입 스케일은 제목, 본문, 캡션 등에 사용할 수 있는 10개 스타일을 제공합니다. <code>_type-scale.scss</code>의
+		타입 스케일은 제목, 본문, 캡션 등에 사용할 수 있는 {typography.length}개 스타일을 제공합니다. <code>_type-scale.scss</code>의
 		같은 맵에서 클래스(<code>.ny-article-body</code>)와 믹스인(<code>ny-text(article-body)</code>)을 생성합니다.
 	</p>
 	<p>

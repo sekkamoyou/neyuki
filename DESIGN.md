@@ -20,7 +20,13 @@ neyuki는 웹사이트와 웹 앱을 위한 디자인 시스템입니다. 프로
 | CSS import를 지원하는 웹 프로젝트 | `neyuki/css/index.css` 또는 개별 CSS | 프레임워크와 무관한 클래스·토큰 |
 | Sass를 사용하는 웹 프로젝트 | `@use 'pkg:neyuki'` + Node 패키지 importer | CSS와 타입·초점·미디어쿼리 믹스인 |
 
-패키지로 설치하려면 neyuki 저장소에서 배포 파일을 빌드해 tarball로 묶습니다. 사용할 프로젝트에서 생성된 파일의 경로를 지정해 설치합니다.
+GitHub에 `v0.3.0` 태그가 게시되면 아래 명령으로 설치할 수 있습니다.
+
+```bash
+npm install github:sekkamoyou/neyuki#v0.3.0
+```
+
+직접 설치할 tarball은 `v0.3.0` 소스를 빌드해 만듭니다. 사용할 프로젝트에서 생성된 파일의 경로를 지정해 설치합니다.
 
 ```bash
 # neyuki 저장소
@@ -29,10 +35,10 @@ npm run build
 npm pack
 
 # 사용하는 프로젝트
-npm install /path/to/neyuki/neyuki-0.2.0.tgz
+npm install /path/to/neyuki/neyuki-0.3.0.tgz
 ```
 
-개발 중에는 `npm install /path/to/neyuki`로 로컬 저장소를 연결할 수 있습니다. 배포 CSS나 `.fig`를 복사할 때는 원본 버전을 기록하고 [LICENSE](./LICENSE)와 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)를 함께 보관해 주세요.
+개발 중에는 `npm install /path/to/neyuki`로 로컬 저장소를 연결할 수 있습니다. 배포 CSS, 토큰 JSON, `.fig`를 복사할 때는 출처 태그와 커밋 해시를 기록하고 [LICENSE](./LICENSE)와 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)를 함께 보관해 주세요.
 
 폰트는 각 프로젝트에서 불러옵니다. 이벤트 처리, 상태 관리, 초점 이동도 프로젝트에서 구현합니다.
 
@@ -94,6 +100,12 @@ Dart Sass에서 믹스인까지 가져오려면 Node 패키지 importer를 사�
 
 프로젝트에서 캐스케이드 레이어로 적용 순서를 관리한다면 스타일시트 상단에서 `@import url("/vendor/neyuki/index.css") layer(neyuki);`로 불러옵니다. 개별 CSS도 같은 레이어에서 순서대로 가져오고, 프로젝트 스타일은 뒤쪽 레이어나 레이어 밖에 둡니다.
 
+### 0.x 호환성 정책
+
+시맨틱 토큰과 문서화한 CSS 클래스·변수, 상태 속성, Sass 믹스인의 호환성을 보장합니다. 공개 JSON의 키 경로·모드·타입·의미와 별칭 해석 방식도 보장합니다. 이 규격이나 문서에서 명시적으로 보장한 다른 규격의 호환성을 깨는 변경은 minor 버전을 올립니다. 호환되는 추가·수정과 같은 역할 안에서의 값 조정은 patch 버전을 올립니다. 색상, 간격 등 시각 값의 변경도 [CHANGELOG.md](./CHANGELOG.md)에 기록합니다.
+
+CSS `--ny-*`, JSON `scale`, `.fig`의 `Primitives`에 있는 개별 램프 단계는 내부용이며 호환성 보장 범위에서 제외합니다. 단계를 삭제하거나 이름을 바꿀 때는 변경 기록에 알립니다. 각 배포본 안의 별칭 참조는 항상 유효하게 유지합니다.
+
 ---
 
 ## 시각 규칙
@@ -107,7 +119,7 @@ Dart Sass에서 믹스인까지 가져오려면 Node 패키지 importer를 사�
 - 중립 상태에는 `--control-hover`와 `--control-press`를 사용합니다. 링크와 투명 버튼을 누르면 `--accent-text-press`, 선택된 페이지의 호버와 누름에는 `--accent-soft-hover`와 `--accent-soft-press`를 적용합니다.
 - 장식용 호버는 `(hover: hover) and (pointer: fine)` 조건에서만 적용합니다. 누름과 초점, 툴팁을 열고 유지하는 동작은 각 입력 방식에 맞게 구현합니다.
 - 메뉴·툴팁·토스트는 `--shadow-popup`, 시트는 `--shadow-overlay`, 다이얼로그는 `--shadow-modal`을 사용합니다. `--shadow-sm`과 `--shadow-md`도 유지합니다. `tokens.json.shadow.light/dark`의 DTCG 합성 토큰은 `.fig`의 DROP_SHADOW 효과로 적용합니다.
-- 메뉴, 툴팁, 다이얼로그의 진입 시간은 140ms이며 시트는 표시 방향에 맞춰 180ms 동안 열립니다. 탭은 라벨 아래 짧고 둥근 표시선으로 선택 상태를 알립니다. 초점 이동, Escape, 닫기는 즉시 처리하며 동작 줄이기 설정에서는 진입 애니메이션을 생략합니다.
+- 메뉴, 툴팁, 다이얼로그의 진입 시간은 140ms이며 시트는 표시 방향에 맞춰 180ms 동안 열립니다. 탭은 라벨 아래 짧고 둥근 표시선으로 선택 상태를 알립니다. 초점 이동, Escape, 닫기는 즉시 처리합니다.
 
 표면색으로 그룹을 구분하고, 반복 행에는 `--border`를 사용합니다. 섹션은 `.ny-sections`의 간격이나 `.ny-divider--strong`으로 나누고, 외곽을 식별해야 하는 컨트롤에는 표면과의 대비가 3:1 이상인 `--border-strong`을 사용합니다. 그림자는 떠 있는 표면을 표시하고, 재질은 바탕과 콘텐츠, 위에 겹쳐지는 영역을 구분합니다.
 
@@ -117,8 +129,8 @@ Dart Sass에서 믹스인까지 가져오려면 Node 패키지 importer를 사�
 
 스케일 램프는 시스템 내부에서 시맨틱 색을 정의하는 데 사용합니다. 실제 제품에서 검증한 색을 기준점으로 삼고 그 사이 값을 보간했습니다. 단계가 올라갈수록 상대 휘도는 낮아지며, 제품 UI에서는 시맨틱 색만 참조합니다.
 
-- `--ny-slate-{0…1000}`은 푸른 기가 약하게 도는 무채색이며 기준점 20개를 사용합니다.
-- `--ny-blue-{50…900}`, `--ny-green-*`, `--ny-amber-*`, `--ny-red-*`는 각각 기준점 10개를 사용합니다.
+- `--ny-slate-{0…1000}`은 푸른 기가 약하게 도는 무채색입니다.
+- `--ny-blue-{50…900}`은 `--ny-blue-350`을 포함합니다. `--ny-green-*`, `--ny-amber-*`, `--ny-red-*`도 50부터 900까지의 범위를 사용합니다.
 
 각 기준점은 반투명 토큰에서도 같은 색을 쓸 수 있도록 RGB 채널 값 세 개를 `-rgb`로 제공합니다(`--ny-blue-600-rgb: 0 118 180`).
 
@@ -357,7 +369,7 @@ Pretendard에서 고정폭 서체를 제공하지 않으므로 `meta-label`과 `
 | `.ny-field` | `__label` `__hint` `__error` | 라벨·컨트롤 그룹 |
 | `.ny-input` `.ny-textarea` | `--mono` | HTML `input`과 `textarea`에 직접 적용합니다. `.ny-field` 없이도 사용할 수 있습니다. |
 | `.ny-select` | — | HTML `select`와 프로젝트의 펼침 아이콘을 감싸는 래퍼에 적용합니다. |
-| `.ny-chip` | `__count` `--sm` | 선택 상태는 체크 모양 + `aria-pressed` |
+| `.ny-chip` | `__count` `--sm` | 토글 버튼 칩의 `aria-pressed="true"`와 링크 칩의 `aria-current="page"`에 체크 표시와 선택 스타일을 적용합니다. |
 | `.ny-badge` | `__dot` `--accent` `--ok` `--warn` `--danger` | 조작이 필요 없는 상태나 분류를 표시합니다. |
 | `.ny-focus-ring` | — | 프로젝트에서 만든 컨트롤에 초점 링을 추가합니다. |
 | `.ny-divider` | `--strong` `--vertical` | |
@@ -467,11 +479,13 @@ CSS는 요소의 외형을 제공합니다. 클릭 차단, 입력값 검증, 비
 
 | 요소 | 계약 |
 | --- | --- |
-| `.ny-tabs` · `.ny-tab` · `.ny-tabpanel` | `tablist`, `tab`, `tabpanel` 역할을 지정하고 ID를 연결합니다. 선택한 탭만 `tabindex="0"`을 지정합니다. 좌우 방향키와 Home·End는 초점만 옮기고 Enter·Space로 선택합니다. URL 이동에는 링크를 사용합니다. |
+| `.ny-tabs` · `.ny-tab` · `.ny-tabpanel` | `tablist`, `tab`, `tabpanel` 역할을 지정하고 ID를 연결합니다. 선택한 탭에는 `aria-selected="true"`와 `tabindex="0"`, 나머지 탭에는 `aria-selected="false"`와 `tabindex="-1"`을 지정합니다. 비활성 패널은 `hidden`으로 숨깁니다. 좌우 방향키와 Home·End는 초점만 옮기고 Enter·Space로 선택합니다. URL 이동에는 링크를 사용합니다. |
 | `.ny-menu-anchor` · `.ny-menu` · `.ny-menu-item` | 호출 버튼 아래에 짧은 명령 목록을 엽니다. 자동 방향 전환과 남은 높이에 따른 조절은 제품에서 구현합니다. `aria-haspopup`, `aria-expanded`, `aria-controls` 및 `menu`와 `menuitem` 역할을 지정합니다. 위아래 방향키, Home·End, 첫 글자로 이동하며 비활성 항목은 건너뜁니다. Escape나 항목 선택은 호출 버튼으로 초점을 돌려보내고, Tab이나 메뉴 밖 클릭·초점 이동은 메뉴를 닫습니다. 사이트 탐색에는 `nav`를 사용합니다. |
 | `.ny-sheet` · `.ny-sheet--bottom` | HTML `dialog`를 `showModal()`로 열어 오른쪽이나 아래쪽에 표시합니다. 제목, 필요한 설명, 초기 초점, Escape, 초점 복귀를 연결합니다. 기본 안전 영역 여백과 전체 스크롤을 제공합니다. |
 | `.ny-tooltip-anchor` · `.ny-tooltip` | `aria-describedby`와 `role="tooltip"`을 사용합니다. 호버, 초점, 터치로 열고 포인터를 툴팁 위로 옮겨도 열린 상태를 유지합니다. Escape로 닫을 수 있으며, 조작 요소와 필수 정보는 본문에 배치합니다. |
 | `.ny-pagination` · `.ny-page` | `nav`로 묶고 현재 페이지에 `aria-current="page"`를 지정합니다. 같은 화면의 목록을 바꿀 때는 버튼, URL을 바꿀 때는 링크를 사용합니다. 첫 페이지의 이전과 마지막 페이지의 다음을 비활성화하며, 페이지와 결과 수를 표시하고 44px의 터치 영역을 확보합니다. |
+
+닫힌 메뉴와 툴팁에는 `hidden`을 지정합니다. 브라우저가 HTML의 `hidden` 속성에 따라 요소를 숨기며, 속성을 제거하면 CSS의 `:not([hidden])` 선택자가 진입 애니메이션만 적용합니다. 다이얼로그와 시트를 `showModal()`로 열면 브라우저가 `open`을 설정합니다. CSS의 `[open]` 선택자는 진입 애니메이션과 `.ny-overlay-body`가 있는 열린 상태의 레이아웃에 사용합니다. 동작 줄이기 설정에서는 진입 애니메이션을 생략합니다.
 
 긴 작업 목록은 `.ny-sheet`, 값 선택은 HTML `<select>`를 사용합니다. 호출 버튼을 기준으로 자동 배치하거나 높이를 조절해야 한다면 프로젝트에서 JavaScript나 CSS Anchor Positioning으로 구현합니다.
 
@@ -672,7 +686,7 @@ CSS 파일이 복사됐는지와 렌더러가 실제로 불러왔는지를 각�
 
 `--accent`는 링크, 인용선, 활성 라벨, 태그와 기본 요소의 상태에만 사용합니다. 넓은 배경에는 표면색을 사용합니다. 영문 대문자 스타일은 `meta-label`에만 적용합니다.
 
-색을 구분하기 어려운 사용자도 상태를 알 수 있도록 배지는 상태 이름을 글자로 표시합니다. 칩은 체크 표시와 `aria-pressed`로 선택 상태를 함께 알립니다.
+색을 구분하기 어려운 사용자도 상태를 알 수 있도록 배지는 상태 이름을 글자로 표시합니다. 토글 버튼 칩의 선택 상태는 `aria-pressed="true"`, 링크 칩의 현재 위치는 `aria-current="page"`로 알립니다. 두 경우 모두 체크 표시와 선택 스타일을 적용합니다.
 
 ### 이미지
 
@@ -746,7 +760,7 @@ tokens.json
 
 ## .fig 디자인 파일
 
-`neyuki.fig`는 Figma와 OpenPencil에서 바로 열어 사용할 수 있는 디자인 파일입니다. 변수 컬렉션, 26개 컴포넌트 세트, 라이트·다크 패턴과 재질 표본을 포함합니다.
+`neyuki.fig`는 Figma와 OpenPencil에서 바로 열어 사용할 수 있는 디자인 파일입니다. 변수 컬렉션, 컴포넌트 라이브러리, 라이트·다크 패턴과 재질 표본을 포함합니다.
 
 ### 컬렉션 구조
 
@@ -792,7 +806,7 @@ BASE_PATH=/neyuki npm run docs:build  # GitHub Pages 경로로 빌드
 
 `.ny-prose`는 본문, 제목, 목록, 인용, 코드, 표, `figure`와 `figcaption`에 공통 읽기 스타일을 적용합니다. `/content/`에서는 `.ny-list-row`, `.ny-table-scroll`과 `.ny-table`, HTML `details`를 사용하는 `.ny-disclosure`, `.ny-breadcrumb`, `.ny-button-group`를 확인할 수 있습니다.
 
-표 선택, 정렬, 일괄 작업, 결과 수는 `/patterns/`에서 확인할 수 있습니다. 실제 데이터와 업무 규칙은 프로젝트에서 관리합니다.
+선택 가능한 표에서는 `.ny-table tr[aria-selected="true"]`가 선택한 행의 배경을 표시합니다. `details.ny-disclosure[open]`에서는 `summary`의 펼침 표시가 바뀝니다. 표 선택, 정렬, 일괄 작업, 결과 수는 `/patterns/`에서 확인할 수 있습니다. 실제 데이터와 업무 규칙은 프로젝트에서 관리합니다.
 
 List Row의 아이콘과 문구를 첫 자식 요소에 묶고, 버튼은 둘째 자식 요소로 둡니다. 설명이 여러 줄이면 `.ny-list-row--top`으로 위쪽을 맞춥니다.
 

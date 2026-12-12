@@ -154,8 +154,8 @@
 		</li>
 		<li>영문 대문자 스타일은 <code>meta-label</code>에만 사용합니다.</li>
 		<li>
-			색을 구분하기 어려운 사용자도 상태를 알 수 있도록 배지에는 상태 이름을 표시합니다. 칩의 선택 상태는
-			체크 표시와 <code>aria-pressed</code>로 함께 알립니다.
+			색을 구분하기 어려운 사용자도 상태를 알 수 있도록 배지에는 상태 이름을 표시합니다. 토글 버튼 칩의 선택 상태는
+			<code>aria-pressed="true"</code>, 링크 칩의 현재 위치는 <code>aria-current="page"</code>로 알립니다. 두 경우 모두 체크 표시와 선택 스타일을 적용합니다.
 		</li>
 	</ul>
 </section>

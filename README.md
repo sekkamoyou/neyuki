@@ -29,7 +29,7 @@ DESIGN.md       토큰, 프리미티브, 레이아웃, 접근성, 토큰 재정�
 
 ### 1. HTML에 CSS 연결
 
-[css/index.css](./css/index.css)를 `index.html`과 같은 폴더에 복사합니다. 아래 예제를 `index.html`에 넣고 브라우저에서 확인할 수 있습니다. CSS나 [`neyuki.fig`](./neyuki.fig)를 내려받아 보관하거나 다시 배포할 때는 [LICENSE](./LICENSE)와 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)를 함께 보관해 주세요.
+[css/index.css](./css/index.css)를 `index.html`과 같은 폴더에 복사합니다. 아래 예제를 `index.html`에 넣고 브라우저에서 확인할 수 있습니다. 배포 CSS, 토큰 JSON, [`neyuki.fig`](./neyuki.fig)를 복사해 사용하거나 다시 배포할 때는 출처 태그와 커밋 해시를 기록하고 [LICENSE](./LICENSE)와 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)를 함께 보관해 주세요.
 
 ```html
 <!doctype html>
@@ -46,17 +46,21 @@ DESIGN.md       토큰, 프리미티브, 레이아웃, 접근성, 토큰 재정�
 
 ### 2. 웹 프로젝트에 패키지 설치
 
-GitHub 저장소에서 패키지를 설치할 수 있습니다. 이 저장소의 개발과 검증에는 Node 22를 사용합니다.
+GitHub에 `v0.3.0` 태그가 게시되면 아래 명령으로 설치할 수 있습니다.
 
 ```bash
-npm install github:sekkamoyou/neyuki
+npm install github:sekkamoyou/neyuki#v0.3.0
 ```
 
-직접 패키지를 만들려면 저장소를 클론해 `npm ci && npm run build && npm pack`을 실행합니다. 생성한 파일을 사용할 프로젝트에서 설치한 뒤 CSS를 불러옵니다.
+패키지를 직접 만들려면 `v0.3.0` 소스에서 `npm ci && npm run build && npm pack`을 실행합니다. 사용할 프로젝트에서 생성된 tarball을 설치합니다.
 
 ```bash
-npm install /path/to/neyuki/neyuki-0.2.0.tgz
+npm install /path/to/neyuki/neyuki-0.3.0.tgz
 ```
+
+개발 중에는 `npm install /path/to/neyuki`로 로컬 저장소를 연결할 수 있습니다.
+
+설치한 패키지에서 CSS를 불러옵니다.
 
 ```js
 import 'neyuki/css/index.css'
@@ -97,6 +101,8 @@ npm run tokens:native -- --swift Neyuki.swift --kotlin Neyuki.kt
 
 ## 개발 및 검증
 
+이 저장소의 개발과 검증에는 Node 22를 사용합니다.
+
 ```bash
 npm ci
 npm run build         # CSS 및 tokens.json / tokens.dtcg.json 생성
@@ -106,7 +112,7 @@ npm run docs:dev      # 로컬 문서 사이트 실행
 
 ## 문서
 
-설계 원칙과 토큰 매핑, 대비 측정값, 기본 요소의 선택 기준, 토큰 재정의 규칙은 [DESIGN.md](./DESIGN.md)에서 확인할 수 있습니다.
+설계 원칙과 토큰 매핑, 대비 측정값, 기본 요소의 선택 기준, 토큰 재정의 규칙은 [DESIGN.md](./DESIGN.md)에서 확인할 수 있습니다. 버전별 변경 사항은 [CHANGELOG.md](./CHANGELOG.md)에 기록합니다.
 
 ## 라이선스
 

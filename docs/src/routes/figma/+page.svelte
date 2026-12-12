@@ -26,7 +26,7 @@
 <section class="section" id="library">
 	<h2>neyuki.fig 구성</h2>
 	<ul class="list">
-		<li><strong>neyuki</strong>에서 토큰 표본을, <strong>Components</strong>에서 26개 컴포넌트 세트와 333개 변형을 확인할 수 있습니다.</li>
+		<li><strong>neyuki</strong>에서 토큰 표본을, <strong>Components</strong>에서 컴포넌트 세트와 변형을 확인할 수 있습니다.</li>
 		<li><strong>Patterns</strong>는 라이트·다크 화면 조합과 배치, 확장 도판, 360px 모바일 폼을 제공합니다.</li>
 		<li><strong>Materials</strong>에서는 재질 적용 전후를 비교하고 불투명도와 흐림 효과를 각각 볼 수 있습니다.</li>
 	</ul>

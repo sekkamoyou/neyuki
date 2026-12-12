@@ -13,11 +13,13 @@
 
 <section class="section" id="installation">
 	<h2>설치와 불러오기</h2>
-	<p>GitHub에서 설치하거나 저장소에서 직접 패키지를 만들 수 있습니다. <code>npm run build</code>와 <code>npm pack</code>을 실행한 뒤 생성된 <code>.tgz</code>를 설치합니다. 개발 중에는 로컬 디렉터리를 연결할 수 있습니다.</p>
+	<p>GitHub에 <code>v0.3.0</code> 태그가 게시되면 아래 명령으로 설치할 수 있습니다.</p>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex (코드 스크롤) -->
-	<pre tabindex="0" role="region" aria-label="neyuki 설치 명령어"><code>{`npm install github:sekkamoyou/neyuki
-npm install /path/to/neyuki/neyuki-0.2.0.tgz
-npm install /path/to/neyuki`}</code></pre>
+	<pre tabindex="0" role="region" aria-label="GitHub에서 설치하는 명령어"><code>npm install github:sekkamoyou/neyuki#v0.3.0</code></pre>
+	<p>패키지를 직접 만들려면 <code>v0.3.0</code> 소스에서 <code>npm ci</code>, <code>npm run build</code>, <code>npm pack</code>을 차례로 실행합니다. 사용할 프로젝트에서 생성된 tarball을 설치합니다.</p>
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex (코드 스크롤) -->
+	<pre tabindex="0" role="region" aria-label="로컬 tarball 설치 명령어"><code>npm install /path/to/neyuki/neyuki-0.3.0.tgz</code></pre>
+	<p>개발 중에는 <code>npm install /path/to/neyuki</code>로 로컬 저장소를 연결할 수 있습니다.</p>
 
 	<h3>CSS</h3>
 	<p>HTML에서는 배포 파일을 <code>&lt;link&gt;</code>로 연결하고, CSS import를 지원하는 프로젝트에서는 패키지 경로를 불러옵니다. 프로젝트의 리셋을 유지하려면 <code>tokens.css</code>, <code>type.css</code>, <code>primitives.css</code>를 순서대로 불러옵니다.</p>
@@ -92,5 +94,5 @@ npm install /path/to/neyuki`}</code></pre>
 			<p>배포 CSS에서 생성하는 토큰 JSON입니다. Figma 연동에 사용하며 빌드로 갱신합니다.</p>
 		</div>
 	</div>
-	<p class="note">CSS 파일을 복사해 사용할 때는 <code>LICENSE</code>, <code>THIRD_PARTY_NOTICES.md</code>, 원본 버전을 함께 보관해 주세요.</p>
+	<p class="note">배포 CSS, 토큰 JSON, <code>neyuki.fig</code>를 복사해 사용하거나 다시 배포할 때는 출처 태그와 커밋 해시를 기록하고 <code>LICENSE</code>와 <code>THIRD_PARTY_NOTICES.md</code>를 함께 보관해 주세요.</p>
 </section>
