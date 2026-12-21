@@ -2,7 +2,7 @@
 
 neyuki는 웹사이트와 웹 앱을 위한 디자인 시스템입니다. 사용하는 프레임워크나 런타임에 관계없이 필요한 스타일과 토큰을 가져다 쓸 수 있습니다. SCSS를 원본으로 관리하며 배포 CSS, W3C DTCG 토큰, SwiftUI와 Compose용 토큰 생성기, `.fig` 디자인 파일을 제공합니다.
 
-[라이브 데모](https://sekkamoyou.github.io/neyuki/)
+[라이브 데모](https://neyuki.kanyuki.kr/)
 
 ## 특징
 

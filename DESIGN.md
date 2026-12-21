@@ -797,12 +797,12 @@ tokens.json
 ```bash
 npm run docs:dev      # 로컬 확인
 npm run docs:build    # 정적 빌드
-BASE_PATH=/neyuki npm run docs:build  # GitHub Pages 경로로 빌드
+BASE_PATH=/subpath npm run docs:build  # 하위 경로에 배포할 때
 ```
 
 문서 사이트도 neyuki의 토큰, 타입 스타일, 기본 요소를 사용합니다. `/smoke`에서는 SCSS 도구 없이 배포 CSS만 불러온 일반 HTML에서도 같은 요소를 사용할 수 있는지 확인합니다.
 
-데모는 `build/`에서 생성한 파일을 `/neyuki/` 경로에 배포합니다. [GitHub Pages 데모](https://sekkamoyou.github.io/neyuki/)
+데모는 `build/`에서 생성한 파일을 GitHub Pages에 배포합니다. [라이브 데모](https://neyuki.kanyuki.kr/)
 
 저장소의 Settings → Pages에서 Source를 GitHub Actions로 지정합니다. `main`에 푸시하거나 Pages 워크플로를 수동 실행하면 문서와 제3자 고지, 데모에서 불러오는 Pretendard JP의 라이선스를 함께 배포합니다.
 

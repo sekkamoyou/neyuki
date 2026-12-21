@@ -21,8 +21,11 @@ jobs:
           node-version: 22
           cache: npm
       - uses: actions/configure-pages@v5
+        id: pages
       - run: npm ci
-      - run: BASE_PATH=/neyuki npm run docs:build
+      - run: npm run docs:build
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
       - name: Include distribution notices
         run: |
           cp LICENSE THIRD_PARTY_NOTICES.md build/
