@@ -2,7 +2,7 @@
 
 [한국어](./CHANGELOG.md) · **English** · [日本語](./CHANGELOG.ja.md)
 
-## Unreleased
+## 0.3.2 (2026-12-25)
 
 - Changed the input field focus indicator from a translucent 3px ring to an opaque 2px ring. Fields with errors use `--danger` for the ring. Contrast checks now verify at least 3:1 on four backgrounds. `neyuki.fig` uses the same focus ring.
 - Fixed input fields with errors switching to the accent border color on hover.
