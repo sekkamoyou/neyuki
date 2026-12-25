@@ -9,12 +9,12 @@
 	@media (forced-colors: active) { outline-color: Highlight; }
 }
 
-// 경계선을 강조색으로 바꾸고 그 밖에 번지는 형태. 필드처럼 테두리가
-// 의미를 갖는 요소용.
-@mixin ring-soft {
+// 경계선에 불투명한 2px 링을 붙이는 형태. 필드처럼 테두리가 의미를 갖는
+// 요소용. 반투명 링은 표면 대비가 3:1에 못 미치므로 쓰지 않는다.
+@mixin ring-soft($color: var(--accent)) {
 	outline: none;
-	border-color: var(--accent);
-	box-shadow: 0 0 0 3px var(--accent-ring);
+	border-color: $color;
+	box-shadow: 0 0 0 2px $color;
 	@media (forced-colors: active) { outline: 2px solid Highlight; outline-offset: 2px; }
 }
 

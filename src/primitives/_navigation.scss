@@ -73,14 +73,14 @@
 	color: var(--text-2);
 	cursor: pointer;
 	@include type.ny-text(ui-body);
-	@include interaction.hover { &:hover:not(:disabled) { background: var(--control-hover); } }
+	@include interaction.hover { &:hover:not(:disabled, [aria-disabled='true']) { background: var(--control-hover); } }
 	&[aria-selected='true'] {
 		color: var(--accent-text);
 		font-weight: 600;
 		&::after { transform: scaleX(1); }
 	}
-	&:active:not(:disabled) { background: var(--control-press); }
-	&:disabled { color: var(--text-3); cursor: not-allowed; }
+	&:active:not(:disabled, [aria-disabled='true']) { background: var(--control-press); }
+	&:disabled, &[aria-disabled='true'] { color: var(--text-3); cursor: not-allowed; }
 	&:focus-visible { @include focus.ring; }
 }
 .ny-tabpanel { padding: var(--space-4); &:focus-visible { @include focus.ring; } }
@@ -118,11 +118,11 @@
 	text-align: left;
 	cursor: pointer;
 	@include type.ny-text(ui-body);
-	@include interaction.hover { &:hover:not(:disabled) { background: var(--control-hover); } }
+	@include interaction.hover { &:hover:not(:disabled, [aria-disabled='true']) { background: var(--control-hover); } }
 	&:focus-visible { background: var(--control-hover); @include focus.ring; outline-offset: -2px; }
-	&:active:not(:disabled) { background: var(--control-press); }
+	&:active:not(:disabled, [aria-disabled='true']) { background: var(--control-press); }
 	&--danger { color: var(--danger); }
-	&:disabled { color: var(--text-3); cursor: not-allowed; }
+	&:disabled, &[aria-disabled='true'] { color: var(--text-3); cursor: not-allowed; }
 }
 .ny-pagination {
 	display: flex;

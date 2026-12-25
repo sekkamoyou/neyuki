@@ -2,6 +2,13 @@
 
 [한국어](./CHANGELOG.md) · **English** · [日本語](./CHANGELOG.ja.md)
 
+## Unreleased
+
+- Changed the input field focus indicator from a translucent 3px ring to an opaque 2px ring. Fields with errors use `--danger` for the ring. Contrast checks now verify at least 3:1 on four backgrounds.
+- Fixed input fields with errors switching to the accent border color on hover.
+- Fixed focus being indistinguishable on selected tabs and current page links in forced colors mode.
+- Tabs and menu items with `aria-disabled="true"` now use disabled styles and no longer show hover or press feedback.
+
 ## 0.3.1 (2026-12-12)
 
 - Improved text contrast for selected tabs and current page links. Contrast checks now cover selection, hover and press states on four backgrounds.

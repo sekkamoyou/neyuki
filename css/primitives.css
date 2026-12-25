@@ -427,14 +427,14 @@
   color: var(--text-3);
 }
 @media (hover: hover) and (pointer: fine) {
-  .ny-input:hover:not(:disabled, [readonly]) {
+  .ny-input:hover:not(:disabled, [readonly], [aria-invalid=true]) {
     border-color: var(--accent);
   }
 }
 .ny-input:focus-visible {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-ring);
+  box-shadow: 0 0 0 2px var(--accent);
 }
 @media (forced-colors: active) {
   .ny-input:focus-visible {
@@ -446,8 +446,15 @@
   border-color: var(--danger);
 }
 .ny-input[aria-invalid=true]:focus-visible {
+  outline: none;
   border-color: var(--danger);
-  box-shadow: 0 0 0 3px var(--danger-soft);
+  box-shadow: 0 0 0 2px var(--danger);
+}
+@media (forced-colors: active) {
+  .ny-input[aria-invalid=true]:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
 }
 .ny-input:disabled {
   background: var(--surface-2);
@@ -490,14 +497,14 @@
   color: var(--text-3);
 }
 @media (hover: hover) and (pointer: fine) {
-  .ny-textarea:hover:not(:disabled, [readonly]) {
+  .ny-textarea:hover:not(:disabled, [readonly], [aria-invalid=true]) {
     border-color: var(--accent);
   }
 }
 .ny-textarea:focus-visible {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-ring);
+  box-shadow: 0 0 0 2px var(--accent);
 }
 @media (forced-colors: active) {
   .ny-textarea:focus-visible {
@@ -509,8 +516,15 @@
   border-color: var(--danger);
 }
 .ny-textarea[aria-invalid=true]:focus-visible {
+  outline: none;
   border-color: var(--danger);
-  box-shadow: 0 0 0 3px var(--danger-soft);
+  box-shadow: 0 0 0 2px var(--danger);
+}
+@media (forced-colors: active) {
+  .ny-textarea[aria-invalid=true]:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
 }
 .ny-textarea:disabled {
   background: var(--surface-2);
@@ -563,14 +577,14 @@
   color: var(--text-3);
 }
 @media (hover: hover) and (pointer: fine) {
-  .ny-select > select:hover:not(:disabled, [readonly]) {
+  .ny-select > select:hover:not(:disabled, [readonly], [aria-invalid=true]) {
     border-color: var(--accent);
   }
 }
 .ny-select > select:focus-visible {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-ring);
+  box-shadow: 0 0 0 2px var(--accent);
 }
 @media (forced-colors: active) {
   .ny-select > select:focus-visible {
@@ -582,8 +596,15 @@
   border-color: var(--danger);
 }
 .ny-select > select[aria-invalid=true]:focus-visible {
+  outline: none;
   border-color: var(--danger);
-  box-shadow: 0 0 0 3px var(--danger-soft);
+  box-shadow: 0 0 0 2px var(--danger);
+}
+@media (forced-colors: active) {
+  .ny-select > select[aria-invalid=true]:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
 }
 .ny-select > select:disabled {
   background: var(--surface-2);
@@ -1348,7 +1369,7 @@
   word-break: normal;
 }
 @media (hover: hover) and (pointer: fine) {
-  .ny-tab:hover:not(:disabled) {
+  .ny-tab:hover:not(:disabled, [aria-disabled=true]) {
     background: var(--control-hover);
   }
 }
@@ -1359,10 +1380,10 @@
 .ny-tab[aria-selected=true]::after {
   transform: scaleX(1);
 }
-.ny-tab:active:not(:disabled) {
+.ny-tab:active:not(:disabled, [aria-disabled=true]) {
   background: var(--control-press);
 }
-.ny-tab:disabled {
+.ny-tab:disabled, .ny-tab[aria-disabled=true] {
   color: var(--text-3);
   cursor: not-allowed;
 }
@@ -1448,7 +1469,7 @@
   word-break: normal;
 }
 @media (hover: hover) and (pointer: fine) {
-  .ny-menu-item:hover:not(:disabled) {
+  .ny-menu-item:hover:not(:disabled, [aria-disabled=true]) {
     background: var(--control-hover);
   }
 }
@@ -1465,13 +1486,13 @@
 .ny-menu-item:focus-visible {
   outline-offset: -2px;
 }
-.ny-menu-item:active:not(:disabled) {
+.ny-menu-item:active:not(:disabled, [aria-disabled=true]) {
   background: var(--control-press);
 }
 .ny-menu-item--danger {
   color: var(--danger);
 }
-.ny-menu-item:disabled {
+.ny-menu-item:disabled, .ny-menu-item[aria-disabled=true] {
   color: var(--text-3);
   cursor: not-allowed;
 }
@@ -2081,7 +2102,7 @@
   .ny-table tr[aria-selected=true] {
     outline: 1px solid Highlight;
   }
-  .ny-tab[aria-selected=true], .ny-page[aria-current=page] {
+  :is(.ny-tab[aria-selected=true], .ny-page[aria-current=page]):not(:focus-visible) {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }

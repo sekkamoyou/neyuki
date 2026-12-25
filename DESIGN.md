@@ -165,7 +165,7 @@ CSS `--ny-*`, JSON `scale`, `.fig`의 `Primitives`에 있는 개별 램프 단�
 | `--accent-text-press` | `--ny-blue-800` | `--ny-blue-350` | 링크·투명 버튼 누름 |
 | `--accent-text` | `--ny-blue-700` | `--ny-blue-300` | 강조색 글자·링크 |
 | `--accent-soft` | `blue-600 / 10%` | `blue-400 / 18%` | 낮은 강조의 배경색 |
-| `--accent-ring` | `blue-600 / 35%` | `blue-400 / 35%` | 반투명 초점 링 |
+| `--accent-ring` | `blue-600 / 35%` | `blue-400 / 35%` | 선택된 칩·현재 페이지의 경계 |
 | `--ok` | `--ny-green-700` | `--ny-green-300` | 정상 |
 | `--ok-soft` | `green-600 / 12%` | `green-300 / 14%` | 정상 면 |
 | `--warn` | `--ny-amber-700` | `--ny-amber-300` | 주의 |
@@ -224,6 +224,10 @@ CSS `--ny-*`, JSON `scale`, `.fig`의 `Primitives`에 있는 개별 램프 단�
 | `--warn` on `--warn-soft` (over `--surface`) | 6.07 | 7.71 |
 | `--danger` on `--danger-soft` (over `--surface`) | 5.03 | 5.25 |
 | `--accent` on `--bg` (비텍스트) | 4.60 | 5.93 |
+| `--accent` on `--surface` (비텍스트) | 4.94 | 5.39 |
+| `--accent` on `--surface-3` (비텍스트) | 4.23 | 4.34 |
+| `--danger` on `--surface` (비텍스트) | 5.92 | 6.44 |
+| `--danger` on `--surface-3` (비텍스트) | 5.07 | 5.19 |
 | `--border-strong` on `--surface` (비텍스트) | 4.06 | 4.28 |
 | `--border-strong` on `--surface-2` (비텍스트) | 3.70 | 3.87 |
 | `--border-strong` on `--surface-3` (비텍스트) | 3.47 | 3.45 |
@@ -232,7 +236,7 @@ CSS `--ny-*`, JSON `scale`, `.fig`의 `Primitives`에 있는 개별 램프 단�
 
 중립 틴트는 `--bg`, `--surface`, `--surface-2`, `--surface-3` 각각에 합성합니다. 기본과 호버, 호버와 누름 상태의 대비는 각각 1.08:1 이상이며, 합성된 표면 위의 `--text`와 `--text-2`는 4.5:1 이상을 유지합니다. 두 모드의 결과는 문서 사이트 `/tokens/`의 대비 표에서 확인할 수 있습니다.
 
-입력 필드와 미선택 칩의 경계에는 표면 대비가 3:1 이상인 `--border-strong`을 사용합니다. 대비가 낮은 `--border`(표면 위 라이트 1.22, 다크 1.32)는 장식 구분선과 비활성 컨트롤에 적용합니다. 입력 필드에는 라벨과 초점·오류 표시도 함께 제공합니다.
+입력 필드와 미선택 칩의 경계에는 표면 대비가 3:1 이상인 `--border-strong`을 사용합니다. 대비가 낮은 `--border`(표면 위 라이트 1.22, 다크 1.32)는 장식 구분선과 비활성 컨트롤에 적용합니다. 입력 필드에는 라벨과 초점·오류 표시도 함께 제공합니다. 필드의 초점은 테두리 바깥에 붙인 불투명한 2px 링으로 표시하며, 기본 상태에는 `--accent`, 오류 상태에는 `--danger`를 사용합니다. 오류 필드는 포인터를 올려도 오류색을 유지합니다.
 
 라이트 모드에서 `--surface-3` 위 `--text-3`의 대비는 4.24:1로 기준에 미치지 못합니다. 배지와 칩의 항목 수에는 `--text-2`를 사용합니다.
 
