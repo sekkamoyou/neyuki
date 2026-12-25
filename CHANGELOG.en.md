@@ -4,7 +4,7 @@
 
 ## Unreleased
 
-- Changed the input field focus indicator from a translucent 3px ring to an opaque 2px ring. Fields with errors use `--danger` for the ring. Contrast checks now verify at least 3:1 on four backgrounds.
+- Changed the input field focus indicator from a translucent 3px ring to an opaque 2px ring. Fields with errors use `--danger` for the ring. Contrast checks now verify at least 3:1 on four backgrounds. `neyuki.fig` uses the same focus ring.
 - Fixed input fields with errors switching to the accent border color on hover.
 - Fixed focus being indistinguishable on selected tabs and current page links in forced colors mode.
 - Tabs and menu items with `aria-disabled="true"` now use disabled styles and no longer show hover or press feedback.
